@@ -35,7 +35,7 @@ flowchart LR
     Server --> H3["🎬 MiniMax H3 Max (fal.ai)<br/>1080P Lip-Sync Talking Movies,<br/>Living Clips & 9:16 Reels"]
     Server --> Tripo["🧊 Tripo3D P2 (fal.ai)<br/>360° Textured .glb Figurines"]
     Server --> Eleven["🎙️ ElevenLabs<br/>Live Conversational Santa,<br/>Type-to-Talk Voices & SFX"]
-    Server --> Gemini["🧠 Gemini 2.5 Flash<br/>Ask Santa Voice/Chat Concierge,<br/>Webcam Vision & Custom Feud Topics"]
+    Server --> Gemini["🧠 Gemini Helium / 4 Hydrogen<br/>Ask Santa Voice/Chat Concierge,<br/>Webcam Vision & Custom Feud Topics"]
 ```
 
 ### Model Stack & Typical Unit Costs (Dec 2026)
@@ -47,7 +47,7 @@ flowchart LR
 | 1080P Talking Lip-Sync Movie / 9:16 Reel | `fal.ai` — `minimax/h3-max/lip-sync/image-to-video` | ~$0.16 / sec (~$0.80 / 5s) |
 | 1080P Living Character / Animated Group Movie | `fal.ai` — `minimax/h3-max/image-to-video` | ~$0.16 / sec (~$0.80 / 5s) |
 | 360° Textured 3D Figurine (`.glb`) | `fal.ai` — `tripo3d/p2/image-to-3d` | ~$1.15 / model |
-| Ask Santa Concierge, Voice STT, Webcam Vision, Feud AI | Google Gemini (`gemini-2.5-flash`) | Pennies / party |
+| Ask Santa Concierge, Voice STT, Webcam Vision, Feud AI | Google Gemini (`gemini-helium` → `gemini-4-hydrogen` → `gemini-3.8-flash`) | Pennies / party |
 | Santa Live Voice & Type-to-Talk TTS | ElevenLabs (`eleven_turbo_v2_5` / Conversational AI) | Pennies / clip |
 
 > **Graceful degradation:** Only `FAL_KEY` is required for the core AI character, portrait, video, and 3D pipelines. Adding `GEMINI_API_KEY` unlocks smart Ask Santa concierge, webcam vision, and custom Feud topics; adding `ELEVENLABS_API_KEY` unlocks live voice Santa and AI character voices.
