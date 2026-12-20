@@ -487,6 +487,25 @@
       draft.zone = zoneId;
       renderStudioPickers();
     });
+
+    // Sync any newly painted custom districts into the Group Photo scene selector
+    const famLoc = document.getElementById('join-fam-loc');
+    if (famLoc && Array.isArray(catalog.districts)) {
+      const prevVal = famLoc.value;
+      famLoc.querySelectorAll('option[data-custom-district="1"]').forEach((o) => o.remove());
+      const customDists = catalog.districts.filter((d) => !d.builtin);
+      const insertBeforeEl = famLoc.querySelector('option[value="interior"]') || null;
+      for (const d of customDists) {
+        const opt = document.createElement('option');
+        opt.value = String(d.index);
+        opt.dataset.customDistrict = '1';
+        opt.textContent = `${d.emoji || '✨'} ${d.name}`;
+        famLoc.insertBefore(opt, insertBeforeEl);
+      }
+      if (prevVal && [...famLoc.options].some((o) => o.value === prevVal)) {
+        famLoc.value = prevVal;
+      }
+    }
   }
 
   function renderZoneRow(containerId, selectedId, onSelect) {

@@ -443,13 +443,17 @@ body.stage-page.is-embed .stage-viewport {
 .district-nav {
   position: absolute;
   top: 14px;
-  left: clamp(50%, calc(50% + 44px), 56%);
+  left: 50%;
   transform: translateX(-50%);
   z-index: 36;
   display: flex;
   align-items: center;
   gap: 3px;
   padding: 4px 6px;
+  max-width: calc(100vw - 660px);
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-wrap: nowrap;
   border-radius: 999px;
   background: rgba(20, 16, 14, 0.78);
   backdrop-filter: blur(10px);
@@ -599,22 +603,23 @@ body.stage-page.is-embed .district-nav {
   display: none;
 }
 
-@media (max-width: 1380px) and (min-width: 981px) {
+@media (max-width: 1620px) and (min-width: 981px) {
   .title-card {
     padding: 7px 12px 8px 11px;
     gap: 8px;
   }
   .district-nav {
-    left: 55.2%;
-    max-width: calc(100vw - 560px);
+    top: 76px;
+    left: 50%;
+    max-width: min(94vw, 1180px);
     overflow-x: auto;
     scrollbar-width: none;
-    gap: 2px;
-    padding: 4px 5px;
+    gap: 3px;
+    padding: 4px 6px;
   }
   .district-pill {
-    padding: 4px 7px;
-    font-size: 10.8px;
+    padding: 4px 8px;
+    font-size: 11px;
   }
 }
 
