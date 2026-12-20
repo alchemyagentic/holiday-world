@@ -1,0 +1,456 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800;9..144,900&family=Fredoka:wght@400;500;600;700&display=swap');
+
+:root {
+  --ink-deep: #131b2b;
+  --ink-brown: #2c1810;
+  --ink-soft: #5c3d2e;
+  --cream: #fff7e8;
+  --parchment: #f5e5c8;
+  --parchment-deep: #e6cfa9;
+  --holly-red: #b92b27;
+  --holly-red-dark: #871c19;
+  --pine-green: #1d5938;
+  --pine-dark: #123b24;
+  --brass-gold: #e6b34a;
+  --brass-light: #ffe291;
+  --brass-deep: #a8751d;
+  --gingerbread: #8c4a24;
+  --snow-glow: rgba(255, 249, 236, 0.92);
+  --shadow-warm: rgba(26, 14, 8, 0.36);
+
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-ui: 'Fredoka', -apple-system, BlinkMacSystemFont, sans-serif;
+  --radius-card: 22px;
+  --radius-pill: 999px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-ui);
+  color: var(--ink-brown);
+  background: var(--ink-deep);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+/* Shared tactile storybook buttons */
+.btn-festive {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 2px solid var(--brass-deep);
+  border-radius: var(--radius-pill);
+  padding: 10px 18px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--cream);
+  background: linear-gradient(180deg, #cf3934 0%, var(--holly-red) 55%, var(--holly-red-dark) 100%);
+  box-shadow: 0 4px 0 var(--holly-red-dark), 0 8px 18px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+  user-select: none;
+  text-decoration: none;
+}
+
+.btn-festive:hover:not(:disabled) {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+}
+
+.btn-festive:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--holly-red-dark), 0 3px 8px rgba(0, 0, 0, 0.25);
+}
+
+.btn-festive:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-pine {
+  border-color: #0e2d1b;
+  background: linear-gradient(180deg, #277349 0%, var(--pine-green) 58%, var(--pine-dark) 100%);
+  box-shadow: 0 4px 0 var(--pine-dark), 0 8px 18px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.btn-pine:active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--pine-dark), 0 3px 8px rgba(0, 0, 0, 0.25);
+}
+
+.btn-brass {
+  color: var(--ink-brown);
+  border-color: var(--brass-deep);
+  background: linear-gradient(180deg, var(--brass-light) 0%, var(--brass-gold) 65%, #d1992f 100%);
+  box-shadow: 0 4px 0 var(--brass-deep), 0 8px 18px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.btn-brass:active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--brass-deep), 0 3px 8px rgba(0, 0, 0, 0.22);
+}
+
+.btn-cream {
+  color: var(--ink-brown);
+  border-color: #c5a474;
+  background: linear-gradient(180deg, #fffcf5 0%, var(--cream) 65%, var(--parchment) 100%);
+  box-shadow: 0 3px 0 #b89460, 0 6px 14px rgba(0, 0, 0, 0.18), inset 0 1px 0 #fff;
+}
+
+.btn-cream:active:not(:disabled) {
+  box-shadow: 0 1px 0 #b89460;
+}
+
+/* =========================================================
+   Shared Puppet Character Composer (TV Stage + Phone Booth)
+   ========================================================= */
+.puppet-root {
+  position: relative;
+  width: 170px;
+  height: 230px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  pointer-events: auto;
+  user-select: none;
+}
+
+.puppet-shadow {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  width: 78%;
+  height: 22px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at center, rgba(10, 18, 34, 0.62) 0%, rgba(16, 30, 56, 0.34) 44%, rgba(28, 48, 82, 0) 74%);
+  filter: blur(1.5px);
+  pointer-events: none;
+}
+
+.puppet-rig {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 94%;
+  will-change: transform;
+}
+
+/* Subtle Rankin/Bass stop-motion idle waddle */
+.puppet-rig.is-idle {
+  animation: puppetIdle 2.4s steps(8, end) infinite;
+}
+
+.puppet-rig.is-walking {
+  animation: puppetWalk 0.65s steps(4, end) infinite;
+}
+
+.puppet-rig.act-wave {
+  animation: puppetWave 0.75s steps(6, end) 3;
+}
+
+.puppet-rig.act-dance {
+  animation: puppetDance 0.55s steps(5, end) 7;
+}
+
+.puppet-rig.act-jump {
+  animation: puppetJump 0.65s cubic-bezier(0.28, 0.84, 0.42, 1) 2;
+}
+
+.puppet-rig.act-spin {
+  animation: puppetSpin 0.85s ease-in-out 2;
+}
+
+.puppet-rig.act-snowball {
+  animation: puppetThrow 0.48s steps(4, end) 2;
+}
+
+.puppet-body-wrap {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  width: 82%;
+  height: 68%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.puppet-body-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 4px 6px rgba(15, 18, 30, 0.35));
+  pointer-events: none;
+}
+
+/* AI full-body figurine mode — grounded evening village light & snow contact */
+.puppet-ai-wrap {
+  position: absolute;
+  inset: 0 4px 7px 4px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.puppet-ai-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  filter:
+    brightness(0.95)
+    contrast(1.03)
+    saturate(0.95)
+    drop-shadow(0 2px 3px rgba(8, 16, 30, 0.58))
+    drop-shadow(0 10px 14px rgba(14, 24, 44, 0.36));
+  pointer-events: none;
+}
+
+/* Kid's head cameo seated on the puppet collar */
+.puppet-head-anchor {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.puppet-head-bob {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 88%;
+  animation: headBob 2.8s steps(6, end) infinite;
+}
+
+.puppet-face-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 48% 48% 46% 46% / 44% 44% 52% 52%;
+  overflow: hidden;
+  border: 3px solid #f7e4be;
+  box-shadow:
+    0 4px 10px rgba(18, 12, 8, 0.42),
+    inset 0 0 10px rgba(120, 62, 24, 0.28);
+  background: #e9d2b0;
+}
+
+.puppet-face-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: center center;
+}
+
+/* Vintage 1960s Technicolor holiday warmth filter */
+.puppet-face-frame.is-vintage .puppet-face-media {
+  filter: saturate(1.18) contrast(1.06) sepia(0.16) brightness(1.04);
+}
+
+.puppet-face-frame.is-vintage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 38% 30%, rgba(255, 240, 195, 0.14), transparent 58%),
+    radial-gradient(circle at 50% 55%, transparent 55%, rgba(88, 38, 14, 0.22) 100%);
+  pointer-events: none;
+}
+
+/* Optional glowing Rudolph red nose! */
+.puppet-rudolph-nose {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: 19%;
+  height: 19%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #ff9b9b 0%, #ff1e1e 48%, #a30000 100%);
+  box-shadow: 0 0 10px 3px rgba(255, 42, 42, 0.85), 0 0 18px 5px rgba(255, 80, 50, 0.5);
+  animation: noseGlow 1.4s ease-in-out infinite alternate;
+  z-index: 4;
+}
+
+.puppet-hat-img {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 5px rgba(16, 12, 8, 0.42));
+}
+
+.puppet-video-badge {
+  position: absolute;
+  right: -2px;
+  bottom: 2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--holly-red);
+  border: 2px solid var(--cream);
+  color: var(--cream);
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 6;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.puppet-ai-sparkle {
+  position: absolute;
+  right: 10px;
+  top: 6px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--brass-light), var(--brass-gold));
+  color: var(--ink-brown);
+  border: 1.5px solid var(--cream);
+  font-size: 10px;
+  font-weight: 700;
+  z-index: 6;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+/* Folded parchment ribbon nameplate */
+.puppet-nameplate {
+  position: absolute;
+  bottom: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 3px 12px 4px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fffaf0 0%, var(--parchment) 100%);
+  border: 2px solid var(--brass-deep);
+  color: var(--ink-brown);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  box-shadow: 0 3px 8px rgba(15, 10, 6, 0.45);
+  z-index: 7;
+}
+
+.puppet-speech {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--cream);
+  color: var(--ink-brown);
+  border: 2.5px solid var(--ink-brown);
+  border-radius: 18px;
+  padding: 7px 13px;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+  z-index: 30;
+  animation: bubblePop 0.25s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+.puppet-speech::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -7px;
+  border: 7px solid transparent;
+  border-top-color: var(--ink-brown);
+}
+
+.puppet-speech::before {
+  content: '';
+  position: absolute;
+  top: calc(100% - 2px);
+  left: 50%;
+  margin-left: -5px;
+  border: 5px solid transparent;
+  border-top-color: var(--cream);
+  z-index: 1;
+}
+
+/* Stop-motion keyframe library */
+@keyframes puppetIdle {
+  0%, 100% { transform: translateY(0) rotate(-1.4deg) scaleY(1); }
+  50% { transform: translateY(-4px) rotate(1.4deg) scaleY(1.02); }
+}
+
+@keyframes puppetWalk {
+  0% { transform: translateY(0) rotate(-4.5deg); }
+  25% { transform: translateY(-7px) rotate(0deg); }
+  50% { transform: translateY(0) rotate(4.5deg); }
+  75% { transform: translateY(-7px) rotate(0deg); }
+  100% { transform: translateY(0) rotate(-4.5deg); }
+}
+
+@keyframes puppetWave {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-9deg) translateY(-6px) scale(1.05); }
+  75% { transform: rotate(9deg) translateY(-6px) scale(1.05); }
+}
+
+@keyframes puppetDance {
+  0% { transform: translateY(0) rotate(-8deg) scale(1.03, 0.96); }
+  25% { transform: translateY(-16px) rotate(6deg) scale(0.96, 1.06); }
+  50% { transform: translateY(0) rotate(8deg) scale(1.05, 0.94); }
+  75% { transform: translateY(-16px) rotate(-6deg) scale(0.96, 1.06); }
+  100% { transform: translateY(0) rotate(-8deg) scale(1.03, 0.96); }
+}
+
+@keyframes puppetJump {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  15% { transform: translateY(4px) scale(1.08, 0.9); }
+  50% { transform: translateY(-42px) scale(0.95, 1.08); }
+  85% { transform: translateY(3px) scale(1.06, 0.93); }
+}
+
+@keyframes puppetSpin {
+  0% { transform: scaleX(1) translateY(0); }
+  25% { transform: scaleX(0.15) translateY(-12px); }
+  50% { transform: scaleX(-1) translateY(-16px); }
+  75% { transform: scaleX(0.15) translateY(-10px); }
+  100% { transform: scaleX(1) translateY(0); }
+}
+
+@keyframes puppetThrow {
+  0% { transform: rotate(-14deg) translateX(-4px); }
+  50% { transform: rotate(16deg) translateX(8px) translateY(-6px); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes headBob {
+  0%, 100% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(2.5deg); }
+}
+
+@keyframes noseGlow {
+  from { filter: brightness(0.95); }
+  to { filter: brightness(1.3); }
+}
+
+@keyframes bubblePop {
+  from { opacity: 0; transform: translateX(-50%) scale(0.6) translateY(8px); }
+  to { opacity: 1; transform: translateX(-50%) scale(1) translateY(0); }
+}

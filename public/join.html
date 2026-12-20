@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+    <title>Holiday World — Holiday Character Studio &amp; World</title>
+    <meta name="description" content="Transform family, kids, and dogs into real 1960s Rankin/Bass stop-motion characters with talking lip-sync, 3D toys, and an expanding Nashville holiday world!" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>" />
+    <link rel="stylesheet" href="/css/theme.css?v=5" />
+    <link rel="stylesheet" href="/css/join.css?v=9" />
+    <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+  </head>
+  <body class="join-page">
+    <div class="join-shell">
+      <header class="join-header">
+        <div id="join-alchemy-crest" style="display:none;margin-bottom:6px;font-size:11.5px;font-weight:900;letter-spacing:0.05em;text-transform:uppercase;color:#8be3e2">🎄 Multi-Family Holiday World</div>
+        <h1 id="booth-party-title">🎸 Holiday World</h1>
+        <p id="booth-party-sub">North Pole Nashville • People, Kids &amp; Dogs Welcome!</p>
+        <div id="gift-pass-bar" style="display:none;margin:8px auto 0;padding:6px 12px;border-radius:999px;background:rgba(30,140,139,0.2);border:1px solid rgba(139,227,226,0.45);font-size:11.5px;font-weight:800;color:#fff8ea;width:fit-content;max-width:100%"></div>
+      </header>
+
+      <div id="feud-live-banner" class="feud-live-banner is-hidden" role="button" tabindex="0">
+        <span>🎯 Holiday Feud is LIVE on TV!</span>
+        <span style="text-decoration: underline">Grab Buzzer →</span>
+      </div>
+
+      <div id="kid-switcher" class="kid-switcher"></div>
+
+      <main class="workshop-card">
+        <div class="candy-stripe"></div>
+
+        <!-- =======================================================
+             TAB 1: GUIDED CHARACTER STUDIO (PEOPLE + DOGS/PETS!)
+             ======================================================= -->
+        <section id="view-studio" class="card-body view-panel">
+          <div class="subject-toggle" role="group" aria-label="Character type">
+            <button id="btn-type-person" class="subject-btn is-selected" type="button">🧑 Person / Kid</button>
+            <button id="btn-type-pet" class="subject-btn" type="button">🐾 Dog / Pet</button>
+          </div>
+
+          <div class="section-block" style="margin-top: 2px">
+            <label class="section-label" for="kid-name" id="label-kid-name">
+              1. Who's joining the world?
+              <small>Shown on your ribbon</small>
+            </label>
+            <input id="kid-name" class="field-input" type="text" maxlength="28" placeholder="e.g. Maya, Leo, Dad..." />
+          </div>
+
+          <div class="section-block">
+            <div class="section-label" id="label-photo-step">
+              2. Pick a Favorite Photo — or Snap Live!
+              <small>1–3 shots</small>
+            </div>
+            <div id="glow-reassurance" class="glow-reassurance">
+              ✨ <strong>Camera-shy tonight?</strong> Pick <em>any</em> favorite photo from your camera roll (even an old vacation pic!) — Holiday Magic always gives everyone their radiant best-day glow, and you can switch styles or re-roll in one tap!
+            </div>
+            <div class="capture-row">
+              <button id="btn-open-camera" class="btn-festive" type="button">📷 Guided Camera</button>
+              <button id="btn-pick-photo" class="btn-festive btn-pine" type="button">🖼️ Photo Library</button>
+            </div>
+            <div style="margin-top: 7px">
+              <button id="btn-pick-video" class="btn-festive btn-cream" style="width: 100%; padding: 8px 12px; font-size: 13px" type="button">
+                🎥 Or Upload a Video Clip
+              </button>
+            </div>
+
+            <input id="input-photo" class="hidden-input" type="file" accept="image/*" multiple />
+            <input id="input-video" class="hidden-input" type="file" accept="video/*" />
+
+            <!-- Guided Live Camera Booth -->
+            <div id="guided-camera-box" class="guided-camera-box is-hidden">
+              <div id="camera-coach" class="camera-coach">Shot 1/2: Face a bright light &amp; give a BIG smile! 😄</div>
+              <div id="camera-stage" class="camera-stage is-mirrored">
+                <video id="camera-live-video" autoplay muted playsinline></video>
+                <div class="camera-guide-oval"></div>
+                <div id="camera-countdown" class="camera-countdown"></div>
+              </div>
+              <div style="display: flex; gap: 7px; justify-content: center; flex-wrap: wrap">
+                <button id="btn-snap-guided" class="btn-festive btn-brass" type="button">📸 Snap (3-2-1)</button>
+                <button id="btn-flip-camera" class="btn-festive btn-cream" style="padding: 9px 12px; font-size: 13px" type="button">🔄 Flip</button>
+                <button id="btn-dog-squeak" class="btn-festive btn-pine" style="padding: 9px 12px; font-size: 13px; display: none" type="button">🔔 Squeak!</button>
+                <button id="btn-close-camera" class="btn-festive btn-cream" style="padding: 9px 12px; font-size: 13px" type="button">Done</button>
+              </div>
+            </div>
+
+            <div id="photo-thumbs" class="photo-thumbs"></div>
+            <div id="light-tip" class="light-tip">
+              💡 <strong>Quick Tip:</strong> One clear front photo works great — adding a 2nd angle makes the likeness even more uncanny!
+            </div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-label">
+              3. Record a 5-Sec Voice / Bark!
+              <small>Optional — Talking Video!</small>
+            </div>
+            <div class="voice-box">
+              <div style="font-size: 13px; font-weight: 700">🎤 Make your character TALK (or bark!) on the big TV &amp; in 9:16 Reels!</div>
+              <div id="studio-voice-prompt" class="voice-prompt-quote">“Merry Christmas, y’all! Welcome to Holiday World!”</div>
+              <div class="voice-meter"><div id="studio-voice-fill" class="voice-meter-fill"></div></div>
+              <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
+                <button id="btn-studio-voice" class="btn-festive btn-brass" style="flex: 1; padding: 9px 12px; font-size: 13.5px" type="button">
+                  🎤 Record 5-Sec Greeting
+                </button>
+                <button id="btn-studio-voice-clear" class="btn-festive btn-cream" style="display: none; padding: 8px 11px; font-size: 12.5px" type="button">
+                  Clear
+                </button>
+              </div>
+              <audio id="studio-voice-audio" controls style="width: 100%; margin-top: 8px; display: none; height: 34px"></audio>
+            </div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-label">
+              4. Pick Your Character Art Style
+              <small>Classics + 3 Fresh Takes ✨</small>
+            </div>
+            <div id="studio-styles" class="style-grid"></div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-label">
+              5. Choose Your Holiday Look!
+              <small>Swap anytime later</small>
+            </div>
+            <div id="studio-outfits" class="picker-grid"></div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-label">
+              6. Add a Prop or Accessory!
+              <small>Nashville guitar, antlers...</small>
+            </div>
+            <div id="studio-props" class="picker-grid"></div>
+          </div>
+
+          <div class="section-block">
+            <label class="section-label" for="kid-notes">
+              7. Optional Fun Detail
+              <small>Optional!</small>
+            </label>
+            <input id="kid-notes" class="field-input" style="font-size: 14px" maxlength="110" placeholder="e.g. fluffy golden ears, red glasses, big goofy grin..." />
+          </div>
+
+          <div class="section-block">
+            <div class="section-label">8. Where in North Pole Nashville should you arrive?</div>
+            <div id="studio-zones" class="zone-row"></div>
+          </div>
+
+          <div id="forge-progress" class="forge-progress is-hidden">
+            <div class="forge-spinner">✨</div>
+            <p id="forge-progress-text" style="margin: 8px 0 4px; font-weight: 700; font-size: 15px">
+              Sculpting your Rankin/Bass holiday figurine with Nano Banana 3...
+            </p>
+            <small style="opacity: 0.85">Takes ~12 seconds — then animated poses &amp; Talking Claymation kick in live!</small>
+          </div>
+
+          <div id="studio-status" class="status-banner"></div>
+
+          <div class="section-block">
+            <button id="btn-forge-char" class="btn-festive btn-brass" style="width: 100%; padding: 15px; font-size: 17.5px" type="button">
+              ✨ Create My Holiday Character!
+            </button>
+          </div>
+        </section>
+
+        <!-- =======================================================
+             TAB 2: LIVE WORLD EXPLORER + INFINITE WORLD EXPANSION!
+             ======================================================= -->
+        <section id="view-world" class="card-body view-panel is-hidden">
+          <div class="section-label" style="margin-bottom: 10px">
+            <span>🌍 Explore the Live World</span>
+            <small>Swipe left/right • Tap anyone!</small>
+          </div>
+          <div class="world-embed-wrap">
+            <iframe id="world-embed-frame" class="world-embed-frame" title="Live Nashville Christmas World"></iframe>
+          </div>
+          <div style="margin-top: 10px; display: flex; gap: 7px; flex-wrap: wrap; justify-content: center">
+            <a id="link-full-tv" href="/" class="btn-festive btn-cream" style="font-size: 13px; padding: 8px 12px">📺 Full-Screen</a>
+            <a id="link-keepsake" href="/keepsake" class="btn-festive btn-brass" style="font-size: 13px; padding: 8px 12px">📸 Keepsake Album</a>
+            <button id="btn-world-gifts" class="btn-festive btn-pine" style="font-size: 13px; padding: 8px 12px" type="button">🎁 Santa Gift Drop</button>
+            <button id="btn-world-jam" class="btn-festive" style="font-size: 13px; padding: 8px 12px" type="button">🎸 Opry Jam!</button>
+          </div>
+
+          <!-- 👨‍👩‍👧‍👦 FAMILY & FRIENDS GROUP PHOTO + 1080P MOVIE STUDIO! -->
+          <div id="join-family-studio" class="expand-card" style="margin-top: 12px; border-color: var(--brass-gold); background: linear-gradient(180deg, rgba(255,250,236,0.96), rgba(250,240,214,0.94))">
+            <h4 style="margin-bottom: 4px">👨‍👩‍👧‍👦 Make Group Photos &amp; 1080p Movies Together!</h4>
+            <p style="margin: 0 0 8px; font-size: 12.5px; color: var(--ink-soft)">
+              Pick your wife, kids, dogs, or friends — paint everyone together in one seamless 2K scene, then animate the whole group into a 1080p movie!
+            </p>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px">
+              <strong style="font-size: 12px; color: var(--pine-dark)">1. Tap who's in it (up to 26!):</strong>
+              <div style="display: flex; gap: 5px">
+                <button id="btn-join-fam-all" class="btn-festive btn-cream" style="padding: 3px 8px; font-size: 11px" type="button">All</button>
+                <button id="btn-join-fam-clear" class="btn-festive btn-cream" style="padding: 3px 8px; font-size: 11px" type="button">Clear</button>
+              </div>
+            </div>
+            <div id="join-fam-chips" style="display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 9px"></div>
+
+            <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 7px">
+              <select id="join-fam-loc" class="field-input" style="flex: 1; min-width: 140px; padding: 7px 9px; font-size: 12.5px">
+                <option value="0">🏠 Gingerbread Lane</option>
+                <option value="1">🎸 North Pole Opry</option>
+                <option value="2">🦌 Reindeer Barn</option>
+                <option value="3">🗽 Hoboken, NJ</option>
+                <option value="interior">🔥 Cozy Fireside Hearth</option>
+                
+              </select>
+              <select id="join-fam-style" class="field-input" style="flex: 1; min-width: 135px; padding: 7px 9px; font-size: 12.5px">
+                <option value="match">✨ Match Their Looks</option>
+                <option value="woodcraft">🪵 All Artisan 1:12</option>
+                <option value="pixar">🎬 All Pixar 3D</option>
+                <option value="vintage">🎄 All 1960s Classic</option>
+              </select>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 7px">
+              <button type="button" class="btn-festive btn-cream join-fam-preset" style="padding: 4px 8px; font-size: 11.5px" data-scene="Warm joyful family Christmas card portrait hugging and smiling together in gently falling snow with any dogs sitting adorably in front">📸 Family Card</button>
+              <button type="button" class="btn-festive btn-cream join-fam-preset" style="padding: 4px 8px; font-size: 11.5px" data-scene="Epic laughing snowball fight together in the snowy lane with flying snowballs and dogs bounding playfully in the snow">❄️ Snowball Fight</button>
+              <button type="button" class="btn-festive btn-cream join-fam-preset" style="padding: 4px 8px; font-size: 11.5px" data-scene="Performing a joyful Nashville holiday concert together on stage with acoustic guitars and dogs howling along happily">🎸 Family Band</button>
+              <button type="button" class="btn-festive btn-cream join-fam-preset" style="padding: 4px 8px; font-size: 11.5px" data-scene="Cozy fireside holiday celebration holding mugs of hot cocoa and gingerbread cookies by the glowing Christmas tree">🔥 Fireside Cocoa</button>
+            </div>
+
+            <input id="join-fam-scene" class="field-input" style="padding: 8px 10px; font-size: 13px; margin-bottom: 7px" maxlength="220" placeholder="Or type ANY custom scene (e.g. hugging in front of the tree...)" />
+
+            <div style="display: flex; gap: 7px; align-items: center; flex-wrap: wrap; margin-bottom: 8px">
+              <input id="join-fam-title" class="field-input" style="flex: 1; min-width: 150px; padding: 7px 10px; font-size: 12.5px" maxlength="70" placeholder="Optional card title (e.g. Merry Christmas from The Miller Family)" />
+              <label style="display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; white-space: nowrap">
+                <input id="join-fam-notext" type="checkbox" checked /> No text
+              </label>
+            </div>
+
+            <button id="btn-join-fam-paint" class="btn-festive btn-brass" style="width: 100%; padding: 11px; font-size: 14.5px" type="button">
+              ✨ Create 2K Group Photo (~15s)
+            </button>
+            <div id="join-fam-status" class="status-banner"></div>
+
+            <div id="join-fam-result" style="display: none; margin-top: 10px">
+              <img id="join-fam-img" src="" alt="Family holiday scene" style="width: 100%; border-radius: 12px; border: 2px solid var(--brass-gold); display: block" />
+              <video id="join-fam-vid" controls playsinline loop style="display: none; width: 100%; border-radius: 12px; border: 2px solid var(--brass-gold); margin-top: 8px; background: #111"></video>
+              <div style="display: flex; gap: 7px; flex-wrap: wrap; margin-top: 8px">
+                <button id="btn-join-fam-animate" class="btn-festive btn-pine" style="flex: 1; padding: 9px 10px; font-size: 13px" type="button">🎬 Animate Into 1080p Movie (~40s)!</button>
+                <a id="link-join-fam-img" href="#" download class="btn-festive btn-cream" style="padding: 9px 10px; font-size: 12.5px">⬇️ 2K Photo</a>
+                <a id="link-join-fam-vid" href="#" download class="btn-festive btn-brass" style="display: none; padding: 9px 10px; font-size: 12.5px">⬇️ 1080p MP4</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Infinite Expanding World Creator! -->
+          <div class="expand-card">
+            <h4>🌍 Make the World Bigger! Add a New Place</h4>
+            <p style="margin: 0 0 8px; font-size: 12.5px; color: var(--ink-soft)">
+              Nano Banana 3 paints a brand-new 1960s panoramic district and stitches it right onto tonight's world!
+            </p>
+            <div style="display: flex; gap: 7px; margin-bottom: 7px">
+              <input id="expand-title" class="field-input" style="padding: 8px 11px; font-size: 13.5px" maxlength="30" placeholder="Place name (e.g. Gingerbread Ryman)" />
+              <input id="expand-emoji" class="field-input" style="width: 56px; flex: 0 0 auto; text-align: center; padding: 8px 4px" maxlength="2" value="⭐" />
+            </div>
+            <input id="expand-prompt" class="field-input" style="padding: 8px 11px; font-size: 13px; margin-bottom: 8px" maxlength="200" placeholder="Describe it (e.g. Nashville Ryman Auditorium made of gingerbread & candy canes in snow)" />
+            <button id="btn-expand-world" class="btn-festive btn-pine" style="width: 100%; padding: 10px; font-size: 14px" type="button">
+              ✨ Paint &amp; Add New District (~12s)
+            </button>
+            <div id="expand-status" class="status-banner"></div>
+          </div>
+        </section>
+
+        <!-- =======================================================
+             TAB 3: MY CHARACTER, TALKING LIP-SYNC, WARDROBE & SNOWBALLS
+             ======================================================= -->
+        <section id="view-play" class="card-body view-panel is-hidden">
+          <div class="hero-stage" id="play-hero-stage">
+            <span id="play-status-badge" class="hero-stage-badge">📡 Live on the Big Screen!</span>
+            <img id="play-hero-img" class="hero-main-img" src="" alt="Your sculpted holiday character" />
+          </div>
+
+          <div id="play-pose-strip" class="pose-strip-phone"></div>
+
+          <div style="display: flex; gap: 7px; justify-content: center; flex-wrap: wrap; margin: 8px 0 12px">
+            <button id="btn-open-family-studio" class="btn-festive btn-pine" style="padding: 6px 12px; font-size: 12px" type="button">👨‍👩‍👧‍👦 Group Photo / Movie Together!</button>
+            <a id="btn-save-hero-png" href="#" download class="btn-festive btn-cream" style="padding: 6px 11px; font-size: 12px">⬇️ Save 2K Character PNG</a>
+            <a id="link-play-keepsake" href="/keepsake" class="btn-festive btn-brass" style="padding: 6px 11px; font-size: 12px">🎁 All Saved Keepsakes ↗</a>
+          </div>
+
+          <div class="section-block">
+            <div class="section-label">
+              Control <span id="play-kid-name">Your Character</span> Live!
+            </div>
+            <div class="remote-actions-grid">
+              <button class="btn-festive remote-action-btn" data-action="wave" type="button">
+                <span class="emoji">👋</span><span>Wave</span>
+              </button>
+              <button class="btn-festive btn-pine remote-action-btn" data-action="dance" type="button">
+                <span class="emoji">🎸</span><span>Opry Jam</span>
+              </button>
+              <button id="btn-targeted-snowball" class="btn-festive btn-brass remote-action-btn" type="button">
+                <span class="emoji">❄️</span><span>Snowball</span>
+              </button>
+              <button class="btn-festive btn-cream remote-action-btn" data-action="jump" type="button">
+                <span class="emoji">⭐</span><span>Jump</span>
+              </button>
+              <button class="btn-festive btn-cream remote-action-btn" data-action="spotlight-video" type="button">
+                <span class="emoji">🎬</span><span>Premiere TV</span>
+              </button>
+              <button class="btn-festive btn-cream remote-action-btn" data-action="spotlight-3d" type="button">
+                <span class="emoji">🧊</span><span>3D on TV</span>
+              </button>
+            </div>
+
+            <!-- Targeted Snowball Showdown Picker! -->
+            <div style="margin-top: 10px; padding: 9px 11px; border-radius: 14px; background: rgba(255,253,248,0.82); border: 1.5px solid #d5ba90">
+              <div style="font-size: 12px; font-weight: 700; color: var(--pine-dark)">🎯 Pick Snowball Target (then tap ❄️ Snowball!):</div>
+              <div id="snowball-targets" class="target-row"></div>
+            </div>
+          </div>
+
+          <div id="play-status" class="status-banner"></div>
+
+          <!-- 🎨 ONE-TAP ART STYLE SWITCHER & RE-ROLL LOOK (Always Love Your Character!) -->
+          <div class="section-block">
+            <div class="style-remix-box">
+              <div class="section-label" style="margin-bottom: 4px">
+                🎨 Switch Art Style / Re-Roll Look
+                <small>Uses your saved photo!</small>
+              </div>
+              <p style="margin: 0 0 8px; font-size: 11.5px; color: var(--ink-soft)">
+                Want a fresh take? Switch between 1960s Classic, Artisan 1:12, 3D Movie Star, Plushie, or Ghibli — or tap Re-Roll for a brand-new pose &amp; glow!
+              </p>
+              <div id="play-styles" class="style-remix-grid"></div>
+              <button id="btn-reroll-look" class="btn-festive btn-cream" style="width: 100%; margin-top: 9px; padding: 9px 12px; font-size: 13.5px" type="button">
+                🎲 Re-Roll Fresh Look in Current Style (~12s)
+              </button>
+            </div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-label">
+              👕 True Wardrobe Closet
+              <small>Resculpts your character!</small>
+            </div>
+            <div id="play-outfits" class="picker-grid"></div>
+            <div style="margin-top: 10px; padding: 10px 11px; border-radius: 14px; background: rgba(255,253,248,0.85); border: 1.5px solid #d5ba90">
+              <div style="font-size: 12px; font-weight: 800; color: var(--pine-dark); margin-bottom: 6px">
+                ✨ Customize Clothes, Shoes, Hat or Details (No Re-Upload!)
+              </div>
+              <div style="display: flex; gap: 7px; flex-wrap: wrap">
+                <input
+                  id="play-custom-notes"
+                  class="field-input"
+                  style="flex: 1; min-width: 180px; padding: 8px 11px; font-size: 13px"
+                  maxlength="150"
+                  placeholder="e.g. ugly sweater, dark jeans, sneakers, no hat"
+                />
+                <button id="btn-apply-custom-notes" class="btn-festive btn-pine" style="padding: 8px 12px; font-size: 12.5px; white-space: nowrap" type="button">
+                  ✨ Tailor (~12s)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 📱 9:16 VERTICAL TIKTOK / INSTAGRAM REELS & STORIES STUDIO! -->
+          <div class="section-block">
+            <div class="reel-studio-box">
+              <div class="reel-studio-header">
+                <h4>📱 TikTok &amp; Instagram Reel Studio</h4>
+                <span class="reel-badge-916">1080p HD 9:16 + Sound</span>
+              </div>
+              <p style="margin: 0 0 6px; font-size: 12px; opacity: 0.9">
+                Make a vertical holiday video with music or your own voice — share straight to TikTok, IG Reels/Stories, or Messages in 1 tap!
+              </p>
+
+              <div id="reel-vibes" class="reel-vibe-grid"></div>
+
+              <div id="reel-voice-bar" class="reel-voice-bar is-hidden">
+                <div id="reel-voice-status" style="font-size: 11.5px; color: var(--brass-light); margin-bottom: 6px">
+                  🎤 Record a 5-sec voice greeting or dog bark for your vertical Talking Story!
+                </div>
+                <div class="voice-meter"><div id="reel-voice-fill" class="voice-meter-fill"></div></div>
+                <button id="btn-reel-record-voice" class="btn-festive btn-cream" style="width: 100%; padding: 7px 10px; font-size: 12.5px" type="button">
+                  🎤 Record Fresh 5-Sec Voice / Bark
+                </button>
+              </div>
+
+              <button id="btn-make-reel" class="btn-festive btn-brass" style="width: 100%; padding: 11px; font-size: 14.5px" type="button">
+                📱 Create 9:16 TikTok / IG Reel (~12s)
+              </button>
+
+              <div id="reel-preview-wrap" class="reel-preview-wrap is-hidden">
+                <div class="reel-phone-frame">
+                  <video id="reel-video-player" controls playsinline loop></video>
+                </div>
+                <div id="reel-history-row" class="reel-history-row"></div>
+                <div class="reel-share-row">
+                  <button id="btn-share-reel" class="btn-festive btn-brass" style="flex: 1; padding: 9px 12px; font-size: 13px" type="button">
+                    📤 Share to TikTok / IG
+                  </button>
+                  <a id="link-download-reel" href="#" download class="btn-festive btn-cream" style="padding: 9px 12px; font-size: 13px">
+                    ⬇️ Save MP4
+                  </a>
+                  <button id="btn-reel-on-tv" class="btn-festive btn-pine" style="padding: 9px 12px; font-size: 13px" type="button">
+                    📺 TV
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Talking Claymation Lip-Sync Voice Studio on Remote (16:9 Big TV)! -->
+          <div class="section-block">
+            <div class="voice-box">
+              <div style="font-size: 14px; font-weight: 800; color: var(--brass-light)">🎤 Talking / Barking TV Premiere (1080p 16:9)!</div>
+              <p style="margin: 3px 0 8px; font-size: 12px; opacity: 0.9">
+                Record 5 seconds of your voice (or your dog barking!) — your character will lip-sync &amp; premiere live on the Big TV!
+              </p>
+              <div class="voice-meter"><div id="play-voice-fill" class="voice-meter-fill"></div></div>
+              <button id="btn-play-record-talk" class="btn-festive btn-brass" style="width: 100%; padding: 10px; font-size: 14px" type="button">
+                🎤 Record Voice &amp; Premiere on TV (~14s)!
+              </button>
+            </div>
+          </div>
+
+          <!-- 🗣️ Type-to-Talk AI Character Voice Studio (ElevenLabs! Zero Mic Needed!) -->
+          <div id="ai-voice-section" class="section-block">
+            <div class="ai-voice-box">
+              <div class="ai-voice-header">
+                <strong>🗣️ Type-to-Talk AI Character Voice</strong>
+                <span class="ai-voice-badge">ElevenLabs v4 ✨</span>
+              </div>
+              <p style="margin: 0; font-size: 12px; opacity: 0.9">
+                Too loud at the party or want your dog to speak like a Nashville cowboy? Pick a voice, type any line, and generate a synced 1080p talking video!
+              </p>
+              <div id="ai-voice-pills" class="ai-voice-pills"></div>
+              <input
+                id="ai-voice-text"
+                class="ai-voice-input"
+                type="text"
+                maxlength="190"
+                placeholder="e.g. Howdy y'all! Merry Christmas from North Pole Nashville!"
+              />
+              <div class="ai-voice-btn-row">
+                <button id="btn-ai-voice-reel" class="btn-festive btn-brass" style="padding: 9px 8px; font-size: 12.5px" type="button">
+                  📱 9:16 AI Reel (~14s)
+                </button>
+                <button id="btn-ai-voice-tv" class="btn-festive btn-pine" style="padding: 9px 8px; font-size: 12.5px" type="button">
+                  📺 AI Voice TV (~14s)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Living 5s Movie + 360° 3D Spin Toy Showcase -->
+          <div class="magic-showcase-grid">
+            <div class="magic-box">
+              <h4>🎬 1080p TV Movie</h4>
+              <div id="slot-living-video" class="magic-media-slot"></div>
+              <button id="btn-forge-video" class="btn-festive btn-brass" style="width: 100%; padding: 8px; font-size: 12px" type="button">
+                🎬 Auto Holiday Movie
+              </button>
+              <a id="link-save-living-video" href="#" download class="btn-festive btn-cream" style="display: none; width: 100%; margin-top: 6px; padding: 6px; font-size: 11.5px; justify-content: center">
+                ⬇️ Save 1080p MP4
+              </a>
+            </div>
+            <div class="magic-box">
+              <h4>🧊 360° 3D Spin Toy</h4>
+              <div id="slot-model-3d" class="magic-media-slot"></div>
+              <button id="btn-forge-3d" class="btn-festive btn-brass" style="width: 100%; padding: 8px; font-size: 12px" type="button">
+                🧊 Sculpt 3D Toy!
+              </button>
+              <a id="link-save-model-3d" href="#" download class="btn-festive btn-cream" style="display: none; width: 100%; margin-top: 6px; padding: 6px; font-size: 11.5px; justify-content: center">
+                ⬇️ Save 3D (.glb)
+              </a>
+            </div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-label">📍 Walk Anywhere in the World!</div>
+            <div id="play-zones" class="zone-row"></div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-label">💬 Pop a Speech Bubble on TV!</div>
+            <div id="play-phrases" class="phrase-grid"></div>
+            <div style="display: flex; gap: 8px; margin-top: 9px">
+              <input id="custom-phrase" class="field-input" style="padding: 9px 12px; font-size: 14px" maxlength="60" placeholder="Or type a festive message..." />
+              <button id="btn-send-phrase" class="btn-festive btn-pine" type="button">Say It!</button>
+            </div>
+          </div>
+
+          <div class="section-block">
+            <button id="btn-add-another" class="btn-festive" style="width: 100%" type="button">➕ Add Another Person or Dog 🐾</button>
+          </div>
+        </section>
+
+        <!-- =======================================================
+             TAB 4: NORTH POLE HOLIDAY FEUD (BUZZER + HOST MC!)
+             ======================================================= -->
+        <section id="view-feud" class="card-body view-panel is-hidden">
+          <div id="feud-phone-root"></div>
+        </section>
+      </main>
+
+      <!-- Shareable Alchemy Christmas Gift CTA -->
+      <div class="family-promo" style="text-align: center">
+        <strong>⚗️ Want a Christmas World for your own family?</strong>
+        <p style="margin: 6px 0 10px; font-size: 12.5px; opacity: 0.9">
+          Launch a private holiday village, 2K family cards &amp; 1080P talking movies for your own family or party!
+        </p>
+        <a href="/christmas" class="btn-festive btn-brass" style="padding: 9px 16px; font-size: 13px">
+          🎁 Create a Private Family World →
+        </a>
+      </div>
+    </div>
+
+    <nav class="pocket-tabs" aria-label="Pocket app tabs">
+      <div class="pocket-tabs-inner">
+        <button class="pocket-tab is-active" data-tab="studio" type="button">
+          <span class="tab-ico">✨</span><span>Studio</span>
+        </button>
+        <button class="pocket-tab" data-tab="world" type="button">
+          <span class="tab-ico">🌍</span><span>World</span>
+        </button>
+        <button class="pocket-tab" data-tab="play" type="button">
+          <span class="tab-ico">🎮</span><span>Character</span>
+        </button>
+        <button class="pocket-tab" data-tab="feud" type="button">
+          <span id="feud-tab-live-dot" class="tab-live-dot"></span>
+          <span class="tab-ico">🎯</span><span>Feud</span>
+        </button>
+      </div>
+    </nav>
+
+    <script src="/js/wav-recorder.js?v=5"></script>
+    <script src="/js/feud-phone.js?v=8"></script>
+    <script src="/js/join.js?v=19"></script>
+    <script src="/js/santa-guide.js?v=3"></script>
+  </body>
+</html>

@@ -1,0 +1,1602 @@
+body.stage-page {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 40%, #1c2e4a 0%, #0b1220 100%);
+  position: relative;
+}
+
+body.stage-page.is-embed {
+  background: #0d1524;
+}
+
+/* Theater viewport fills screen gracefully while maintaining crisp panoramic proportions */
+.stage-viewport {
+  position: relative;
+  width: min(100vw, calc(100vh * 16 / 9));
+  height: min(100vh, calc(100vw * 9 / 16));
+  overflow: hidden;
+  box-shadow: 0 0 80px rgba(0, 0, 0, 0.72), 0 0 0 2px rgba(230, 179, 74, 0.28);
+  background: #142238;
+  touch-action: pan-y;
+}
+
+/* On portrait mobile phones (or embed mode), let the theater fill the full available box! */
+body.stage-page.is-embed .stage-viewport {
+  width: 100vw;
+  height: 100vh;
+  box-shadow: none;
+}
+
+@media (max-width: 760px) {
+  .stage-viewport {
+    width: 100vw;
+    height: 100vh;
+    box-shadow: none;
+  }
+}
+
+/* =========================================================
+   3-District Panoramic World Track (300% wide!)
+   ========================================================= */
+.panorama-camera {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  transition: opacity 0.85s ease;
+}
+
+.stage-viewport.mode-interior .panorama-camera {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.panorama-track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 300%;
+  height: 100%;
+  display: flex;
+  transform: translate3d(0%, 0, 0);
+  transition: transform 1.15s cubic-bezier(0.32, 0.08, 0.22, 1);
+  will-change: transform;
+}
+
+.panorama-track.is-panning {
+  transition: none;
+}
+
+.district-panel {
+  position: relative;
+  width: 33.333333%;
+  height: 100%;
+  flex: 0 0 33.333333%;
+  background-size: cover;
+  background-position: center bottom;
+}
+
+.district-gingerbread {
+  background-image: url('/assets/scenes/village.jpg');
+}
+
+.district-nashville {
+  background-image: url('/assets/scenes/nashville.jpg');
+}
+
+.district-ranch {
+  background-image: url('/assets/scenes/ranch.jpg');
+}
+
+/* Soft snow-mist seam blending between adjacent districts */
+.district-panel + .district-panel::before {
+  content: '';
+  position: absolute;
+  left: -3%;
+  top: 0;
+  width: 6%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(22, 39, 66, 0.35), transparent);
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* Cozy Indoor Hearth Scene */
+.scene-interior-wrap {
+  position: absolute;
+  inset: 0;
+  background: url('/assets/scenes/interior.jpg') center bottom / cover no-repeat;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.85s ease;
+  z-index: 10;
+}
+
+.stage-viewport.mode-interior .scene-interior-wrap {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Ambient Glows & Chimney Smoke */
+.glow-spot {
+  position: absolute;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.glow-windows {
+  left: 41%;
+  top: 47%;
+  width: 22%;
+  height: 24%;
+  background: radial-gradient(circle, rgba(255, 200, 95, 0.32) 0%, rgba(255, 165, 55, 0) 70%);
+  animation: warmPulse 3.6s ease-in-out infinite alternate;
+}
+
+.glow-tree {
+  left: 70%;
+  top: 29%;
+  width: 17%;
+  height: 36%;
+  background: radial-gradient(circle, rgba(255, 224, 130, 0.28) 0%, rgba(255, 190, 90, 0) 72%);
+  animation: warmPulse 2.4s ease-in-out infinite alternate-reverse;
+}
+
+.glow-marquee {
+  left: 38%;
+  top: 40%;
+  width: 24%;
+  height: 20%;
+  background: radial-gradient(circle, rgba(255, 214, 112, 0.36) 0%, rgba(255, 175, 65, 0) 72%);
+  animation: warmPulse 2.1s ease-in-out infinite alternate;
+}
+
+.glow-opry-stage {
+  left: 66%;
+  top: 34%;
+  width: 30%;
+  height: 34%;
+  background: radial-gradient(circle, rgba(255, 196, 102, 0.3) 0%, rgba(255, 150, 50, 0) 72%);
+  animation: warmPulse 2.9s ease-in-out infinite alternate-reverse;
+}
+
+.glow-barn-star {
+  left: 62%;
+  top: 26%;
+  width: 16%;
+  height: 22%;
+  background: radial-gradient(circle, rgba(255, 225, 120, 0.36) 0%, rgba(255, 190, 80, 0) 72%);
+  animation: warmPulse 2.3s ease-in-out infinite alternate;
+}
+
+.glow-hearth {
+  left: 15%;
+  top: 52%;
+  width: 22%;
+  height: 35%;
+  background: radial-gradient(circle, rgba(255, 145, 45, 0.42) 0%, rgba(255, 120, 30, 0) 72%);
+  animation: warmPulse 1.8s ease-in-out infinite alternate;
+}
+
+.chimney-smoke {
+  position: absolute;
+  left: 56.2%;
+  top: 24%;
+  width: 6%;
+  height: 18%;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.smoke-puff {
+  position: absolute;
+  left: 30%;
+  bottom: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 250, 240, 0.65) 0%, rgba(220, 232, 248, 0) 72%);
+  animation: smokeRise 5.2s steps(14, end) infinite;
+}
+
+.smoke-puff:nth-child(2) {
+  animation-delay: 1.7s;
+  width: 30px;
+  height: 30px;
+}
+
+.smoke-puff:nth-child(3) {
+  animation-delay: 3.4s;
+  width: 20px;
+  height: 20px;
+}
+
+/* Clickable District Hotspots */
+.hotspot {
+  position: absolute;
+  z-index: 8;
+  cursor: pointer;
+  border-radius: 18px;
+  border: none;
+  background: transparent;
+  transition: background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.hotspot:hover {
+  background: rgba(255, 236, 178, 0.12);
+  box-shadow: 0 0 26px rgba(255, 224, 130, 0.32);
+}
+
+.hotspot-tip {
+  position: absolute;
+  left: 50%;
+  top: -10px;
+  transform: translate(-50%, -100%) scale(0.92);
+  opacity: 0;
+  white-space: nowrap;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--cream);
+  border: 2px solid var(--brass-deep);
+  color: var(--ink-brown);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.hotspot:hover .hotspot-tip {
+  opacity: 1;
+  transform: translate(-50%, -100%) scale(1);
+}
+
+#hotspot-door { left: 40.5%; top: 52%; width: 8.5%; height: 19%; }
+#hotspot-tree { left: 71%; top: 27%; width: 15%; height: 39%; }
+#hotspot-pond { left: 60%; top: 69%; width: 28%; height: 18%; }
+#hotspot-opry { left: 67%; top: 38%; width: 27%; height: 38%; }
+#hotspot-marquee { left: 39%; top: 43%; width: 19%; height: 22%; }
+#hotspot-sled { left: 10%; top: 52%; width: 24%; height: 30%; }
+#hotspot-barn { left: 56%; top: 32%; width: 28%; height: 36%; }
+#hotspot-exit { left: 42%; top: 34%; width: 15%; height: 27%; }
+
+/* Frosty Snowman Buddy in District 1 */
+.frosty-npc {
+  position: absolute;
+  left: 89%;
+  top: 76%;
+  width: 9.2%;
+  transform: translate(-50%, -78%);
+  z-index: 12;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.frosty-npc img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 8px 10px rgba(10, 18, 34, 0.45));
+  animation: puppetIdle 2.8s steps(7, end) infinite;
+}
+
+.frosty-npc:hover {
+  transform: translate(-50%, -82%) scale(1.06);
+}
+
+.frosty-npc.is-hopping img {
+  animation: puppetJump 0.6s ease 2;
+}
+
+/* Characters Layer spanning the entire 300% panoramic world! */
+.characters-layer-panorama {
+  position: absolute;
+  inset: 0;
+  z-index: 16;
+  pointer-events: none;
+}
+
+.characters-layer-interior {
+  position: absolute;
+  inset: 0;
+  z-index: 16;
+  pointer-events: none;
+}
+
+.stage-char {
+  position: absolute;
+  transform: translate(-50%, -94%);
+  cursor: grab;
+  pointer-events: auto;
+  transition: left 2.4s cubic-bezier(0.35, 0.1, 0.25, 1), top 2.4s cubic-bezier(0.35, 0.1, 0.25, 1);
+}
+
+.stage-char.is-dragging {
+  cursor: grabbing;
+  transition: none !important;
+  z-index: 95 !important;
+}
+
+.stage-char.is-entering {
+  animation: charDropIn 0.95s cubic-bezier(0.22, 1.25, 0.36, 1);
+}
+
+.stage-char:hover .puppet-nameplate {
+  background: linear-gradient(180deg, var(--brass-light) 0%, var(--brass-gold) 100%);
+  transform: translateX(-50%) scale(1.08);
+}
+
+/* Flying Santa & Rudolph Sleigh */
+.santa-sleigh-wrap {
+  position: absolute;
+  top: 6%;
+  left: 112%;
+  width: 28%;
+  z-index: 25;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.santa-sleigh-wrap.is-flying {
+  opacity: 1;
+  animation: sleighFly 7.2s cubic-bezier(0.32, 0.08, 0.68, 0.92) forwards;
+}
+
+.santa-sleigh-wrap img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 10px 18px rgba(10, 14, 28, 0.55));
+}
+
+/* 60fps Snowfall, Music Notes, Sparkles & Snowballs Canvas */
+#fx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 28;
+  pointer-events: none;
+}
+
+.vintage-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 29;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 58%, rgba(16, 12, 10, 0.4) 100%);
+  opacity: 1;
+  transition: opacity 0.4s ease;
+}
+
+.vintage-overlay::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.08;
+  mix-blend-mode: overlay;
+  background-image: radial-gradient(rgba(255, 245, 225, 0.9) 1px, transparent 0);
+  background-size: 3px 3px;
+}
+
+.stage-viewport.no-grain .vintage-overlay {
+  opacity: 0;
+}
+
+/* Top-Left Vintage Holiday Title Card */
+.title-card {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 15px 10px 13px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(255, 247, 232, 0.94) 0%, rgba(244, 227, 196, 0.92) 100%);
+  border: 2.5px solid var(--brass-deep);
+  box-shadow: 0 8px 24px rgba(10, 12, 22, 0.42), inset 0 1px 0 #fff;
+}
+
+.title-crest {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.title-card h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(16px, 1.85vw, 23px);
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  color: var(--holly-red-dark);
+  line-height: 1.05;
+}
+
+.title-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 2px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.guest-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--pine-green);
+  color: var(--cream);
+  font-size: 11px;
+}
+
+/* Top-Center Vintage District Signpost Pills */
+.district-nav {
+  position: absolute;
+  top: 14px;
+  left: clamp(50%, calc(50% + 44px), 56%);
+  transform: translateX(-50%);
+  z-index: 36;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 6px;
+  border-radius: 999px;
+  background: rgba(20, 16, 14, 0.78);
+  backdrop-filter: blur(10px);
+  border: 2px solid rgba(230, 179, 74, 0.62);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+}
+
+.district-pill {
+  padding: 5px 9px;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: rgba(255, 247, 232, 0.88);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.district-pill:hover {
+  background: rgba(255, 247, 232, 0.14);
+}
+
+.district-pill.is-active {
+  background: linear-gradient(180deg, var(--brass-light), var(--brass-gold));
+  color: var(--ink-brown);
+  border-color: #fff3cc;
+  font-weight: 700;
+}
+
+/* Pan Left / Right Chevrons */
+.pan-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 34;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 226, 145, 0.72);
+  background: rgba(20, 16, 14, 0.65);
+  color: var(--brass-light);
+  font-size: 22px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease, background 0.15s ease, opacity 0.2s ease;
+}
+
+.pan-arrow:hover {
+  background: rgba(185, 43, 39, 0.88);
+  transform: translateY(-50%) scale(1.08);
+}
+
+.pan-arrow.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#btn-pan-left { left: 14px; }
+#btn-pan-right { right: 14px; }
+
+/* Top-Right Scan-to-Join QR Code Card */
+.qr-badge {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(255, 248, 234, 0.96) 0%, rgba(243, 226, 195, 0.94) 100%);
+  border: 2.5px solid var(--brass-deep);
+  box-shadow: 0 8px 24px rgba(10, 12, 22, 0.42), inset 0 1px 0 #fff;
+  cursor: pointer;
+  transition: transform 0.16s ease;
+}
+
+.qr-badge:hover {
+  transform: translateY(-2px);
+}
+
+.qr-thumb {
+  width: 58px;
+  height: 58px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid var(--ink-brown);
+  background: #fff7e8;
+  flex-shrink: 0;
+}
+
+.qr-thumb img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.qr-copy {
+  text-align: left;
+}
+
+.qr-copy strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 15px;
+  color: var(--holly-red-dark);
+  line-height: 1.1;
+}
+
+.qr-copy span {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  margin-top: 2px;
+}
+
+/* Compact phone embed mode hides TV-only chrome */
+body.stage-page.is-embed .qr-badge,
+body.stage-page.is-embed .title-card,
+body.stage-page.is-embed #btn-host,
+body.stage-page.is-embed #btn-feud,
+body.stage-page.is-embed #btn-santa-voice,
+body.stage-page.is-embed #santa-voice-hud,
+body.stage-page.is-embed #btn-postcard,
+body.stage-page.is-embed .dock-join {
+  display: none !important;
+}
+
+body.stage-page.is-embed .district-nav {
+  top: 10px;
+  left: 50%;
+  bottom: auto;
+  max-width: 96%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-wrap: nowrap;
+}
+
+.district-nav::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 1380px) and (min-width: 981px) {
+  .title-card {
+    padding: 7px 12px 8px 11px;
+    gap: 8px;
+  }
+  .district-nav {
+    left: 55.2%;
+    max-width: calc(100vw - 560px);
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 2px;
+    padding: 4px 5px;
+  }
+  .district-pill {
+    padding: 4px 7px;
+    font-size: 10.8px;
+  }
+}
+
+@media (max-width: 980px) {
+  .qr-copy { display: none; }
+  .title-card { padding: 7px 11px; }
+  .district-nav { top: auto; left: 50%; bottom: 64px; max-width: 96%; overflow-x: auto; scrollbar-width: none; flex-wrap: nowrap; }
+}
+
+/* Friendly Empty Invite */
+.empty-invite {
+  position: absolute;
+  left: 50%;
+  bottom: 18%;
+  transform: translateX(-50%);
+  z-index: 22;
+  padding: 14px 22px;
+  border-radius: 20px;
+  background: rgba(255, 247, 232, 0.94);
+  border: 2.5px solid var(--brass-deep);
+  box-shadow: 0 10px 28px rgba(10, 12, 22, 0.44);
+  text-align: center;
+  max-width: 90%;
+}
+
+.empty-invite.is-hidden {
+  display: none;
+}
+
+.empty-invite p {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--ink-brown);
+}
+
+/* Arrival & Event Ribbon Banner */
+.event-banner {
+  position: absolute;
+  top: 72px;
+  left: 50%;
+  transform: translate(-50%, -180%);
+  z-index: 50;
+  padding: 10px 24px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #cf3934 0%, var(--holly-red-dark) 100%);
+  border: 3px solid var(--brass-light);
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-size: clamp(14px, 1.6vw, 20px);
+  font-weight: 800;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+  pointer-events: none;
+  transition: transform 0.4s cubic-bezier(0.22, 1.3, 0.36, 1), opacity 0.3s ease;
+  opacity: 0;
+  white-space: nowrap;
+  max-width: 92%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.event-banner.is-visible {
+  transform: translate(-50%, 0);
+  opacity: 1;
+}
+
+/* Bottom Sleek Single-Row Vintage Brass Dock */
+.stage-dock {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: rgba(20, 16, 14, 0.82);
+  backdrop-filter: blur(10px);
+  border: 2px solid rgba(230, 179, 74, 0.62);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  max-width: 96%;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.stage-dock::-webkit-scrollbar { display: none; }
+
+.dock-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 232, 174, 0.35);
+  background: rgba(255, 247, 232, 0.12);
+  color: var(--cream);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.12s ease, border-color 0.15s ease;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.dock-btn:hover {
+  background: rgba(255, 247, 232, 0.24);
+  border-color: var(--brass-light);
+  transform: translateY(-1px);
+}
+
+.dock-btn.is-active {
+  background: var(--holly-red);
+  border-color: var(--brass-light);
+}
+
+.dock-btn.dock-join {
+  background: linear-gradient(180deg, var(--brass-light), var(--brass-gold));
+  color: var(--ink-brown);
+  border-color: #fff3cc;
+  font-weight: 700;
+}
+
+/* Modals (Big QR, Giant 3D/Video Snowglobe Spotlight, Host Settings, New Family Village) */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(10, 16, 28, 0.78);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-backdrop.is-hidden {
+  display: none;
+}
+
+.storybook-modal {
+  position: relative;
+  width: min(520px, 95vw);
+  max-height: 92vh;
+  overflow-y: auto;
+  border-radius: 26px;
+  background: linear-gradient(180deg, #fffaf0 0%, var(--parchment) 100%);
+  border: 3px solid var(--brass-deep);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.62);
+  padding: 24px 24px 22px;
+  color: var(--ink-brown);
+}
+
+.modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid var(--brass-deep);
+  background: var(--cream);
+  color: var(--ink-brown);
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  z-index: 5;
+}
+
+.storybook-modal h2 {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 24px;
+  color: var(--holly-red-dark);
+}
+
+.big-qr-box { text-align: center; }
+
+.big-qr-frame {
+  width: min(280px, 66vw);
+  margin: 14px auto;
+  padding: 14px;
+  background: #fff7e8;
+  border: 3px solid var(--ink-brown);
+  border-radius: 20px;
+}
+
+.big-qr-frame img { width: 100%; height: auto; display: block; }
+
+.join-url-pill {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(140, 74, 36, 0.12);
+  border: 1.5px solid rgba(140, 74, 36, 0.35);
+  font-weight: 700;
+  font-size: 13.5px;
+  word-break: break-all;
+}
+
+/* Snowglobe Cinema & 3D Toy Spotlight */
+.snowglobe-modal {
+  text-align: center;
+  width: min(500px, 95vw);
+}
+
+.spotlight-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: 6px 0 12px;
+  flex-wrap: wrap;
+}
+
+.spot-tab {
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 2px solid #cbb18a;
+  background: #fffdf8;
+  color: var(--ink-brown);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.spot-tab.is-active {
+  background: var(--holly-red);
+  color: #fff7e8 !important;
+  border-color: var(--holly-red-dark);
+}
+
+.snowglobe-orb {
+  position: relative;
+  width: min(310px, 78vw);
+  height: min(310px, 78vw);
+  margin: 4px auto 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.38) 0%, transparent 32%),
+    radial-gradient(circle at 50% 62%, #29456b 0%, #132138 78%);
+  border: 5px solid rgba(255, 248, 232, 0.82);
+  box-shadow:
+    inset 0 0 36px rgba(170, 215, 255, 0.35),
+    0 16px 36px rgba(10, 14, 28, 0.45);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.snowglobe-orb.is-video-mode {
+  border-radius: 24px;
+  width: min(440px, 86vw);
+  height: min(320px, 64vw);
+}
+
+.snowglobe-orb.is-look-mode {
+  border-radius: 20px;
+  width: min(455px, 88vw);
+  height: auto;
+  max-height: 54vh;
+  overflow-y: auto;
+  display: block;
+  text-align: left;
+  padding: 12px 14px;
+  background: linear-gradient(180deg, #1b2d47 0%, #111d30 100%);
+}
+
+.snowglobe-orb.is-look-mode .snowglobe-content {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.spot-look-section {
+  margin-bottom: 10px;
+}
+
+.spot-look-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #f6d38b;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.spot-look-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.spot-look-pill {
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 232, 188, 0.35);
+  background: rgba(255, 253, 248, 0.1);
+  color: #fff7e8;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+}
+
+.spot-look-pill:hover {
+  background: rgba(255, 232, 188, 0.22);
+  transform: translateY(-1px);
+}
+
+.spot-look-pill.is-active {
+  background: linear-gradient(180deg, #f6d38b 0%, #d49d3a 100%);
+  color: #2b180a;
+  border-color: #fff2ce;
+}
+
+.spot-look-pill:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.spot-tailor-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.spot-tailor-input {
+  flex: 1;
+  min-width: 140px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(255, 232, 188, 0.4);
+  background: rgba(255, 255, 255, 0.94);
+  color: #2b180a;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.spot-look-status {
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #9ff0b8;
+  min-height: 16px;
+}
+
+.snowglobe-orb:not(.is-video-mode):not(.is-look-mode)::after {
+  content: '';
+  position: absolute;
+  bottom: -14px;
+  left: -10%;
+  width: 120%;
+  height: 54px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #fffdf8 0%, #dce7f5 100%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.snowglobe-content {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.snowglobe-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.snowglobe-3d {
+  width: 100%;
+  height: 100%;
+  --poster-color: transparent;
+}
+
+.snowglobe-base {
+  width: 240px;
+  margin: -14px auto 12px;
+  padding: 11px 16px 9px;
+  border-radius: 14px 14px 20px 20px;
+  background: linear-gradient(180deg, #8c4a24 0%, #522810 100%);
+  border: 3px solid var(--brass-gold);
+  color: var(--cream);
+  position: relative;
+  z-index: 4;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+}
+
+.snowglobe-base strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 20px;
+  color: var(--brass-light);
+}
+
+.snowglobe-base span {
+  font-size: 12.5px;
+  opacity: 0.92;
+}
+
+.spotlight-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.pose-strip {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.pose-thumb {
+  width: 56px;
+  height: 68px;
+  border-radius: 12px;
+  border: 2px solid #cbb18a;
+  background: rgba(255, 253, 248, 0.9);
+  padding: 3px;
+  cursor: pointer;
+}
+
+.pose-thumb.is-active {
+  border-color: var(--holly-red);
+  box-shadow: 0 0 0 2px rgba(185, 43, 39, 0.25);
+}
+
+.pose-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Host Drawer Sections */
+.host-section {
+  padding: 13px 0;
+  border-top: 1.5px dashed rgba(140, 74, 36, 0.25);
+}
+
+.host-section:first-of-type { border-top: none; padding-top: 4px; }
+.host-section h3 { margin: 0 0 9px; font-size: 15px; color: var(--pine-dark); }
+
+.host-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.host-input {
+  flex: 1;
+  min-width: 150px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 2px solid #cbb18a;
+  background: #fffdf8;
+  color: var(--ink-brown);
+  font-size: 14px;
+}
+
+.guest-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 170px;
+  overflow-y: auto;
+}
+
+.guest-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.65);
+  border: 1.5px solid #d9c099;
+}
+
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  background: rgba(29, 89, 56, 0.14);
+  color: var(--pine-dark);
+}
+
+.status-chip.is-off {
+  background: rgba(185, 43, 39, 0.12);
+  color: var(--holly-red-dark);
+}
+
+@keyframes warmPulse {
+  from { opacity: 0.66; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1.04); }
+}
+
+@keyframes smokeRise {
+  0% { transform: translate(0, 0) scale(0.6); opacity: 0; }
+  20% { opacity: 0.72; }
+  70% { opacity: 0.45; }
+  100% { transform: translate(18px, -110px) scale(2.1); opacity: 0; }
+}
+
+@keyframes sleighFly {
+  0% { left: 108%; top: 14%; transform: rotate(4deg) scale(0.85); }
+  35% { top: 5%; transform: rotate(-3deg) scale(1.02); }
+  70% { top: 10%; transform: rotate(2deg) scale(0.96); }
+  100% { left: -34%; top: 4%; transform: rotate(-4deg) scale(0.82); }
+}
+
+@keyframes charDropIn {
+  0% { opacity: 0; transform: translate(-50%, -260%) scale(0.65); }
+  65% { opacity: 1; transform: translate(-50%, -88%) scale(1.08); }
+  100% { opacity: 1; transform: translate(-50%, -94%) scale(1); }
+}
+
+/* Santa's Interactive Clickable Present Drop */
+.gift-drop-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 26;
+  pointer-events: none;
+}
+
+.dropped-gift {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  border: 2.5px solid var(--brass-light);
+  background: radial-gradient(circle at 35% 30%, #e1423c 0%, var(--holly-red-dark) 100%);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5), 0 0 18px rgba(255, 226, 145, 0.72);
+  font-size: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  pointer-events: auto;
+  animation: giftParachute 1.4s cubic-bezier(0.22, 1.15, 0.36, 1) forwards, giftWiggle 1.6s ease-in-out 1.4s infinite;
+}
+
+.dropped-gift:hover {
+  transform: translate(-50%, -56%) scale(1.14);
+}
+
+@keyframes giftParachute {
+  from { opacity: 0; transform: translate(-50%, -480%) rotate(-12deg); }
+  to { opacity: 1; transform: translate(-50%, -50%) rotate(0deg); }
+}
+
+@keyframes giftWiggle {
+  0%, 100% { transform: translate(-50%, -50%) rotate(-5deg); }
+  50% { transform: translate(-50%, -54%) rotate(5deg); }
+}
+
+/* CBS 1964 Vintage Holiday Special Talking Premiere Overlay */
+.premiere-modal {
+  width: min(680px, 95vw);
+  text-align: center;
+  background: linear-gradient(180deg, #1d2f4d 0%, #101b2e 100%);
+  color: var(--cream);
+  border: 4px solid var(--brass-gold);
+}
+
+.premiere-badge {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--holly-red);
+  border: 2px solid var(--brass-light);
+  color: var(--cream);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.premiere-modal h2 {
+  color: var(--brass-light);
+  margin: 0 0 12px;
+}
+
+.premiere-video-frame {
+  width: 100%;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 3px solid var(--brass-gold);
+  background: #080d18;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+}
+
+.premiere-video-frame video,
+.premiere-video-frame img {
+  width: 100%;
+  max-height: 62vh;
+  object-fit: contain;
+  display: block;
+}
+
+/* =========================================================================
+   Talk-to-Santa Real-Time Voice & Monitor Webcam Vision HUD
+   ========================================================================= */
+.dock-btn.dock-santa {
+  background: linear-gradient(180deg, #d83b36 0%, #9b1d19 100%);
+  color: #fff7e8;
+  border-color: var(--brass-light);
+  font-weight: 700;
+  box-shadow: 0 0 14px rgba(216, 59, 54, 0.42);
+}
+
+.dock-btn.dock-santa:hover {
+  background: linear-gradient(180deg, #e54943 0%, #b3221d 100%);
+}
+
+.dock-btn.dock-santa.is-active {
+  background: linear-gradient(180deg, #27804d 0%, #175431 100%);
+  border-color: #a6f2c2;
+  box-shadow: 0 0 18px rgba(72, 214, 132, 0.55);
+}
+
+.santa-voice-hud {
+  position: absolute;
+  top: 66px;
+  left: 50%;
+  transform: translate(-50%, -18px) scale(0.96);
+  z-index: 54;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(560px, 92vw);
+  padding: 10px 14px;
+  border-radius: 22px;
+  background: linear-gradient(155deg, rgba(22, 34, 58, 0.94) 0%, rgba(16, 22, 38, 0.95) 100%);
+  backdrop-filter: blur(12px);
+  border: 2.5px solid var(--brass-gold);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.56), 0 0 28px rgba(230, 179, 74, 0.25);
+  color: #fff7e8;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease, transform 0.3s cubic-bezier(0.22, 1.2, 0.36, 1);
+}
+
+.santa-voice-hud.is-active {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0) scale(1);
+}
+
+.santa-orb-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.santa-orb {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 27px;
+  background: radial-gradient(circle at 35% 30%, #e1423c 0%, #8c1714 100%);
+  border: 2.5px solid var(--brass-light);
+  box-shadow: 0 0 18px rgba(255, 226, 145, 0.5);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.santa-voice-hud[data-mode='listening'] .santa-orb {
+  box-shadow: 0 0 0 5px rgba(82, 214, 138, 0.28), 0 0 20px rgba(82, 214, 138, 0.65);
+  animation: santaOrbListen 1.8s ease-in-out infinite;
+}
+
+.santa-voice-hud[data-mode='speaking'] .santa-orb {
+  box-shadow: 0 0 0 7px rgba(255, 214, 102, 0.36), 0 0 26px rgba(255, 214, 102, 0.85);
+  animation: santaOrbSpeak 0.65s ease-in-out infinite alternate;
+}
+
+.santa-voice-hud[data-mode='connecting'] .santa-orb {
+  animation: santaOrbListen 1s ease-in-out infinite;
+}
+
+@keyframes santaOrbListen {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+@keyframes santaOrbSpeak {
+  from { transform: scale(0.98) rotate(-3deg); }
+  to { transform: scale(1.1) rotate(3deg); }
+}
+
+.santa-hud-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.santa-hud-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.santa-hud-status {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--brass-light);
+}
+
+.santa-hud-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.santa-mini-btn {
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 232, 174, 0.4);
+  background: rgba(255, 247, 232, 0.14);
+  color: #fff7e8;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.santa-mini-btn:hover {
+  background: rgba(255, 247, 232, 0.26);
+}
+
+.santa-mini-btn.is-on {
+  background: rgba(39, 128, 77, 0.88);
+  border-color: #a6f2c2;
+}
+
+.santa-mini-btn.is-muted {
+  background: rgba(185, 43, 39, 0.85);
+  border-color: #ffb3ae;
+}
+
+.santa-mini-btn.santa-end-btn {
+  background: rgba(185, 43, 39, 0.72);
+  border-color: rgba(255, 195, 190, 0.55);
+}
+
+.santa-hud-caption {
+  margin-top: 4px;
+  font-size: 12.5px;
+  line-height: 1.32;
+  color: rgba(255, 247, 232, 0.92);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.santa-vision-pip {
+  display: none;
+  position: relative;
+  width: 78px;
+  height: 58px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid #8de8b0;
+  background: #090e1a;
+  flex-shrink: 0;
+}
+
+.santa-vision-pip.is-visible {
+  display: block;
+}
+
+.santa-vision-pip video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+
+.santa-pip-tag {
+  position: absolute;
+  bottom: 2px;
+  right: 3px;
+  padding: 1px 4px;
+  border-radius: 6px;
+  background: rgba(12, 20, 34, 0.78);
+  font-size: 9px;
+  font-weight: 800;
+  color: #a6f2c2;
+}
+
+/* =========================================================================
+   Holiday World Holiday Village Jukebox
+   ========================================================================= */
+.jukebox-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 70px;
+  transform: translateX(-50%);
+  z-index: 44;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: min(94vw, 760px);
+  padding: 5px 10px 5px 13px;
+  border-radius: 999px;
+  background: rgba(16, 26, 44, 0.88);
+  border: 1.5px solid rgba(246, 211, 139, 0.65);
+  box-shadow: 0 8px 22px rgba(8, 12, 24, 0.55);
+  backdrop-filter: blur(8px);
+  color: #fff7e8;
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.jukebox-bar.is-hidden {
+  display: none;
+}
+
+.jukebox-now-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 310px;
+  color: #ffe8b4;
+}
+
+.jukebox-mini-btn {
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 232, 188, 0.32);
+  background: rgba(255, 253, 248, 0.12);
+  color: #fff7e8;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.jukebox-mini-btn:hover {
+  background: rgba(246, 211, 139, 0.28);
+}
+
+.jukebox-modal {
+  width: min(640px, 94vw);
+  max-height: 86vh;
+  overflow-y: auto;
+  text-align: left;
+}
+
+.jukebox-track-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 10px 0 12px;
+}
+
+.jukebox-track-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  background: rgba(255, 253, 248, 0.78);
+  border: 1.5px solid #d5ba90;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.jukebox-track-row.is-playing {
+  background: linear-gradient(90deg, rgba(255, 241, 200, 0.96) 0%, rgba(255, 250, 235, 0.96) 100%);
+  border-color: var(--holly-red);
+  box-shadow: 0 3px 12px rgba(176, 46, 46, 0.18);
+}
+
+.jukebox-track-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.jukebox-track-title {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--ink-brown);
+}
+
+.jukebox-track-sub {
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  margin-top: 1px;
+}
+
+.jukebox-track-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.jukebox-lyrics-panel {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #16263f 0%, #0e192c 100%);
+  border: 2px solid rgba(246, 211, 139, 0.65);
+  color: #fff7e8;
+}
+
+.jukebox-lyrics-panel.is-hidden {
+  display: none;
+}
+
+.jukebox-lyrics-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.jukebox-lyrics-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: #ffe291;
+}
+
+.jukebox-lyrics-body {
+  white-space: pre-wrap;
+  font-family: inherit;
+  font-size: 15.5px;
+  line-height: 1.55;
+  max-height: 40vh;
+  overflow-y: auto;
+  margin: 0;
+  color: #fff7e8;
+}
+
+.jukebox-controls-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(140, 74, 36, 0.08);
+  border: 1px solid rgba(140, 74, 36, 0.22);
+  margin-bottom: 10px;
+}
+
+.jukebox-inst-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+
+

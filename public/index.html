@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Holiday World — North Pole Nashville Holiday World</title>
+    <meta
+      name="description"
+      content="An interactive 1960s Rankin/Bass & Frosty Nashville Christmas world where family, friends, and dogs become living stop-motion holiday characters."
+    />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>" />
+    <link rel="stylesheet" href="/css/theme.css?v=6" />
+    <link rel="stylesheet" href="/css/stage.css?v=10" />
+    <link rel="stylesheet" href="/css/feud.css?v=7" />
+    <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+  </head>
+  <body class="stage-page">
+    <main id="stage-viewport" class="stage-viewport" aria-label="Holiday World Holiday World">
+      <!-- Dynamic Infinitely Expanding Panoramic Nashville World -->
+      <div class="panorama-camera" id="panorama-camera">
+        <div class="panorama-track" id="panorama-track">
+          <!-- Built-in + Custom Nano Banana 3 Districts rendered dynamically into #districts-container -->
+          <div id="districts-container" style="display: flex; width: 100%; height: 100%"></div>
+          <!-- Characters roaming across the entire panoramic world -->
+          <div id="characters-layer-panorama" class="characters-layer-panorama"></div>
+        </div>
+      </div>
+
+      <!-- COZY INDOOR GINGERBREAD HEARTH -->
+      <div class="scene-interior-wrap" id="scene-interior-wrap">
+        <div class="glow-spot glow-hearth"></div>
+        <button id="hotspot-exit" class="hotspot" type="button" aria-label="Step back outside into the snow">
+          <span class="hotspot-tip">❄️ Step Back Outside!</span>
+        </button>
+        <div id="characters-layer-interior" class="characters-layer-interior"></div>
+      </div>
+
+      <!-- Interactive Clickable Dropped Presents Layer -->
+      <div id="gift-drop-layer" class="gift-drop-layer"></div>
+
+      <!-- Flying Santa & Rudolph Sleigh -->
+      <div id="santa-sleigh" class="santa-sleigh-wrap" aria-hidden="true">
+        <img src="/assets/props/santa-sleigh.png" alt="Santa and Rudolph flying sleigh" />
+      </div>
+
+      <!-- 60fps Snowfall, Musical Notes, Sparkles & Snowball Fight Canvas -->
+      <canvas id="fx-canvas"></canvas>
+
+      <!-- Vintage 1960s Holiday Special Film Grain & Vignette -->
+      <div class="vintage-overlay" aria-hidden="true"></div>
+
+      <!-- Top-Left Vintage Holiday Broadcast Title Card -->
+      <header class="title-card">
+        <div class="title-crest" aria-hidden="true">🎸</div>
+        <div>
+          <h1 id="party-title">Holiday World</h1>
+          <div class="title-meta">
+            <span id="party-subtitle">Nashville Christmas Party • 2026</span>
+            <span class="guest-pill" id="guest-count">0 characters</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Top-Center Dynamic District Signpost Bar -->
+      <nav class="district-nav" id="district-nav" aria-label="World districts"></nav>
+
+      <!-- Pan Left / Right Controls -->
+      <button id="btn-pan-left" class="pan-arrow is-hidden" type="button" aria-label="Previous district">‹</button>
+      <button id="btn-pan-right" class="pan-arrow" type="button" aria-label="Next district">›</button>
+
+      <!-- Top-Right Scan-to-Join QR Code Badge -->
+      <button id="qr-badge" class="qr-badge" type="button" title="Click to enlarge QR code for guests to scan">
+        <div class="qr-thumb">
+          <img id="qr-thumb-img" src="/api/qr" alt="Scan to join the Christmas world" />
+        </div>
+        <div class="qr-copy">
+          <strong>Join the World!</strong>
+          <span>People &amp; Dogs 🐾</span>
+          <span style="color: var(--pine-green)">Tap to enlarge ↗</span>
+        </div>
+      </button>
+
+      <!-- Friendly Empty Invite -->
+      <div id="empty-invite" class="empty-invite">
+        <p>Scan the QR code to turn kids, adults &amp; dogs into living 1960s Rankin/Bass characters!</p>
+        <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap">
+          <a id="link-first-kid" href="/join" target="_blank" class="btn-festive">✨ Create First Character</a>
+          <button id="btn-show-big-qr" class="btn-festive btn-brass" type="button">📱 Big QR Code</button>
+        </div>
+      </div>
+
+      <!-- Arrival & Event Ribbon Banner -->
+      <div id="event-banner" class="event-banner" role="status" aria-live="polite"></div>
+
+      <!-- Live Talk-to-Santa Floating Voice & Webcam Vision HUD -->
+      <aside id="santa-voice-hud" class="santa-voice-hud" aria-label="Live conversation with Santa">
+        <div class="santa-orb-wrap">
+          <div class="santa-orb" aria-hidden="true">🎅</div>
+        </div>
+        <div class="santa-hud-body">
+          <div class="santa-hud-top">
+            <span class="santa-hud-status">Calling the North Pole...</span>
+            <div class="santa-hud-controls">
+              <button id="btn-santa-vision" class="santa-mini-btn" type="button" title="Let Santa see through your monitor webcam">📷 Santa Cam</button>
+              <button id="btn-santa-mute" class="santa-mini-btn" type="button" title="Mute microphone">🎤 Mic</button>
+              <button id="btn-santa-end" class="santa-mini-btn santa-end-btn" type="button" title="End chat with Santa">✕ End</button>
+            </div>
+          </div>
+          <div class="santa-hud-caption">Try: "Take us to Hoboken!", "Make everyone dance!", or "Look at my sweater!"</div>
+        </div>
+        <div class="santa-vision-pip">
+          <video id="santa-vision-video" autoplay muted playsinline></video>
+          <span class="santa-pip-tag">👀 LIVE</span>
+        </div>
+      </aside>
+
+      <!-- Floating Holiday World Now Playing Bar -->
+      <div id="jukebox-bar" class="jukebox-bar is-hidden" aria-label="Now playing">
+        <span id="jukebox-now-label" class="jukebox-now-label">🎶 1964 Vintage Holiday</span>
+        <button id="btn-jb-prev" class="jukebox-mini-btn" type="button" title="Previous song">⏮</button>
+        <button id="btn-jb-next" class="jukebox-mini-btn" type="button" title="Next song">⏭</button>
+        <button id="btn-jb-lyrics" class="jukebox-mini-btn" type="button" title="Sing-Along Lyrics">🎤 Lyrics</button>
+        <button id="btn-jb-open" class="jukebox-mini-btn" type="button" title="Open Song Jukebox">📋 Songs</button>
+        <button id="btn-jb-stop" class="jukebox-mini-btn" type="button" title="Stop Music">🔇</button>
+      </div>
+
+      <!-- Bottom Single-Row Vintage Brass Dock -->
+      <nav class="stage-dock" aria-label="Party magic controls">
+        <button id="btn-santa-voice" class="dock-btn dock-santa" type="button" title="Talk live to Santa Claus on the monitor! (Space)">🎅 Santa Live</button>
+        <button id="btn-feud" class="dock-btn dock-join" type="button">🎯 Holiday Feud</button>
+        <button id="btn-director" class="dock-btn" type="button">🎬 Auto-TV</button>
+        <button id="btn-gifts" class="dock-btn" type="button">🎁 Gift Drop</button>
+        <button id="btn-opry-jam" class="dock-btn" type="button">🎸 Opry Jam</button>
+        <button id="btn-snowball" class="dock-btn" type="button">❄️ Snowballs</button>
+        <button id="btn-music" class="dock-btn" type="button">🎵 Music</button>
+        <button id="btn-ai-poster" class="dock-btn" type="button" title="Make Family & Group Photos + 1080p Movies Together!">👨‍👩‍👧‍👦 Family Art</button>
+        <a id="link-add-kid" href="/join" target="_blank" class="dock-btn">✨ Studio</a>
+        <button id="btn-host" class="dock-btn" type="button" aria-label="Host Settings">⚙️ Host</button>
+      </nav>
+
+      <!-- ===============================================================
+           NORTH POLE NASHVILLE HOLIDAY FEUD — 1960s GAME SHOW THEATER
+           =============================================================== -->
+      <section id="feud-theater" class="feud-theater" aria-label="North Pole Nashville Holiday Feud">
+        <div class="feud-topbar">
+          <div id="feud-t1-card" class="feud-team-card team-1">
+            <div class="feud-team-info">
+              <div id="feud-t1-name" class="feud-team-name">🎄 Team Holly</div>
+              <div id="feud-t1-sub" class="feud-team-sub">0 players</div>
+            </div>
+            <div id="feud-t1-score" class="feud-team-score">0</div>
+          </div>
+
+          <div class="feud-center-hud">
+            <div class="feud-pot-box">
+              <span id="feud-round-pill" class="feud-round-pill">★ STUDIO LOBBY ★</span>
+              <span id="feud-pot-value" class="feud-pot-value">FEUD</span>
+              <span id="feud-pot-label" class="feud-pot-label">North Pole Opry</span>
+            </div>
+          </div>
+
+          <div id="feud-t2-card" class="feud-team-card team-2">
+            <div class="feud-team-info">
+              <div id="feud-t2-name" class="feud-team-name">Team Nashville 🎸</div>
+              <div id="feud-t2-sub" class="feud-team-sub">0 players</div>
+            </div>
+            <div id="feud-t2-score" class="feud-team-score">0</div>
+          </div>
+        </div>
+
+        <div class="feud-stage-main">
+          <!-- Team 1 & Team 2 Sculpted Rankin/Bass Characters behind the Wooden Podiums! -->
+          <div id="feud-cast-left" class="feud-podium-cast cast-left"></div>
+          <div id="feud-cast-right" class="feud-podium-cast cast-right"></div>
+
+          <!-- Center Illuminated Brass Marquee Survey Board -->
+          <div id="feud-board-frame" class="feud-board-frame"></div>
+
+          <!-- Center Face-Off Podium Callout / Play-or-Pass / Next Round Banner -->
+          <div id="feud-podium-banner" class="feud-podium-banner"></div>
+
+          <!-- Always-Visible Scannable Phone QR Code for Holiday Feud -->
+          <button id="feud-qr-badge" class="feud-qr-badge" type="button" title="Scan with any phone to join Holiday Feud — click to enlarge!">
+            <div class="feud-qr-thumb">
+              <img id="feud-qr-img" src="/api/qr?tab=feud" alt="Scan to join Holiday Feud on your phone" />
+            </div>
+            <div class="feud-qr-copy">
+              <strong>📱 Join Feud</strong>
+              <span>Scan on Phone</span>
+              <span class="feud-qr-tap">Tap to enlarge ↗</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- Giant Red Strike X Flash Overlay -->
+        <div id="feud-strike-flash" class="feud-strike-flash" aria-hidden="true"></div>
+
+        <!-- Live ElevenLabs Game Show Host Subtitle / Toast Pill -->
+        <div id="feud-voice-caption" class="feud-voice-caption" role="status" aria-live="polite"></div>
+
+        <!-- Bottom Sleek TV Host & Game Controls Dock -->
+        <div class="feud-dock">
+          <div class="feud-dock-inner">
+            <form id="feud-dock-guess-form" style="display:none;align-items:center;gap:4px">
+              <input id="feud-dock-guess-input" class="feud-tv-guess-input" type="text" placeholder="Type guess..." autocomplete="off" />
+              <button type="submit" class="dock-btn dock-join">Survey!</button>
+            </form>
+            <button id="feud-dock-strike" class="dock-btn" type="button" style="display:none;background:rgba(185,43,39,0.85)" title="Keyboard: X">❌ Strike</button>
+            <button id="feud-dock-reset-buzz" class="dock-btn" type="button" style="display:none" title="Re-open buzzers (Keyboard: R)">🔔 Re-Buzz</button>
+            <button id="feud-dock-read-q" class="dock-btn" type="button" style="display:none" title="Read question aloud (Q)">🔊 Read Q</button>
+            <button id="feud-dock-reveal-all" class="dock-btn" type="button" style="display:none" title="Keyboard: A">👀 Reveal</button>
+            <button id="feud-dock-skip" class="dock-btn" type="button" style="display:none" title="Swap for a fresh question">🔀 Skip</button>
+            <button id="feud-dock-ai-topic" class="dock-btn" type="button" style="display:none">✨ AI Topic</button>
+            <button id="feud-dock-music" class="dock-btn" type="button" title="Toggle Holiday Feud Theme Music (M)">🎵 Music</button>
+            <button id="feud-dock-voice" class="dock-btn is-active" type="button" title="Cycle AI Game Show Host Voice (V)">🎙️ Opry Host</button>
+            <button id="feud-dock-lobby" class="dock-btn" type="button" style="display:none;background:rgba(214,148,28,0.88);color:#1f130c" title="Restart game & edit teams">🔄 Start Over</button>
+            <button id="feud-dock-qr" class="dock-btn" type="button">📱 QR</button>
+            <button id="feud-dock-exit" class="dock-btn" type="button">🎄 Village</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Big QR Code Modal -->
+    <div id="modal-qr" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="Scan QR to join">
+      <div class="storybook-modal big-qr-box">
+        <button class="modal-close" data-close="modal-qr" type="button" aria-label="Close">×</button>
+        <h2 id="qr-modal-title">Join Holiday World! 🎄🎸</h2>
+        <p style="margin: 0; color: var(--ink-soft)">
+          Scan with any phone to sculpt yourself (or your dog! 🐾) into a 1960s Rankin/Bass holiday character, record a talking claymation greeting, and explore North Pole Nashville!
+        </p>
+        <div class="big-qr-frame">
+          <img id="qr-big-img" src="/api/qr" alt="Large QR code to join the holiday world" />
+        </div>
+        <div id="join-url-pill" class="join-url-pill"></div>
+      </div>
+    </div>
+
+    <!-- Giant Snowglobe Cinema & 3D Toy Spotlight Modal -->
+    <div id="modal-spotlight" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="Character showcase">
+      <div class="storybook-modal snowglobe-modal">
+        <button class="modal-close" data-close="modal-spotlight" type="button" aria-label="Close">×</button>
+
+        <div class="spotlight-tabs">
+          <button class="spot-tab is-active" data-spot-tab="poses" type="button">🧸 Stop-Motion</button>
+          <button class="spot-tab" data-spot-tab="look" type="button">🎨 Change Look</button>
+          <button class="spot-tab" data-spot-tab="video" type="button">🎬 Talking / Movie</button>
+          <button class="spot-tab" data-spot-tab="3d" type="button">🧊 3D Spin Toy</button>
+        </div>
+
+        <div id="snowglobe-orb" class="snowglobe-orb">
+          <div id="snowglobe-content" class="snowglobe-content"></div>
+        </div>
+
+        <div class="snowglobe-base">
+          <strong id="spotlight-name">Character</strong>
+          <span id="spotlight-tagline">North Pole Nashville</span>
+        </div>
+
+        <div id="pose-strip" class="pose-strip"></div>
+
+        <div class="spotlight-actions">
+          <button id="spot-wave" class="btn-festive btn-cream" type="button">👋 Wave</button>
+          <button id="spot-dance" class="btn-festive" type="button">🎸 Jam</button>
+          <button id="spot-snowball" class="btn-festive btn-pine" type="button">❄️ Snowball</button>
+          <button id="spot-remove" class="btn-festive btn-cream" type="button">🗑️ Remove</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CBS 1964 Talking Claymation Premiere & AI Group Movie Poster Modal -->
+    <div id="modal-premiere" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="Holiday Special Premiere">
+      <div class="storybook-modal premiere-modal">
+        <button class="modal-close" data-close="modal-premiere" type="button" aria-label="Close">×</button>
+        <div id="premiere-badge" class="premiere-badge">★ 1964 Holiday Special Premiere ★</div>
+        <h2 id="premiere-title">Now Premiering!</h2>
+        <div id="premiere-frame" class="premiere-video-frame"></div>
+        <div style="margin-top: 12px; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap">
+          <button id="premiere-animate-btn" class="btn-festive btn-pine" type="button" style="display: none">🎬 Animate Into 1080p Movie (~40s)!</button>
+          <a id="premiere-download" class="btn-festive btn-brass" download style="display: none">⬇️ Download Keepsake</a>
+          <button class="btn-festive btn-cream" data-close="modal-premiere" type="button">Back to Village</button>
+        </div>
+        <div id="premiere-status" style="margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--pine-dark)"></div>
+      </div>
+    </div>
+
+    <!-- 👨‍👩‍👧‍👦 Family & Friends Group Photo + 1080p Movie Studio Modal -->
+    <div id="modal-family-studio" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="Family and Group Scene Studio">
+      <div class="storybook-modal jukebox-modal">
+        <button class="modal-close" data-close="modal-family-studio" type="button" aria-label="Close">×</button>
+        <h2 style="margin-bottom: 4px">👨‍👩‍👧‍👦 Family &amp; Group Photo + Movie Studio</h2>
+        <p style="margin: 0 0 10px; font-size: 13px; color: var(--ink-soft)">
+          Pick exactly who you want together (wife, kids, dogs, friends!), paint one seamless 2K holiday scene, then animate everyone into a 1080p movie!
+        </p>
+
+        <div class="host-section">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px">
+            <h3 style="margin: 0">1. Who's in this scene? (Pick anyone — up to 26!)</h3>
+            <div style="display: flex; gap: 6px">
+              <button id="btn-fam-all" class="btn-festive btn-cream" style="padding: 3px 9px; font-size: 11.5px" type="button">All</button>
+              <button id="btn-fam-clear" class="btn-festive btn-cream" style="padding: 3px 9px; font-size: 11.5px" type="button">Clear</button>
+            </div>
+          </div>
+          <div id="fam-cast-chips" style="display: flex; flex-wrap: wrap; gap: 6px"></div>
+        </div>
+
+        <div class="host-section">
+          <h3>2. Location &amp; Vibe</h3>
+          <div class="host-row" style="margin-bottom: 7px">
+            <select id="fam-location" class="host-input" style="flex: 1">
+              <option value="0">🏠 Gingerbread Lane (Snowy Village)</option>
+              <option value="1">🎸 North Pole Opry Square (Nashville)</option>
+              <option value="2">🦌 Starlight Reindeer Barn</option>
+              <option value="3">🗽 Christmas in Hoboken, NJ</option>
+              <option value="interior">🔥 Cozy Gingerbread Fireside Hearth</option>
+              
+            </select>
+            <select id="fam-style" class="host-input" style="flex: 1">
+              <option value="match">✨ Match Everyone's Look</option>
+              <option value="woodcraft">🪵 All Artisan Woodcarving 1:12</option>
+              <option value="pixar">🎬 All Pixar 3D Movie</option>
+              <option value="vintage">🎄 All 1960s Classic Special</option>
+            </select>
+          </div>
+          <div id="fam-scene-presets" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 7px">
+            <button type="button" class="btn-festive btn-cream fam-preset-btn" style="padding: 4px 10px; font-size: 12px" data-scene="Warm joyful family Christmas card portrait hugging and smiling together in gently falling snow with any dogs sitting adorably in front">📸 Christmas Card</button>
+            <button type="button" class="btn-festive btn-cream fam-preset-btn" style="padding: 4px 10px; font-size: 12px" data-scene="Epic laughing snowball fight together in the snowy lane with flying snowballs, giggles, and dogs bounding playfully in the snow">❄️ Snowball Fight</button>
+            <button type="button" class="btn-festive btn-cream fam-preset-btn" style="padding: 4px 10px; font-size: 12px" data-scene="Performing a joyful Nashville holiday concert together on stage with acoustic guitars, tambourines, and dogs howling along happily">🎸 Opry Family Band</button>
+            <button type="button" class="btn-festive btn-cream fam-preset-btn" style="padding: 4px 10px; font-size: 12px" data-scene="Cozy fireside holiday celebration holding steaming mugs of hot cocoa and gingerbread cookies by the glowing Christmas tree">🔥 Fireside Cocoa</button>
+          </div>
+          <input id="fam-scene-prompt" class="host-input" style="width: 100%; box-sizing: border-box" maxlength="220" placeholder="Or type ANY custom scene (e.g. hugging in front of the tree, opening gifts...)" />
+        </div>
+
+        <div class="host-section">
+          <h3>3. Optional Card Title</h3>
+          <div class="host-row" style="align-items: center">
+            <input id="fam-title" class="host-input" style="flex: 1" maxlength="70" placeholder="e.g. Merry Christmas from The Miller Family! (optional)" />
+            <label style="display: flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 700; white-space: nowrap; cursor: pointer">
+              <input id="fam-hide-text" type="checkbox" checked /> Pure photo (no text)
+            </label>
+          </div>
+        </div>
+
+        <button id="btn-fam-create" class="btn-festive btn-brass" style="width: 100%; padding: 12px; font-size: 15px" type="button">
+          ✨ Paint 2K Family Scene (~15s) — Then Animate to 1080p Movie!
+        </button>
+        <div id="fam-status" style="margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--pine-dark)"></div>
+      </div>
+    </div>
+
+    <!-- Host, Expand World & Shareable Family Villages Modal -->
+    <div id="modal-host" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="Host settings">
+      <div class="storybook-modal">
+        <button class="modal-close" data-close="modal-host" type="button" aria-label="Close">×</button>
+        <h2>Host &amp; World Controls ⚙️</h2>
+
+        <div class="host-section">
+          <h3>Party Title, Keepsake &amp; Atmosphere</h3>
+          <div class="host-row">
+            <input id="input-party-title" class="host-input" type="text" placeholder="Party Title" />
+            <button id="btn-save-title" class="btn-festive btn-pine" type="button">Save</button>
+          </div>
+          <div class="host-row">
+            <button id="btn-snow-gentle" class="btn-festive btn-cream" type="button">🌨️ Gentle</button>
+            <button id="btn-snow-cozy" class="btn-festive btn-cream" type="button">❄️ Cozy</button>
+            <button id="btn-snow-blizzard" class="btn-festive btn-cream" type="button">🌬️ Blizzard</button>
+            <button id="btn-grain-toggle" class="btn-festive btn-cream" type="button">🎞️ Grain</button>
+          </div>
+          <div class="host-row">
+            <button id="btn-postcard" class="btn-festive btn-cream" type="button">📸 Quick Snapshot</button>
+            <a id="link-host-keepsake" href="/keepsake" target="_blank" class="btn-festive btn-brass">🎁 Open Keepsake Album ↗</a>
+            <a id="link-host-export" href="/api/village/export?download=1" class="btn-festive btn-cream" download>📦 Export Assets JSON</a>
+          </div>
+        </div>
+
+        <div class="host-section">
+          <h3>🌍 Expand the World! (Add a New District)</h3>
+          <p style="margin: 0 0 8px; font-size: 12.5px; color: var(--ink-soft)">
+            Type any Nashville or family holiday place and Nano Banana 3 will paint a matching 1960s panoramic district live!
+          </p>
+          <div class="host-row">
+            <input id="host-expand-title" class="host-input" type="text" placeholder="e.g. Gingerbread Ryman" />
+            <input id="host-expand-emoji" class="host-input" style="max-width: 58px; flex: 0 0 auto; text-align: center" value="⭐" />
+          </div>
+          <div class="host-row">
+            <input id="host-expand-prompt" class="host-input" type="text" placeholder="Describe the scene..." />
+            <button id="btn-host-expand" class="btn-festive btn-pine" type="button">Paint Place ✨</button>
+          </div>
+          <div id="host-expand-status" style="font-size: 12.5px; font-weight: 700; color: var(--pine-dark)"></div>
+        </div>
+
+        <div class="host-section">
+          <h3>✨ AI Forge &amp; Create New Family Village</h3>
+          <div class="host-row">
+            <span id="ai-status-chip" class="status-chip">Checking AI Forge...</span>
+          </div>
+          <div class="host-row">
+            <input id="input-new-village" class="host-input" type="text" placeholder="Start a village for another family..." />
+            <button id="btn-create-village" class="btn-festive btn-brass" type="button">Create World ✨</button>
+          </div>
+          <div id="new-village-result" style="font-size: 13px; font-weight: 700; color: var(--pine-dark)"></div>
+        </div>
+
+        <div class="host-section">
+          <h3>Characters in This World (<span id="host-guest-count">0</span>)</h3>
+          <div id="host-guest-list" class="guest-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI Custom Survey Topic Modal for Holiday Feud -->
+    <div id="modal-feud-ai" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="AI Custom Survey Topic">
+      <div class="storybook-modal feud-ai-modal-card">
+        <button class="modal-close" data-close="modal-feud-ai" type="button" aria-label="Close">×</button>
+        <h2>✨ AI Custom Survey Board</h2>
+        <p style="margin: 0 0 12px; font-size: 13.5px; color: var(--ink-soft)">
+          Type ANY topic — Nashville Predators, Hoboken Christmas, 2026 pop culture, SEC rivalries, or your own family inside jokes — and Gemini will create a brand-new 6-answer Family Feud board live!
+        </p>
+        <div class="host-row">
+          <input id="input-feud-ai-topic" class="host-input" type="text" maxlength="100" placeholder="e.g. Things your family argues about..." />
+        </div>
+        <div class="host-row" style="justify-content: flex-end">
+          <button id="btn-feud-ai-generate" class="btn-festive btn-brass" type="button">✨ Create Survey Board (~3s)</button>
+        </div>
+        <div id="feud-ai-status" style="font-size: 13px; font-weight: 700; color: var(--pine-dark); margin-top: 6px"></div>
+      </div>
+    </div>
+
+    <!-- Holiday World Holiday Village Jukebox -->
+    <div id="modal-jukebox" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="Holiday World Holiday Jukebox">
+      <div class="storybook-modal jukebox-modal">
+        <button class="modal-close" data-close="modal-jukebox" type="button" aria-label="Close">×</button>
+        <h2 style="margin-bottom: 4px">🎶 Holiday World Holiday Jukebox</h2>
+        <p style="margin: 0 0 10px; font-size: 13px; color: var(--ink-soft)">
+          6 original custom Christmas songs — plays automatically in party order and ducks whenever Santa talks!
+        </p>
+
+        <div class="jukebox-controls-bar">
+          <div style="display: flex; align-items: center; gap: 8px; flex: 1; min-width: 170px">
+            <label for="jukebox-volume" style="font-size: 12.5px; font-weight: 800; color: var(--ink-brown)">🔊 Volume</label>
+            <input id="jukebox-volume" type="range" min="10" max="100" value="48" style="flex: 1; accent-color: var(--holly-red)" />
+          </div>
+          <div style="display: flex; gap: 6px">
+            <button id="btn-jb-modal-next" class="btn-festive btn-cream" style="padding: 5px 11px; font-size: 12px" type="button">⏭ Next Song</button>
+            <button id="btn-jb-modal-stop" class="btn-festive" style="padding: 5px 11px; font-size: 12px" type="button">⏹ Stop</button>
+          </div>
+        </div>
+
+        <div id="jukebox-track-list" class="jukebox-track-list"></div>
+
+        <div id="jukebox-lyrics-panel" class="jukebox-lyrics-panel is-hidden">
+          <div class="jukebox-lyrics-head">
+            <div id="jukebox-lyrics-title" class="jukebox-lyrics-title">🎤 Sing-Along Lyrics</div>
+            <button id="btn-jb-close-lyrics" class="jukebox-mini-btn" type="button">Hide Lyrics</button>
+          </div>
+          <pre id="jukebox-lyrics-body" class="jukebox-lyrics-body"></pre>
+        </div>
+
+        <div style="margin-top: 12px; padding-top: 10px; border-top: 1.5px solid rgba(140, 74, 36, 0.2)">
+          <div style="font-size: 12px; font-weight: 800; color: var(--ink-soft)">🎹 Chill Instrumental Scores (Vocal-Free Background)</div>
+          <div id="jukebox-inst-row" class="jukebox-inst-row"></div>
+        </div>
+      </div>
+    </div>
+
+    <script src="/js/audio.js?v=11"></script>
+    <script src="/js/puppet.js?v=5"></script>
+    <script src="/js/feud-stage.js?v=10"></script>
+    <script src="/js/santa-voice.js?v=2"></script>
+    <script src="/js/stage.js?v=20"></script>
+    <script src="/js/santa-guide.js?v=3"></script>
+  </body>
+</html>

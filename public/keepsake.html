@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Holiday World — Party Picture Book &amp; Keepsake Album</title>
+    <meta
+      name="description"
+      content="Flip through party photos, 1080p holiday movies, custom songs, and characters — upload your favorites, download everything, or make your own!"
+    />
+    <meta property="og:title" content="📖 Holiday World — Holiday Party Picture Book" />
+    <meta
+      property="og:description"
+      content="Flip through our Christmas party photos, 1080p family movies, 6 custom songs &amp; stop-motion characters — add your own photos/videos or download everything!"
+    />
+    <meta property="og:type" content="website" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📖</text></svg>"
+    />
+    <link rel="stylesheet" href="/css/theme.css?v=6" />
+    <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+    <style>
+      body.keepsake-page {
+        min-height: 100vh;
+        background:
+          radial-gradient(circle at 18% 0%, rgba(196, 52, 52, 0.24) 0%, transparent 40%),
+          radial-gradient(circle at 82% 8%, rgba(212, 160, 48, 0.2) 0%, transparent 38%),
+          radial-gradient(circle at 50% 0%, #274469 0%, #142238 45%, #0c1322 100%);
+        color: var(--cream);
+        padding: 22px 16px 80px;
+      }
+      .ks-shell {
+        width: min(1140px, 100%);
+        margin: 0 auto;
+      }
+
+      /* Hero Header */
+      .ks-header {
+        text-align: center;
+        margin-bottom: 22px;
+        padding: 26px 20px 24px;
+        border-radius: 28px;
+        background: linear-gradient(160deg, rgba(22, 39, 66, 0.88) 0%, rgba(15, 25, 44, 0.94) 100%);
+        border: 2.5px solid rgba(235, 195, 105, 0.52);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 240, 200, 0.16);
+      }
+      .ks-crest {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 14px;
+        border-radius: 999px;
+        background: rgba(212, 160, 48, 0.18);
+        border: 1.5px solid rgba(255, 226, 145, 0.45);
+        font-size: 12.5px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        color: var(--brass-light);
+        text-transform: uppercase;
+        margin-bottom: 10px;
+      }
+      .ks-header h1 {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: clamp(28px, 5vw, 46px);
+        color: var(--brass-light);
+        text-shadow: 0 3px 16px rgba(0, 0, 0, 0.45);
+      }
+      .ks-header p {
+        margin: 8px auto 14px;
+        max-width: 740px;
+        color: rgba(255, 247, 232, 0.9);
+        font-size: 15.5px;
+        line-height: 1.45;
+      }
+      .ks-stats-ribbon {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 0 auto 18px;
+      }
+      .ks-stat-chip {
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: rgba(255, 250, 240, 0.1);
+        border: 1px solid rgba(255, 226, 145, 0.3);
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #fff6e5;
+      }
+      .ks-nav {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .ks-nav-primary {
+        margin-bottom: 10px;
+      }
+      .ks-nav-secondary {
+        opacity: 0.94;
+      }
+      .ks-nav-secondary .btn-festive {
+        font-size: 13px;
+        padding: 8px 14px;
+      }
+      .ks-jump-pills {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 18px 0 8px;
+      }
+      .ks-jump-pill {
+        padding: 7px 14px;
+        border-radius: 999px;
+        background: rgba(255, 250, 240, 0.09);
+        border: 1.5px solid rgba(255, 226, 145, 0.28);
+        color: #fff5e0;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+      }
+      .ks-jump-pill:hover {
+        transform: translateY(-1px);
+        background: rgba(212, 160, 48, 0.24);
+        border-color: var(--brass-light);
+      }
+
+      /* Toast */
+      .ks-toast {
+        position: fixed;
+        bottom: 22px;
+        left: 50%;
+        transform: translateX(-50%) translateY(20px);
+        background: linear-gradient(135deg, #1b3a2b 0%, #12271d 100%);
+        border: 2px solid var(--brass-light);
+        color: #fffaf0;
+        padding: 11px 20px;
+        border-radius: 999px;
+        font-weight: 800;
+        font-size: 14px;
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.22s ease, transform 0.22s ease;
+        z-index: 3200;
+      }
+      .ks-toast.is-visible {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      /* Section Headings */
+      .ks-section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin: 30px 0 14px;
+      }
+      .ks-section-title {
+        font-family: var(--font-display);
+        font-size: clamp(21px, 3vw, 27px);
+        color: var(--brass-light);
+        margin: 0;
+      }
+      .ks-section-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .ks-section-actions .btn-festive {
+        padding: 8px 13px;
+        font-size: 13px;
+      }
+
+      /* Soundtrack Bar */
+      .soundtrack-card {
+        border-radius: 24px;
+        background: linear-gradient(155deg, rgba(31, 49, 78, 0.9) 0%, rgba(20, 29, 49, 0.95) 100%);
+        border: 2.5px solid rgba(235, 195, 105, 0.55);
+        padding: 16px 18px;
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
+        margin: 18px 0 10px;
+      }
+      .soundtrack-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      .soundtrack-now {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 220px;
+      }
+      .soundtrack-disc {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background: radial-gradient(circle at center, var(--brass-light) 0 8px, #1d1a1a 9px 18px, #2b2420 19px 100%);
+        border: 2px solid var(--brass-gold);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        flex-shrink: 0;
+      }
+      .soundtrack-disc.is-spinning {
+        animation: ksSpin 7s linear infinite;
+      }
+      @keyframes ksSpin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+      .soundtrack-title {
+        font-family: var(--font-display);
+        font-size: 18px;
+        color: var(--brass-light);
+        line-height: 1.2;
+      }
+      .soundtrack-sub {
+        font-size: 12.5px;
+        color: rgba(255, 245, 224, 0.8);
+      }
+      .soundtrack-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .soundtrack-controls .btn-festive {
+        padding: 8px 13px;
+        font-size: 13px;
+      }
+      .soundtrack-pills {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+        gap: 8px;
+      }
+      .track-pill {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 11px;
+        border-radius: 14px;
+        background: rgba(255, 250, 240, 0.08);
+        border: 1.5px solid rgba(255, 226, 145, 0.22);
+        color: #fff7e8;
+        cursor: pointer;
+        text-align: left;
+        transition: background 0.15s ease, border-color 0.15s ease;
+      }
+      .track-pill:hover {
+        background: rgba(255, 250, 240, 0.14);
+        border-color: rgba(255, 226, 145, 0.55);
+      }
+      .track-pill.is-active {
+        background: linear-gradient(135deg, rgba(212, 160, 48, 0.32), rgba(169, 36, 44, 0.28));
+        border-color: var(--brass-light);
+      }
+      .track-pill-main {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.25;
+        background: none;
+        border: none;
+        color: inherit;
+        cursor: pointer;
+        padding: 0;
+        text-align: left;
+        flex: 1;
+      }
+      .track-pill-dl {
+        color: var(--brass-light);
+        text-decoration: none;
+        font-size: 15px;
+        padding: 3px 6px;
+        border-radius: 8px;
+        background: rgba(0, 0, 0, 0.25);
+        flex-shrink: 0;
+      }
+      .track-pill-dl:hover {
+        background: rgba(212, 160, 48, 0.35);
+      }
+      .soundtrack-lyrics {
+        margin-top: 12px;
+        padding: 14px 16px;
+        border-radius: 16px;
+        background: rgba(11, 18, 32, 0.72);
+        border: 1.5px solid rgba(255, 226, 145, 0.3);
+        max-height: 260px;
+        overflow-y: auto;
+        white-space: pre-wrap;
+        font-family: inherit;
+        font-size: 13.5px;
+        line-height: 1.55;
+        color: #fff6e4;
+      }
+
+      /* Memory Upload Card */
+      .memory-upload-card {
+        border-radius: 24px;
+        background: linear-gradient(180deg, #fffaf0 0%, var(--parchment) 100%);
+        border: 3px solid var(--brass-gold);
+        color: var(--ink-brown);
+        padding: 18px 20px;
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+        margin-bottom: 18px;
+      }
+      .memory-dropzone {
+        border: 2.5px dashed var(--brass-deep);
+        border-radius: 18px;
+        padding: 20px 16px;
+        text-align: center;
+        background: rgba(212, 160, 48, 0.09);
+        cursor: pointer;
+        transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+      }
+      .memory-dropzone:hover,
+      .memory-dropzone.is-dragover {
+        background: rgba(212, 160, 48, 0.2);
+        border-color: var(--holly-red-dark);
+        transform: scale(1.005);
+      }
+      .memory-dropzone h3 {
+        margin: 0 0 5px;
+        font-family: var(--font-display);
+        font-size: 20px;
+        color: var(--holly-red-dark);
+      }
+      .memory-dropzone p {
+        margin: 0;
+        font-size: 13.5px;
+        color: var(--ink-soft);
+      }
+      .memory-selected-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin-top: 12px;
+      }
+      .memory-file-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        background: #fff;
+        border: 1.5px solid var(--brass-deep);
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--ink-brown);
+      }
+      .memory-form-row {
+        display: grid;
+        grid-template-columns: 1.6fr 1fr auto;
+        gap: 10px;
+        margin-top: 12px;
+        align-items: center;
+      }
+      .memory-input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px 13px;
+        border-radius: 12px;
+        border: 2px solid rgba(122, 82, 34, 0.35);
+        background: #fffdf8;
+        color: var(--ink-brown);
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .memory-progress-wrap {
+        margin-top: 10px;
+        display: none;
+      }
+      .memory-progress-bar {
+        height: 10px;
+        border-radius: 999px;
+        background: rgba(90, 56, 30, 0.16);
+        overflow: hidden;
+      }
+      .memory-progress-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, var(--pine-dark), var(--brass-gold));
+        transition: width 0.15s ease;
+      }
+      .memory-status {
+        margin-top: 7px;
+        font-size: 13.5px;
+        font-weight: 800;
+        color: var(--pine-dark);
+      }
+
+      /* Memories Gallery Grid */
+      .memories-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+        gap: 18px;
+      }
+      .memory-card {
+        border-radius: 22px;
+        overflow: hidden;
+        background: linear-gradient(180deg, #fffaf0 0%, var(--parchment) 100%);
+        border: 3px solid var(--brass-gold);
+        color: var(--ink-brown);
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
+        display: flex;
+        flex-direction: column;
+      }
+      .memory-media-wrap {
+        position: relative;
+        background: #0e1728;
+        aspect-ratio: 4 / 3;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .memory-media-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        cursor: zoom-in;
+        display: block;
+      }
+      .memory-media-wrap video {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        background: #0a101d;
+        display: block;
+      }
+      .memory-kind-badge {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(12, 20, 36, 0.82);
+        border: 1px solid rgba(255, 226, 145, 0.55);
+        color: var(--brass-light);
+        font-size: 11.5px;
+        font-weight: 800;
+      }
+      .memory-del-btn {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        background: rgba(18, 20, 30, 0.72);
+        color: #fff;
+        font-size: 15px;
+        font-weight: 800;
+        cursor: pointer;
+        line-height: 1;
+      }
+      .memory-del-btn:hover {
+        background: #b6242d;
+      }
+      .memory-body {
+        padding: 12px 14px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        flex: 1;
+        justify-content: space-between;
+      }
+      .memory-caption {
+        font-weight: 800;
+        font-size: 14.5px;
+        color: var(--ink-brown);
+        line-height: 1.3;
+      }
+      .memory-meta {
+        font-size: 12px;
+        color: var(--ink-soft);
+        font-weight: 700;
+      }
+      .memory-actions {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .memory-actions .btn-festive {
+        font-size: 12px;
+        padding: 6px 10px;
+      }
+      .memories-empty {
+        padding: 20px;
+        border-radius: 18px;
+        background: rgba(255, 250, 240, 0.08);
+        border: 1.5px dashed rgba(255, 226, 145, 0.38);
+        text-align: center;
+        color: rgba(255, 247, 232, 0.88);
+        font-size: 14.5px;
+      }
+
+      /* Posters & Cast */
+      .poster-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 18px;
+      }
+      .poster-card {
+        border-radius: 22px;
+        overflow: hidden;
+        background: var(--cream);
+        border: 3px solid var(--brass-gold);
+        color: var(--ink-brown);
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+      }
+      .poster-card img {
+        width: 100%;
+        display: block;
+        cursor: zoom-in;
+      }
+      .poster-foot {
+        padding: 12px 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .cast-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+        gap: 18px;
+        align-items: start;
+      }
+      .cast-card {
+        border-radius: 24px;
+        background: linear-gradient(180deg, #fffaf0 0%, var(--parchment) 100%);
+        border: 3px solid var(--brass-deep);
+        color: var(--ink-brown);
+        padding: 16px;
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .cast-stage {
+        height: 220px;
+        border-radius: 16px;
+        background: linear-gradient(180deg, rgba(16, 28, 48, 0.22), rgba(16, 28, 48, 0.12)),
+          url('/assets/scenes/nashville.jpg') center / cover;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px;
+        cursor: zoom-in;
+      }
+      .cast-stage img {
+        max-height: 100%;
+        max-width: 100%;
+        object-fit: contain;
+        filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+      }
+      .cast-name {
+        font-family: var(--font-display);
+        font-size: 22px;
+        font-weight: 900;
+        color: var(--holly-red-dark);
+        margin: 0;
+      }
+      .cast-video {
+        width: 100%;
+        border-radius: 14px;
+        background: #0d1524;
+      }
+      .cast-reel-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        padding: 12px;
+        border-radius: 16px;
+        background: linear-gradient(155deg, #1b2442 0%, #2a1836 100%);
+        border: 2px solid var(--brass-gold);
+        color: #fff7e8;
+      }
+      .cast-reel-label {
+        font-size: 12.5px;
+        font-weight: 800;
+        color: #ffe291;
+        text-align: center;
+      }
+      .cast-reel-video {
+        width: min(195px, 100%);
+        aspect-ratio: 9 / 16;
+        object-fit: cover;
+        border-radius: 16px;
+        border: 2px solid var(--brass-light);
+        background: #090e1a;
+      }
+      .cast-3d {
+        width: 100%;
+        height: 210px;
+        border-radius: 14px;
+        background: #16263f;
+      }
+      .cast-downloads {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+      }
+      .cast-downloads a,
+      .cast-downloads button {
+        font-size: 12.5px;
+        padding: 7px 11px;
+      }
+
+      /* Holiday Feud Hall of Fame (preserved intact from PR #3) */
+      .feud-stats-summary {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .feud-stat-pill {
+        padding: 7px 14px;
+        border-radius: 999px;
+        background: rgba(255, 250, 240, 0.12);
+        border: 1.5px solid rgba(255, 226, 145, 0.45);
+        color: #fff7e8;
+        font-size: 13px;
+        font-weight: 700;
+      }
+      .feud-stat-pill strong {
+        color: var(--brass-light);
+      }
+      .feud-lb-panel {
+        border-radius: 22px;
+        background: linear-gradient(180deg, #fffaf0 0%, var(--parchment) 100%);
+        border: 3px solid var(--brass-gold);
+        color: var(--ink-brown);
+        padding: 16px;
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4);
+        margin-bottom: 18px;
+      }
+      .feud-lb-panel h3 {
+        margin: 0 0 10px;
+        font-family: var(--font-display);
+        font-size: 19px;
+        color: var(--holly-red-dark);
+      }
+      .feud-lb-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      .feud-lb-table th,
+      .feud-lb-table td {
+        padding: 8px 10px;
+        border-bottom: 1px solid rgba(90, 56, 30, 0.14);
+        text-align: left;
+      }
+      .feud-lb-table th {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--ink-soft);
+      }
+      .feud-lb-player {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 800;
+      }
+      .feud-lb-player img {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        object-fit: contain;
+        background: #1a2942;
+        border: 1.5px solid var(--brass-gold);
+      }
+      .feud-team-records {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 18px;
+      }
+      .feud-team-rec-card {
+        flex: 1 1 210px;
+        border-radius: 16px;
+        background: rgba(255, 250, 240, 0.1);
+        border: 2px solid rgba(255, 226, 145, 0.4);
+        padding: 11px 14px;
+        color: #fff7e8;
+      }
+      .feud-team-rec-card strong {
+        display: block;
+        font-family: var(--font-display);
+        font-size: 17px;
+        color: var(--brass-light);
+      }
+      .feud-team-rec-card span {
+        font-size: 12.5px;
+        opacity: 0.9;
+      }
+
+      /* Full-Screen Interactive Flip-Through Storybook Viewer */
+      .storybook-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 2500;
+        background: radial-gradient(circle at 50% 18%, rgba(28, 45, 76, 0.96) 0%, rgba(7, 11, 20, 0.98) 100%);
+        backdrop-filter: blur(10px);
+        display: none;
+        flex-direction: column;
+        padding: 14px;
+        box-sizing: border-box;
+      }
+      .storybook-modal.is-open {
+        display: flex;
+      }
+      .sb-topbar {
+        width: min(1080px, 100%);
+        margin: 0 auto 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .sb-chapter-tag {
+        font-family: var(--font-display);
+        font-size: 17px;
+        color: var(--brass-light);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .sb-top-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .sb-top-controls .btn-festive {
+        padding: 7px 12px;
+        font-size: 12.5px;
+      }
+      .sb-stage-wrap {
+        flex: 1;
+        min-height: 0;
+        width: min(1080px, 100%);
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: 12px;
+      }
+      .sb-arrow {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        border: 2.5px solid var(--brass-gold);
+        background: rgba(20, 32, 54, 0.88);
+        color: var(--brass-light);
+        font-size: 22px;
+        font-weight: 900;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.15s ease, background 0.15s ease;
+      }
+      .sb-arrow:hover {
+        background: rgba(212, 160, 48, 0.28);
+        transform: scale(1.06);
+      }
+      .sb-arrow:disabled {
+        opacity: 0.3;
+        cursor: default;
+        transform: none;
+      }
+      .sb-book-page {
+        height: 100%;
+        max-height: calc(100vh - 155px);
+        border-radius: 26px;
+        background: linear-gradient(160deg, #fffaf0 0%, #f5e6c8 100%);
+        border: 4px solid var(--brass-gold);
+        box-shadow:
+          0 24px 70px rgba(0, 0, 0, 0.7),
+          inset 0 0 0 2px rgba(138, 92, 32, 0.25);
+        color: var(--ink-brown);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        animation: sbFadeIn 0.24s ease;
+      }
+      @keyframes sbFadeIn {
+        from { opacity: 0.45; transform: scale(0.985); }
+        to { opacity: 1; transform: scale(1); }
+      }
+      .sb-page-media {
+        flex: 1;
+        min-height: 0;
+        background: #0d1627;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+        padding: 12px;
+      }
+      .sb-page-media img,
+      .sb-page-media video {
+        max-width: 100%;
+        max-height: 100%;
+        border-radius: 14px;
+        object-fit: contain;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      }
+      .sb-cover-body {
+        flex: 1;
+        min-height: 0;
+        padding: 28px 24px;
+        background:
+          radial-gradient(circle at 50% 0%, rgba(169, 36, 44, 0.28), transparent 55%),
+          linear-gradient(155deg, #162640 0%, #0d1729 100%);
+        color: #fff8eb;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 14px;
+        overflow-y: auto;
+      }
+      .sb-cover-title {
+        font-family: var(--font-display);
+        font-size: clamp(28px, 5vw, 48px);
+        color: var(--brass-light);
+        margin: 0;
+      }
+      .sb-cover-collage {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        max-width: 680px;
+      }
+      .sb-cover-thumb {
+        width: 74px;
+        height: 74px;
+        border-radius: 16px;
+        object-fit: contain;
+        background: rgba(255, 250, 240, 0.12);
+        border: 2px solid var(--brass-gold);
+        padding: 4px;
+      }
+      .sb-page-caption {
+        padding: 13px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        border-top: 2px solid rgba(138, 92, 32, 0.2);
+      }
+      .sb-page-caption h3 {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: 20px;
+        color: var(--holly-red-dark);
+      }
+      .sb-page-caption p {
+        margin: 2px 0 0;
+        font-size: 13px;
+        color: var(--ink-soft);
+        font-weight: 700;
+      }
+      .sb-page-actions {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+      }
+      .sb-page-actions .btn-festive {
+        padding: 7px 12px;
+        font-size: 12.5px;
+      }
+      .sb-footer-bar {
+        width: min(1080px, 100%);
+        margin: 10px auto 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        font-size: 13px;
+        color: rgba(255, 246, 226, 0.86);
+      }
+      .sb-chapter-jumps {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .sb-chap-btn {
+        padding: 5px 11px;
+        border-radius: 999px;
+        background: rgba(255, 250, 240, 0.1);
+        border: 1px solid rgba(255, 226, 145, 0.35);
+        color: #fff7e8;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .sb-chap-btn.is-active {
+        background: var(--brass-gold);
+        color: #1c140a;
+      }
+
+      @media (max-width: 720px) {
+        .memory-form-row {
+          grid-template-columns: 1fr;
+        }
+        .sb-stage-wrap {
+          grid-template-columns: 1fr;
+          position: relative;
+        }
+        .sb-arrow {
+          position: fixed;
+          bottom: 58px;
+          z-index: 2600;
+          width: 44px;
+          height: 44px;
+        }
+        #sb-prev {
+          left: 16px;
+        }
+        #sb-next {
+          right: 16px;
+        }
+        .feud-lb-table .hide-sm {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body class="keepsake-page">
+    <div class="ks-shell">
+      <header class="ks-header">
+        <div id="ks-crest" class="ks-crest">✨ Official Interactive Holiday Keepsake</div>
+        <h1 id="ks-title">📖 Holiday World — Party Picture Book</h1>
+        <p id="ks-sub">
+          Flip through real party photos &amp; videos, 2K family portraits, 1080p holiday movies, custom songs &amp;
+          stop-motion characters — add your own, download anything, or create your own scene!
+        </p>
+
+        <div id="ks-stats-ribbon" class="ks-stats-ribbon"></div>
+        <div id="ks-gift-bar" style="display:none;margin:0 auto 14px;padding:7px 14px;border-radius:999px;background:rgba(30,140,139,0.2);border:1.5px solid rgba(139,227,226,0.45);font-size:12.5px;font-weight:800;color:#fff8ea;width:fit-content"></div>
+
+        <div class="ks-nav ks-nav-primary">
+          <button id="ks-open-storybook" class="btn-festive btn-brass" type="button">
+            📖 Open Flip-Through Storybook
+          </button>
+          <button id="ks-share-book" class="btn-festive btn-pine" type="button">📤 Share Party Book</button>
+          <button id="ks-jump-upload" class="btn-festive" type="button">📸 Add Photos &amp; Videos</button>
+          <a id="ks-make-group" href="/join?tab=world" class="btn-festive btn-cream">
+            👨‍👩‍👧‍👦 Make Group Photo / Movie
+          </a>
+          <a id="ks-back-studio" href="/join" class="btn-festive btn-cream">✨ Add Character / Dog 🐾</a>
+        </div>
+
+        <div class="ks-nav ks-nav-secondary">
+          <a id="ks-back-tv" href="/" class="btn-festive btn-cream">📺 Big Screen TV</a>
+          <a id="ks-back-feud" href="/feud" class="btn-festive btn-cream">🎯 Holiday Feud</a>
+          <a id="ks-export-json" href="/api/village/export?download=1" class="btn-festive btn-cream" download>
+            📦 Export All Assets JSON
+          </a>
+        </div>
+
+        <nav class="ks-jump-pills" aria-label="Picture Book Chapters">
+          <a class="ks-jump-pill" href="#soundtrack-section">🎶 6 Party Songs</a>
+          <a class="ks-jump-pill" href="#memories-section">📸 Party Photos &amp; Videos</a>
+          <a class="ks-jump-pill" href="#posters-section">👨‍👩‍👧‍👦 Family &amp; Group Scenes</a>
+          <a class="ks-jump-pill" href="#cast-section">⭐ Cast &amp; Holiday Pups</a>
+          <a class="ks-jump-pill" href="#feud-hof-section">🏆 Feud Hall of Fame</a>
+        </nav>
+
+        <div id="ks-poster-status" style="margin-top: 10px; font-weight: 700; color: var(--brass-light)"></div>
+      </header>
+
+      <!-- 🎶 HOLIDAY WORLD SOUNDTRACK -->
+      <section id="soundtrack-section" class="soundtrack-card">
+        <div class="soundtrack-top">
+          <div class="soundtrack-now">
+            <div id="st-disc" class="soundtrack-disc">🎄</div>
+            <div>
+              <div id="st-track-title" class="soundtrack-title">1964 Vintage Holiday</div>
+              <div id="st-track-sub" class="soundtrack-sub">
+                Holiday World Festive Soundtrack (Studio Scores)
+              </div>
+            </div>
+          </div>
+          <div class="soundtrack-controls">
+            <button id="st-prev" class="btn-festive btn-cream" type="button" title="Previous song">⏮</button>
+            <button id="st-play" class="btn-festive btn-brass" type="button">▶️ Play Soundtrack</button>
+            <button id="st-next" class="btn-festive btn-cream" type="button" title="Next song">⏭</button>
+            <button id="st-lyrics-btn" class="btn-festive btn-cream" type="button">🎤 Lyrics</button>
+            <a id="st-dl-active" href="/assets/audio/music/vintage-1964.mp3" download class="btn-festive btn-pine">
+              ⬇️ Download Song
+            </a>
+          </div>
+        </div>
+        <div id="st-pills" class="soundtrack-pills"></div>
+        <pre id="st-lyrics-box" class="soundtrack-lyrics" style="display: none"></pre>
+      </section>
+
+      <!-- 📸 PARTY PHOTO & VIDEO WALL (UPLOAD + SHARE + DOWNLOAD) -->
+      <section id="memories-section">
+        <div class="ks-section-head">
+          <h2 class="ks-section-title">📸 Party Photos &amp; Videos (<span id="ks-memories-count">0</span>)</h2>
+          <div class="ks-section-actions">
+            <button id="ks-play-memories-book" class="btn-festive btn-brass" type="button" style="display: none">
+              📖 Flip Through Party Wall
+            </button>
+          </div>
+        </div>
+
+        <div id="memory-upload-card" class="memory-upload-card">
+          <div id="memory-dropzone" class="memory-dropzone" role="button" tabindex="0">
+            <h3>📤 Drop Party Photos &amp; Downloaded Videos Here (or Tap to Choose)</h3>
+            <p>
+              Select up to 12 photos or MP4/MOV videos at once (up to 80 MB each) — everyone with this link can watch,
+              flip through them in the Storybook, and download originals!
+            </p>
+            <input
+              id="memory-file-input"
+              type="file"
+              accept="image/*,video/*"
+              multiple
+              style="display: none"
+            />
+          </div>
+
+          <div id="memory-selected-list" class="memory-selected-list"></div>
+
+          <div class="memory-form-row">
+            <input
+              id="memory-caption"
+              class="memory-input"
+              type="text"
+              maxlength="140"
+              placeholder="Optional caption (e.g. Everyone cracking up during Holiday Feud!)"
+            />
+            <input
+              id="memory-author"
+              class="memory-input"
+              type="text"
+              maxlength="40"
+              placeholder="Added by (e.g. Alex, Sam...)"
+            />
+            <button id="memory-upload-btn" class="btn-festive btn-pine" type="button">
+              ⬆️ Add to Party Book
+            </button>
+          </div>
+
+          <div id="memory-progress-wrap" class="memory-progress-wrap">
+            <div class="memory-progress-bar">
+              <div id="memory-progress-fill" class="memory-progress-fill"></div>
+            </div>
+          </div>
+          <div id="memory-status" class="memory-status"></div>
+        </div>
+
+        <div id="memories-grid" class="memories-grid"></div>
+      </section>
+
+      <!-- 👨‍👩‍👧‍👦 FAMILY & GROUP PORTRAITS + 1080p MOVIES -->
+      <section id="posters-section" style="display: none">
+        <div class="ks-section-head">
+          <h2 class="ks-section-title">
+            👨‍👩‍👧‍👦 Family &amp; Group Scenes + 1080p Movies (<span id="ks-posters-count">0</span>)
+          </h2>
+          <div class="ks-section-actions">
+            <a id="ks-posters-make-own" href="/join?tab=world" class="btn-festive btn-pine">
+              ✨ Make Your Own Group Scene
+            </a>
+            <button id="ks-paint-poster" class="btn-festive btn-brass" type="button">
+              🎨 Paint Full-Cast Poster (~15s)
+            </button>
+          </div>
+        </div>
+        <div id="poster-grid" class="poster-grid"></div>
+      </section>
+
+      <!-- ⭐ THE CAST & HOLIDAY PUPS -->
+      <section id="cast-section">
+        <div class="ks-section-head">
+          <h2 class="ks-section-title">⭐ The Cast &amp; Holiday Pups (<span id="ks-count">0</span>)</h2>
+          <div class="ks-section-actions">
+            <a id="ks-cast-add-btn" href="/join" class="btn-festive btn-pine">✨ Create Your Own Character / Dog</a>
+          </div>
+        </div>
+        <div id="cast-grid" class="cast-grid"></div>
+      </section>
+
+      <!-- 🏆 HOLIDAY FEUD HALL OF FAME & STATS (PRESERVED) -->
+      <section id="feud-hof-section" style="display: none">
+        <div class="ks-section-head">
+          <h2 class="ks-section-title">🏆 Holiday Feud Hall of Fame &amp; Stats</h2>
+        </div>
+        <div id="feud-stats-summary" class="feud-stats-summary"></div>
+        <div id="feud-player-lb"></div>
+        <div id="feud-team-records" class="feud-team-records"></div>
+        <div id="feud-hof-grid" class="cast-grid"></div>
+      </section>
+
+      <!-- 🌍 CUSTOM WORLD DISTRICTS -->
+      <section id="custom-districts-section" style="display: none">
+        <div class="ks-section-head">
+          <h2 class="ks-section-title">🌍 Custom World Districts Created Tonight</h2>
+        </div>
+        <div id="districts-grid" class="poster-grid"></div>
+      </section>
+
+      <footer style="margin-top:42px;padding-top:18px;border-top:1px solid rgba(255,226,145,0.2);text-align:center;font-size:13px;color:rgba(255,247,232,0.8)">
+        ⚗️ Open-sourced with ⚗️ by <a id="ks-alchemy-link" href="https://alchemyagentic.ai" target="_blank" rel="noopener" style="color:var(--brass-light);font-weight:800;text-decoration:none">Alchemy Agentic</a>
+        • <a href="/christmas" style="color:#8be3e2;font-weight:800;text-decoration:none">🎁 Create a Christmas World for Your Own Family →</a>
+      </footer>
+    </div>
+
+    <!-- 📖 FULL-SCREEN FLIP-THROUGH STORYBOOK VIEWER -->
+    <div id="storybook-modal" class="storybook-modal" role="dialog" aria-modal="true" aria-label="Interactive Party Picture Book">
+      <div class="sb-topbar">
+        <div id="sb-chapter-tag" class="sb-chapter-tag">📖 Party Picture Book</div>
+        <div class="sb-top-controls">
+          <button id="sb-music-btn" class="btn-festive btn-cream" type="button">🎶 Music</button>
+          <button id="sb-next-song-btn" class="btn-festive btn-cream" type="button" title="Next Song">⏭ Song</button>
+          <button id="sb-autoplay-btn" class="btn-festive btn-pine" type="button">▶ Auto-Flip</button>
+          <button id="sb-close-btn" class="btn-festive btn-brass" type="button">✕ Close Book</button>
+        </div>
+      </div>
+
+      <div class="sb-stage-wrap">
+        <button id="sb-prev" class="sb-arrow" type="button" aria-label="Previous page">◀</button>
+        <div id="sb-book-page" class="sb-book-page"></div>
+        <button id="sb-next" class="sb-arrow" type="button" aria-label="Next page">▶</button>
+      </div>
+
+      <div class="sb-footer-bar">
+        <div id="sb-page-counter">Page 1 of 1</div>
+        <div id="sb-chapter-jumps" class="sb-chapter-jumps"></div>
+        <div style="opacity: 0.78">Tip: Use ← → keys or swipe</div>
+      </div>
+    </div>
+
+    <div id="ks-toast" class="ks-toast" role="status" aria-live="polite"></div>
+
+    <script src="/js/audio.js?v=11"></script>
+    <script src="/js/keepsake.js?v=3"></script>
+    <script src="/js/santa-guide.js?v=3"></script>
+  </body>
+</html>

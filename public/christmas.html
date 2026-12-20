@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Holiday World — Create Your Family’s Interactive Christmas Village</title>
+    <meta
+      name="description"
+      content="Open-source interactive AI Christmas Village: transform your family & pets into holiday stop-motion characters, paint 2K Christmas cards, animate 1080P talking movies, and share an interactive Party Picture Book."
+    />
+    <meta property="og:title" content="🎄 Holiday World — Create Your Family’s Interactive Christmas Village" />
+    <meta
+      property="og:description"
+      content="Create a private holiday village for your family & pets: 2K character & pet studio, 1080P talking lip-sync movies, Holiday Feud game show, and interactive Picture Book!"
+    />
+    <meta property="og:type" content="website" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>"
+    />
+    <link rel="stylesheet" href="/css/theme.css?v=6" />
+    <style>
+      :root {
+        --alc-teal: #1e8c8b;
+        --alc-teal-glow: rgba(30, 140, 139, 0.32);
+        --alc-gold: #e8bd5a;
+        --alc-gold-soft: #fae1a3;
+        --alc-cranberry: #a2242d;
+      }
+      body.christmas-gift-page {
+        min-height: 100vh;
+        margin: 0;
+        color: #fff8eb;
+        background:
+          radial-gradient(circle at 18% 8%, rgba(30, 140, 139, 0.24) 0%, transparent 42%),
+          radial-gradient(circle at 84% 10%, rgba(232, 189, 90, 0.22) 0%, transparent 40%),
+          radial-gradient(circle at 50% 0%, #1d3550 0%, #101d2e 48%, #09101c 100%);
+        padding: 26px 16px 76px;
+        position: relative;
+        overflow-x: hidden;
+      }
+      .alc-shell {
+        width: min(1060px, 100%);
+        margin: 0 auto;
+        position: relative;
+        z-index: 2;
+      }
+
+      /* Top Brand Bar */
+      .alc-brandbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 22px;
+      }
+      .alc-brand-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 7px 15px;
+        border-radius: 999px;
+        background: rgba(12, 23, 38, 0.8);
+        border: 1.5px solid rgba(30, 140, 139, 0.65);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), 0 0 18px var(--alc-teal-glow);
+        font-size: 13px;
+        font-weight: 900;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--alc-gold-soft);
+      }
+      .alc-brand-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--alc-teal);
+        box-shadow: 0 0 10px var(--alc-teal);
+      }
+
+      /* Saved My Villages Banner */
+      .alc-returning {
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding: 12px 16px;
+        border-radius: 18px;
+        background: rgba(30, 140, 139, 0.16);
+        border: 1.5px solid rgba(30, 140, 139, 0.55);
+        margin-bottom: 18px;
+      }
+      .alc-returning.is-visible {
+        display: flex;
+      }
+      .alc-returning-links {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      /* Hero Split */
+      .alc-hero {
+        display: grid;
+        grid-template-columns: 1.15fr 0.95fr;
+        gap: 24px;
+        align-items: stretch;
+        margin-bottom: 26px;
+      }
+      .alc-hero-left {
+        border-radius: 28px;
+        overflow: hidden;
+        background:
+          linear-gradient(180deg, rgba(11, 20, 34, 0.28) 0%, rgba(10, 18, 30, 0.88) 62%, rgba(9, 15, 26, 0.96) 100%),
+          url('/assets/scenes/village.jpg') center / cover;
+        border: 2.5px solid rgba(232, 189, 90, 0.55);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+        padding: 28px 26px 26px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 18px;
+      }
+      .alc-santa-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 14px 8px 8px;
+        border-radius: 999px;
+        background: rgba(12, 20, 34, 0.78);
+        border: 1.5px solid rgba(232, 189, 90, 0.58);
+        width: fit-content;
+        backdrop-filter: blur(8px);
+      }
+      .alc-santa-badge img {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid var(--alc-gold);
+      }
+      .alc-santa-badge strong {
+        display: block;
+        font-size: 13px;
+        color: var(--alc-gold-soft);
+      }
+      .alc-santa-badge span {
+        display: block;
+        font-size: 11.5px;
+        color: rgba(255, 245, 224, 0.84);
+      }
+      .alc-hero-left h1 {
+        margin: 0 0 10px;
+        font-family: var(--font-display);
+        font-size: clamp(30px, 4.4vw, 46px);
+        line-height: 1.08;
+        color: var(--alc-gold-soft);
+        text-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+      }
+      .alc-hero-left p {
+        margin: 0;
+        font-size: 15.5px;
+        line-height: 1.5;
+        color: rgba(255, 248, 235, 0.92);
+      }
+      .alc-hero-highlights {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 14px;
+      }
+      .alc-pill {
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: rgba(255, 250, 240, 0.12);
+        border: 1px solid rgba(232, 189, 90, 0.42);
+        font-size: 12.5px;
+        font-weight: 800;
+        color: #fff7e8;
+      }
+
+      /* Unwrap Form Card */
+      .alc-form-card {
+        border-radius: 28px;
+        background: linear-gradient(180deg, #fffaf0 0%, #f4e4c4 100%);
+        border: 3px solid var(--alc-gold);
+        color: #2b1d14;
+        padding: 24px 22px 22px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .alc-form-ribbon {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: rgba(30, 140, 139, 0.14);
+        border: 1.5px solid rgba(30, 140, 139, 0.45);
+        color: #0e5a59;
+        font-size: 12px;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        width: fit-content;
+        margin-bottom: 10px;
+      }
+      .alc-form-card h2 {
+        margin: 0 0 6px;
+        font-family: var(--font-display);
+        font-size: 26px;
+        color: var(--alc-cranberry);
+      }
+      .alc-form-sub {
+        margin: 0 0 16px;
+        font-size: 13.5px;
+        color: #5b4331;
+        line-height: 1.42;
+      }
+      .alc-field {
+        margin-bottom: 12px;
+      }
+      .alc-field label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12.5px;
+        font-weight: 900;
+        color: #3c281a;
+        margin-bottom: 5px;
+      }
+      .alc-field label small {
+        font-weight: 700;
+        color: #7c5c43;
+      }
+      .alc-input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 11px 14px;
+        border-radius: 13px;
+        border: 2px solid rgba(122, 82, 34, 0.35);
+        background: #fffdf8;
+        color: #2b1d14;
+        font-family: inherit;
+        font-size: 15px;
+        font-weight: 700;
+      }
+      .alc-input:focus {
+        outline: none;
+        border-color: var(--alc-teal);
+        box-shadow: 0 0 0 3px rgba(30, 140, 139, 0.18);
+      }
+      .alc-submit-btn {
+        width: 100%;
+        margin-top: 6px;
+        padding: 13px 18px;
+        font-size: 16px;
+      }
+      .alc-status {
+        margin-top: 10px;
+        font-size: 13.5px;
+        font-weight: 800;
+        min-height: 20px;
+        color: #165536;
+      }
+      .alc-status.is-error {
+        color: #a2242d;
+      }
+
+      /* Unwrapped Kit Panel */
+      .alc-unwrapped {
+        display: none;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .alc-unwrapped.is-visible {
+        display: flex;
+      }
+      .alc-qr-row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 12px;
+        border-radius: 16px;
+        background: #fff;
+        border: 2px solid rgba(181, 126, 31, 0.45);
+      }
+      .alc-qr-row img {
+        width: 88px;
+        height: 88px;
+        border-radius: 10px;
+        border: 1.5px solid #d4a030;
+        flex-shrink: 0;
+      }
+      .alc-link-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .alc-link-grid .btn-festive {
+        font-size: 13px;
+        padding: 10px 12px;
+        text-align: center;
+        justify-content: center;
+      }
+
+      /* What's Inside Deluxe Gift Pass */
+      .alc-section-title {
+        font-family: var(--font-display);
+        font-size: clamp(22px, 3vw, 28px);
+        color: var(--alc-gold-soft);
+        text-align: center;
+        margin: 8px 0 14px;
+      }
+      .alc-perks-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+        gap: 14px;
+        margin-bottom: 24px;
+      }
+      .alc-perk {
+        border-radius: 22px;
+        padding: 18px 16px;
+        background: linear-gradient(160deg, rgba(22, 38, 60, 0.88), rgba(14, 24, 40, 0.94));
+        border: 2px solid rgba(232, 189, 90, 0.36);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      }
+      .alc-perk-ico {
+        font-size: 28px;
+        margin-bottom: 8px;
+      }
+      .alc-perk h3 {
+        margin: 0 0 6px;
+        font-family: var(--font-display);
+        font-size: 18px;
+        color: var(--alc-gold-soft);
+      }
+      .alc-perk p {
+        margin: 0;
+        font-size: 13.5px;
+        line-height: 1.45;
+        color: rgba(255, 247, 232, 0.86);
+      }
+
+      /* Footer */
+      .alc-footer {
+        text-align: center;
+        padding-top: 16px;
+        border-top: 1px solid rgba(232, 189, 90, 0.22);
+        font-size: 13px;
+        color: rgba(255, 247, 232, 0.78);
+      }
+      .alc-footer a {
+        color: var(--alc-gold-soft);
+        font-weight: 800;
+        text-decoration: none;
+      }
+      .alc-footer a:hover {
+        text-decoration: underline;
+      }
+
+      @media (max-width: 820px) {
+        .alc-hero {
+          grid-template-columns: 1fr;
+        }
+        .alc-link-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body class="christmas-gift-page">
+    <div class="alc-shell">
+      <div class="alc-brandbar">
+        <div class="alc-brand-pill">
+          <span class="alc-brand-dot"></span>
+          <span>🎄 Holiday World • Interactive Christmas Village</span>
+        </div>
+        <a id="alc-top-cta" href="https://alchemyagentic.ai" target="_blank" rel="noopener" class="btn-festive btn-cream" style="padding: 7px 14px; font-size: 12.5px">
+          Open-Sourced by Alchemy ↗
+        </a>
+      </div>
+
+      <div id="alc-returning" class="alc-returning">
+        <div>
+          <strong style="color: var(--alc-gold-soft)">🎄 Welcome back!</strong>
+          <span style="font-size: 13.5px; margin-left: 6px">Jump straight back into your family’s Christmas World:</span>
+        </div>
+        <div id="alc-returning-links" class="alc-returning-links"></div>
+      </div>
+
+      <section class="alc-hero">
+        <div class="alc-hero-left">
+          <div class="alc-santa-badge">
+            <img src="/assets/santa-avatar.jpg?v=1" alt="Holiday World Stop-Motion Santa" />
+            <div>
+              <strong>Interactive Holiday Studio</strong>
+              <span>2K Characters &amp; Pets • Family Cards • 1080P Talking Movies</span>
+            </div>
+          </div>
+
+          <div>
+            <h1>Turn Your Family &amp; Pets Into an Interactive Christmas World</h1>
+            <p>
+              Upload 1–3 everyday photos on your phone to sculpt your whole crew into stop-motion holiday
+              characters, paint a seamless 2K Christmas card together, animate 1080P talking movies &amp; Reels, and
+              share one private Holiday Picture Book — powered by <strong id="alc-hero-pass-name">Holiday World</strong>.
+            </p>
+            <div class="alc-hero-highlights">
+              <span class="alc-pill">🎄 7 Holiday Art Styles</span>
+              <span class="alc-pill">🐾 Dogs &amp; Pets Welcome</span>
+              <span class="alc-pill">🎬 Full 1080P Talking Movies</span>
+              <span class="alc-pill">📱 Works on Every Phone — No App Needed</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="alc-form-card">
+          <div id="alc-create-view">
+            <div id="alc-form-ribbon" class="alc-form-ribbon">🎁 Multi-Family Holiday Pass</div>
+            <h2>Create Your Family’s World</h2>
+            <p class="alc-form-sub">
+              Spin up a private holiday village, phone studio QR code, and shareable Family Picture Book in 10
+              seconds.
+            </p>
+
+            <form id="alc-gift-form">
+              <div class="alc-field">
+                <label for="alc-family-name">
+                  1. Your Family or Party Name
+                  <small>Shown on your Christmas card</small>
+                </label>
+                <input
+                  id="alc-family-name"
+                  class="alc-input"
+                  type="text"
+                  maxlength="48"
+                  required
+                  placeholder="e.g. The Miller Family"
+                />
+              </div>
+
+              <div id="alc-code-field" class="alc-field">
+                <label for="alc-gift-code">
+                  2. Holiday Gift Code
+                  <small>From your host or invite</small>
+                </label>
+                <input
+                  id="alc-gift-code"
+                  class="alc-input"
+                  type="text"
+                  maxlength="32"
+                  required
+                  autocomplete="off"
+                  placeholder="Enter your gift code"
+                />
+              </div>
+
+              <div class="alc-field">
+                <label for="alc-email">
+                  3. Your Email
+                  <small>Optional</small>
+                </label>
+                <input
+                  id="alc-email"
+                  class="alc-input"
+                  type="email"
+                  maxlength="120"
+                  placeholder="you@example.com (optional)"
+                />
+              </div>
+
+              <button id="alc-submit" type="submit" class="btn-festive btn-brass alc-submit-btn">
+                🎁 Launch Our Christmas World →
+              </button>
+              <div id="alc-status" class="alc-status"></div>
+            </form>
+          </div>
+
+          <div id="alc-unwrapped-view" class="alc-unwrapped">
+            <div class="alc-form-ribbon">🎉 Village Unlocked!</div>
+            <h2 id="alc-ready-title">Your Christmas World Is Ready!</h2>
+            <p class="alc-form-sub" style="margin-bottom: 4px">
+              Share your Studio link or QR code with family &amp; friends so everyone can sculpt themselves and their
+              dogs — everything gathers automatically in your private Picture Book!
+            </p>
+
+            <div class="alc-qr-row">
+              <img id="alc-ready-qr" src="" alt="Scan to join your family studio" />
+              <div style="font-size: 13px; line-height: 1.4">
+                <strong>📱 Family Invite QR Code</strong><br />
+                Have anyone scan this on their phone — or tap <strong>Copy Invite Message</strong> to text your family
+                group chat!
+              </div>
+            </div>
+
+            <div class="alc-link-grid">
+              <a id="alc-open-studio" href="#" class="btn-festive btn-brass">✨ Open Studio (Add Family &amp; Dogs)</a>
+              <a id="alc-open-book" href="#" class="btn-festive btn-pine">📖 Open Family Picture Book</a>
+              <a id="alc-open-tv" href="#" class="btn-festive btn-cream">📺 Open Big-Screen Village</a>
+              <button id="alc-copy-invite" type="button" class="btn-festive btn-cream">📋 Copy Invite Message</button>
+            </div>
+
+            <button
+              id="alc-make-another"
+              type="button"
+              style="border: none; background: none; color: #7c5c43; font-weight: 800; font-size: 12.5px; cursor: pointer; text-decoration: underline; margin-top: 4px"
+            >
+              + Create another family village
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <h2 id="alc-perks-heading" class="alc-section-title">What’s Included in Your Holiday World</h2>
+      <div class="alc-perks-grid">
+        <div class="alc-perk">
+          <div class="alc-perk-ico">🎄</div>
+          <h3 id="perk-chars">10 Sculpted Characters &amp; Pets</h3>
+          <p id="perk-chars-desc">
+            Turn people, kids, and dogs into 2K stop-motion characters with 4 live poses and free outfit/style remixes
+            anytime (1960s Classic, Artisan Woodcarving 1:12, Pixar 3D, Cozy Plushie &amp; Storybook included).
+          </p>
+        </div>
+        <div class="alc-perk">
+          <div class="alc-perk-ico">🎬</div>
+          <h3 id="perk-videos">6 Full 1080P Talking Movies &amp; Reels</h3>
+          <p>
+            Make characters talk or bark in crisp 1080P lip-sync using your real voice or AI voices — in 16:9 TV format
+            or vertical 9:16 TikTok &amp; Instagram Reels ready to share.
+          </p>
+        </div>
+        <div class="alc-perk">
+          <div class="alc-perk-ico">👨‍👩‍👧‍👦</div>
+          <h3 id="perk-group">5 2K Family Cards + 2 1080P Group Movies</h3>
+          <p>
+            Gather everyone — spouses, kids, friends, and dogs — into one seamless 2K holiday scene, then animate the
+            entire family portrait into a living 1080P movie with sound!
+          </p>
+        </div>
+        <div class="alc-perk">
+          <div class="alc-perk-ico">📖</div>
+          <h3 id="perk-book">Private Picture Book, 3D Toys &amp; Holiday Feud</h3>
+          <p id="perk-book-desc">
+            Upload real party photos &amp; videos, flip through your interactive Storybook, spin sculpted 360° 3D
+            figurines, play Holiday Feud on TV + phones, and ask our Santa Guide anything!
+          </p>
+        </div>
+      </div>
+
+      <footer class="alc-footer">
+        Open-sourced with ⚗️ by <a id="alc-footer-link" href="https://alchemyagentic.ai" target="_blank" rel="noopener">Alchemy Agentic</a>
+        • Experience our hosted Alchemy 1:12 Lakeside Craft edition at
+        <a id="alc-footer-cta" href="https://christmas.alchemyagentic.ai" target="_blank" rel="noopener">christmas.alchemyagentic.ai ↗</a>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        const STORAGE_KEY = 'holiday_world_my_villages';
+        const form = document.getElementById('alc-gift-form');
+        const nameEl = document.getElementById('alc-family-name');
+        const codeFieldEl = document.getElementById('alc-code-field');
+        const codeEl = document.getElementById('alc-gift-code');
+        const emailEl = document.getElementById('alc-email');
+        const submitBtn = document.getElementById('alc-submit');
+        const statusEl = document.getElementById('alc-status');
+        const createView = document.getElementById('alc-create-view');
+        const unwrappedView = document.getElementById('alc-unwrapped-view');
+
+        // Auto-fill gift code if linked via ?code=HOLIDAY2026
+        const urlCode = new URLSearchParams(location.search).get('code');
+        if (urlCode) codeEl.value = urlCode.trim().toUpperCase();
+
+        // Sync live Gift Pass limits & config from server
+        const cfgUrl = urlCode ? `/api/gift/config?code=${encodeURIComponent(urlCode.trim())}` : '/api/gift/config';
+        fetch(cfgUrl)
+          .then((r) => r.json())
+          .then((cfg) => {
+            if (cfg.giftCodeRequired === false) {
+              codeFieldEl.style.display = 'none';
+              codeEl.required = false;
+            }
+            if (cfg.contactUrl) {
+              document.getElementById('alc-top-cta').href = cfg.contactUrl;
+              document.getElementById('alc-footer-link').href = cfg.contactUrl;
+            }
+            if (cfg.tierLabel) {
+              document.getElementById('alc-hero-pass-name').textContent = cfg.tierLabel;
+              document.getElementById('alc-form-ribbon').textContent = `🎁 ${cfg.tierLabel}`;
+              document.getElementById('alc-perks-heading').textContent = `What’s Inside Your ${cfg.tierLabel}`;
+            }
+            if (cfg.limits) {
+              document.getElementById('perk-chars').textContent = `${cfg.limits.characters} Sculpted Characters & Pets`;
+              document.getElementById('perk-videos').textContent = `${cfg.limits.videos} Full 1080P Talking Movies & Reels`;
+              const mLabel = cfg.limits.groupMovies === 1 ? '1080P Group Movie' : '1080P Group Movies';
+              document.getElementById('perk-group').textContent = `${cfg.limits.posters} 2K Family Cards + ${cfg.limits.groupMovies} ${mLabel}`;
+            }
+            if (cfg.soldOut) {
+              statusEl.className = 'alc-status is-error';
+              statusEl.textContent = '🎄 All launch spots for this gift code have been claimed!';
+            }
+          })
+          .catch(() => {});
+
+        function loadSavedVillages() {
+          try {
+            const arr = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            return Array.isArray(arr) ? arr : [];
+          } catch (_) {
+            return [];
+          }
+        }
+
+        function saveVillageLocal(entry) {
+          const existing = loadSavedVillages().filter((v) => v.slug !== entry.slug);
+          existing.unshift(entry);
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(existing.slice(0, 6)));
+          } catch (_) {}
+          renderSavedVillages();
+        }
+
+        function renderSavedVillages() {
+          const list = loadSavedVillages();
+          const box = document.getElementById('alc-returning');
+          const links = document.getElementById('alc-returning-links');
+          if (!list.length) {
+            box.classList.remove('is-visible');
+            return;
+          }
+          box.classList.add('is-visible');
+          links.innerHTML = '';
+          for (const v of list.slice(0, 3)) {
+            const a = document.createElement('a');
+            a.href = v.joinUrl;
+            a.className = 'btn-festive btn-brass';
+            a.style.padding = '6px 12px';
+            a.style.fontSize = '12.5px';
+            a.textContent = `✨ ${v.title} Studio →`;
+            links.appendChild(a);
+
+            const b = document.createElement('a');
+            b.href = v.bookUrl;
+            b.className = 'btn-festive btn-cream';
+            b.style.padding = '6px 12px';
+            b.style.fontSize = '12.5px';
+            b.textContent = '📖 Picture Book';
+            links.appendChild(b);
+          }
+        }
+
+        renderSavedVillages();
+
+        let latestCreated = null;
+
+        function showUnwrapped(data) {
+          latestCreated = data;
+          const title = data.village?.partyTitle || 'Your Family';
+          document.getElementById('alc-ready-title').textContent = `🎄 ${title} Is Live!`;
+          document.getElementById('alc-ready-qr').src = data.qrUrl;
+          document.getElementById('alc-open-studio').href = data.joinUrl;
+          document.getElementById('alc-open-book').href = data.bookUrl;
+          document.getElementById('alc-open-tv').href = data.tvUrl;
+          createView.style.display = 'none';
+          unwrappedView.classList.add('is-visible');
+        }
+
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const name = nameEl.value.trim();
+          const giftCode = codeEl.value.trim();
+          const email = emailEl.value.trim();
+          if (!name) return;
+
+          submitBtn.disabled = true;
+          submitBtn.textContent = '✨ Preparing Your Holiday World...';
+          statusEl.className = 'alc-status';
+          statusEl.textContent = '';
+
+          try {
+            const res = await fetch('/api/villages', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                name,
+                giftCode,
+                email,
+                subtitle: 'Interactive Family Holiday World • 2026',
+              }),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Could not create village');
+
+            saveVillageLocal({
+              slug: data.village.slug,
+              title: data.village.partyTitle,
+              joinUrl: data.joinUrl,
+              bookUrl: data.bookUrl,
+              tvUrl: data.tvUrl,
+            });
+            showUnwrapped(data);
+          } catch (err) {
+            statusEl.className = 'alc-status is-error';
+            statusEl.textContent = `⚠️ ${err.message}`;
+          } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = '🎁 Launch Our Christmas World →';
+          }
+        });
+
+        document.getElementById('alc-copy-invite').addEventListener('click', async () => {
+          if (!latestCreated) return;
+          const title = latestCreated.village?.partyTitle || 'our family';
+          const msg = `🎄 Merry Christmas! Jump into ${title}'s interactive Christmas World to turn yourself & pets into 1:12 holiday miniatures and 1080P movies:\n${latestCreated.joinUrl}\n\nAnd see everyone's photos, movies & downloads in our Picture Book:\n${latestCreated.bookUrl}`;
+          const btn = document.getElementById('alc-copy-invite');
+          try {
+            if (navigator.share) {
+              await navigator.share({ title: `${title} — Christmas World`, text: msg });
+              return;
+            }
+            await navigator.clipboard.writeText(msg);
+            btn.textContent = '✅ Invite Copied!';
+            setTimeout(() => {
+              btn.textContent = '📋 Copy Invite Message';
+            }, 2400);
+          } catch (_) {
+            window.prompt('Copy & paste this invite to your family group chat:', msg);
+          }
+        });
+
+        document.getElementById('alc-make-another').addEventListener('click', () => {
+          unwrappedView.classList.remove('is-visible');
+          createView.style.display = 'block';
+          nameEl.value = '';
+          nameEl.focus();
+        });
+      })();
+    </script>
+  </body>
+</html>
