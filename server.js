@@ -73,9 +73,88 @@ app.use(
   })
 );
 
+// =========================================================================
+// Security Hardening: Rate Limiting + Strict Host & Village Isolation
+// =========================================================================
+const PRIVATE_SLUGS_ON_GIFT_HOST = new Set([store.DEFAULT_SLUG]);
+
+function getClientIp(req) {
+  const fwd = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  return fwd || req.ip || req.socket?.remoteAddress || 'unknown';
+}
+
+function createRateLimiter({ windowMs = 60000, max = 30, message = 'Slow down a moment and try again!' } = {}) {
+  const buckets = new Map();
+  const cleanup = setInterval(() => {
+    const cutoff = Date.now() - windowMs;
+    for (const [k, times] of buckets.entries()) {
+      const fresh = times.filter((t) => t > cutoff);
+      if (fresh.length) buckets.set(k, fresh);
+      else buckets.delete(k);
+    }
+  }, Math.max(30000, windowMs));
+  if (cleanup.unref) cleanup.unref();
+
+  return (req, res, next) => {
+    const key = getClientIp(req);
+    const now = Date.now();
+    const cutoff = now - windowMs;
+    const prev = (buckets.get(key) || []).filter((t) => t > cutoff);
+    if (prev.length >= max) {
+      return res.status(429).json({ error: message, rateLimited: true });
+    }
+    prev.push(now);
+    buckets.set(key, prev);
+    next();
+  };
+}
+
+const villageCreateLimiter = createRateLimiter({
+  windowMs: 5 * 60 * 1000,
+  max: 10,
+  message: 'Too many village creation attempts from this connection — please wait a few minutes and try again!',
+});
+const santaSessionLimiter = createRateLimiter({
+  windowMs: 5 * 60 * 1000,
+  max: 8,
+  message: 'Santa’s live line is busy — please wait a moment before reconnecting!',
+});
+const aiChatLimiter = createRateLimiter({
+  windowMs: 60 * 1000,
+  max: 30,
+  message: 'Santa is catching his breath — try again in a few seconds!',
+});
+const aiForgeLimiter = createRateLimiter({
+  windowMs: 60 * 1000,
+  max: 20,
+  message: 'Too many workshop creations at once — please pause a few seconds!',
+});
+
+function checkVillageAccess(req, rawSlug, { explicitRequiredOnGiftHost = false } = {}) {
+  const isGiftHost = giftPass.isGiftLandingHost(req);
+  const hasExplicit = Boolean(rawSlug && String(rawSlug).trim());
+  if (isGiftHost && explicitRequiredOnGiftHost && !hasExplicit) {
+    return { ok: false, status: 404, error: 'Village not found' };
+  }
+  const slug = store.sanitizeSlug(hasExplicit ? rawSlug : store.DEFAULT_SLUG);
+  if (isGiftHost && PRIVATE_SLUGS_ON_GIFT_HOST.has(slug)) {
+    return { ok: false, status: 404, error: 'Village not found' };
+  }
+  if (slug !== store.DEFAULT_SLUG && !store.villageExists(slug)) {
+    return {
+      ok: false,
+      status: 404,
+      error: 'Village not found — create a family holiday world at /christmas first!',
+    };
+  }
+  return { ok: true, slug };
+}
+
 // Serve per-village uploaded & AI-generated media (PNGs, JPGs, MP4s, WAVs, GLBs)
 app.get('/media/:slug/:filename', (req, res) => {
-  const { uploads } = store.getVillageDir(req.params.slug);
+  const access = checkVillageAccess(req, req.params.slug, { explicitRequiredOnGiftHost: true });
+  if (!access.ok) return res.status(404).end();
+  const { uploads } = store.getVillageDir(access.slug);
   const safeName = path.basename(req.params.filename);
   const fullPath = path.join(uploads, safeName);
   if (!fs.existsSync(fullPath)) return res.status(404).end();
@@ -104,7 +183,13 @@ function broadcastToVillage(rawSlug, payload) {
 
 wss.on('connection', (ws, req) => {
   const u = new URL(req.url || '/ws', 'http://localhost');
-  const slug = store.sanitizeSlug(u.searchParams.get('village'));
+  const rawSlug = u.searchParams.get('village');
+  const access = checkVillageAccess(req, rawSlug, { explicitRequiredOnGiftHost: true });
+  if (!access.ok) {
+    ws.close(1008, 'Village not found');
+    return;
+  }
+  const slug = access.slug;
   ws.villageSlug = slug;
   ws.isAlive = true;
 
@@ -160,16 +245,35 @@ app.get('/health', (_req, res) => {
   });
 });
 
-// Shareable Village Routes (TV, Mobile Studio, Holiday Feud Theater, and Keepsake Album!)
-app.get('/v/:slug', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
-app.get('/v/:slug/feud', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
-app.get('/v/:slug/join', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'join.html')));
-app.get('/v/:slug/keepsake', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'keepsake.html')));
-app.get('/v/:slug/book', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'keepsake.html')));
-app.get('/feud', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
-app.get('/join', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'join.html')));
-app.get('/keepsake', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'keepsake.html')));
-app.get('/book', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'keepsake.html')));
+// Shareable Village Page Routes (Strict existence + host isolation checks — never auto-creates arbitrary villages!)
+function serveVillagePage(fileName) {
+  return (req, res) => {
+    const access = checkVillageAccess(req, req.params.slug, { explicitRequiredOnGiftHost: true });
+    if (!access.ok) {
+      return res.redirect(302, giftPass.isGiftLandingHost(req) ? '/' : '/christmas');
+    }
+    return res.sendFile(path.join(__dirname, 'public', fileName));
+  };
+}
+
+function serveFlagshipPage(fileName) {
+  return (req, res) => {
+    if (giftPass.isGiftLandingHost(req)) {
+      return res.redirect(302, '/');
+    }
+    return res.sendFile(path.join(__dirname, 'public', fileName));
+  };
+}
+
+app.get('/v/:slug', serveVillagePage('index.html'));
+app.get('/v/:slug/feud', serveVillagePage('index.html'));
+app.get('/v/:slug/join', serveVillagePage('join.html'));
+app.get('/v/:slug/keepsake', serveVillagePage('keepsake.html'));
+app.get('/v/:slug/book', serveVillagePage('keepsake.html'));
+app.get('/feud', serveFlagshipPage('index.html'));
+app.get('/join', serveFlagshipPage('join.html'));
+app.get('/keepsake', serveFlagshipPage('keepsake.html'));
+app.get('/book', serveFlagshipPage('keepsake.html'));
 
 // Public Gift Pass Config (never exposes secret codes!)
 // Optional ?code=... previews that code's tier & remaining slots if valid, otherwise shows default Deluxe info.
@@ -227,8 +331,23 @@ app.get('/api/admin/gifts', (req, res) => {
   });
 });
 
-// Multi-Family Villages API (Optional Gift Code + Per-Code Caps!)
-app.get('/api/villages', (_req, res) => {
+// Admin-Only Village Cleanup
+app.delete('/api/admin/villages/:slug', (req, res) => {
+  const code = req.query.code || req.headers['x-admin-code'] || '';
+  if (!giftPass.validateAdminCode(code)) {
+    return res.status(401).json({ error: 'Valid admin code required' });
+  }
+  const result = store.deleteVillage(req.params.slug);
+  if (!result.deleted) return res.status(400).json(result);
+  res.json({ ok: true, ...result });
+});
+
+// Multi-Family Villages Directory (Admin-Only so gifted families stay 100% private!)
+app.get('/api/villages', (req, res) => {
+  const code = req.query.code || req.headers['x-admin-code'] || '';
+  if (!giftPass.validateAdminCode(code)) {
+    return res.status(401).json({ error: 'Valid admin code required' });
+  }
   res.json({
     villages: store.listVillages().map((v) => ({
       slug: v.slug,
@@ -241,7 +360,7 @@ app.get('/api/villages', (_req, res) => {
   });
 });
 
-app.post('/api/villages', (req, res) => {
+app.post('/api/villages', villageCreateLimiter, (req, res) => {
   const name = String(req.body?.name || '').trim();
   if (!name) return res.status(400).json({ error: 'Give your family’s holiday world a name!' });
 
@@ -276,6 +395,7 @@ app.post('/api/villages', (req, res) => {
     giftCode: codeCheck.config.code,
     tier: codeCheck.config.tier,
     ensureUnique: true,
+    addRandomSuffix: true,
   });
   const base = getBaseUrl(req);
   res.status(201).json({
@@ -289,6 +409,39 @@ app.post('/api/villages', (req, res) => {
     qrUrl: `${base}/api/qr?village=${encodeURIComponent(village.slug)}`,
   });
 });
+
+// Global Village-Scope Guard for all remaining /api/* routes:
+// Prevents unauthenticated auto-creation of arbitrary villages & isolates custom landing hosts!
+const STANDALONE_API_PATHS = new Set(['/tts/announce', '/santa/session', '/santa/see', '/host/ai-key']);
+app.use('/api', (req, res, next) => {
+  if (STANDALONE_API_PATHS.has(req.path)) return next();
+  const rawSlug = req.query.village || req.body?.village || '';
+  const access = checkVillageAccess(req, rawSlug, { explicitRequiredOnGiftHost: true });
+  if (!access.ok) {
+    return res.status(access.status || 404).json({ error: access.error });
+  }
+  req.verifiedSlug = access.slug;
+  return next();
+});
+
+// Per-IP Rate Limits on AI & Voice Generation Routes
+app.use('/api/tts/announce', aiChatLimiter);
+app.use('/api/santa/session', santaSessionLimiter);
+app.use('/api/santa/see', aiChatLimiter);
+app.use('/api/santa/ask', aiChatLimiter);
+app.use('/api/santa/voice-ask', aiChatLimiter);
+app.use('/api/feud/custom-question', aiChatLimiter);
+app.post('/api/characters', aiForgeLimiter);
+app.post('/api/characters/:id/style', aiForgeLimiter);
+app.post('/api/characters/:id/outfit', aiForgeLimiter);
+app.post('/api/characters/:id/social-reel', aiForgeLimiter);
+app.post('/api/characters/:id/talking-video', aiForgeLimiter);
+app.post('/api/characters/:id/ai-voice-talk', aiForgeLimiter);
+app.post('/api/characters/:id/living-video', aiForgeLimiter);
+app.post('/api/characters/:id/model-3d', aiForgeLimiter);
+app.post('/api/districts/expand', aiForgeLimiter);
+app.post('/api/village/poster', aiForgeLimiter);
+app.post('/api/village/poster/:posterId/video', aiForgeLimiter);
 
 // Full Village State + Dynamic Districts + Pet & Person Catalog + Live Holiday Feud State + Gift Pass
 app.get('/api/state', (req, res) => {
@@ -1753,6 +1906,10 @@ app.post('/api/stage/event', (req, res) => {
 });
 
 app.post('/api/host/ai-key', (req, res) => {
+  const code = req.query.code || req.headers['x-admin-code'] || req.body?.adminCode || '';
+  if (!giftPass.validateAdminCode(code)) {
+    return res.status(401).json({ error: 'Valid admin code required' });
+  }
   const { provider, apiKey } = req.body || {};
   if (!['fal', 'gemini'].includes(provider)) {
     return res.status(400).json({ error: 'Provider must be fal or gemini' });
