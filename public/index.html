@@ -3,40 +3,51 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Holiday World — North Pole Nashville Holiday World</title>
+    <title>Holiday World — Interactive Christmas Village</title>
     <meta
       name="description"
-      content="An interactive 1960s Rankin/Bass & Frosty Nashville Christmas world where family, friends, and dogs become living stop-motion holiday characters."
+      content="An interactive holiday world where family, friends, and pets become handcrafted stop-motion characters, 2K portraits, and 1080P movies."
     />
+    <meta name="referrer" content="no-referrer" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>" />
-    <link rel="stylesheet" href="/css/theme.css?v=6" />
-    <link rel="stylesheet" href="/css/stage.css?v=11" />
-    <link rel="stylesheet" href="/css/feud.css?v=7" />
-    <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+    <link rel="stylesheet" href="/css/theme.css?v=8" />
+    <link rel="stylesheet" href="/css/stage.css?v=32" />
+    <link rel="stylesheet" href="/css/feud.css?v=13" />
+    <link rel="stylesheet" href="/css/family-ux.css?v=1" />
+    <link rel="stylesheet" href="/css/snowball-arena.css?v=2" />
+    <link rel="stylesheet" href="/css/scavenger-hunt.css?v=1" />
+    <!-- 3D model-viewer script is lazy-loaded on demand only when viewing a generated .glb figurine -->
   </head>
   <body class="stage-page">
-    <main id="stage-viewport" class="stage-viewport" aria-label="Holiday World Holiday World">
-      <!-- Dynamic Infinitely Expanding Panoramic Nashville World -->
+    <main id="stage-viewport" class="stage-viewport" aria-label="Interactive Holiday World">
+      <!-- Dynamic Infinitely Expanding Panoramic World -->
       <div class="panorama-camera" id="panorama-camera">
         <div class="panorama-track" id="panorama-track">
-          <!-- Built-in + Custom Nano Banana 3 Districts rendered dynamically into #districts-container -->
           <div id="districts-container" style="display: flex; width: 100%; height: 100%"></div>
-          <!-- Characters roaming across the entire panoramic world -->
           <div id="characters-layer-panorama" class="characters-layer-panorama"></div>
         </div>
       </div>
 
-      <!-- COZY INDOOR GINGERBREAD HEARTH -->
+      <!-- MULTI-BUILDING ENTERABLE INTERIORS LAYER (Hearth, Workshop, Bakery, Cocoa Car, Barn, Chalet) -->
       <div class="scene-interior-wrap" id="scene-interior-wrap">
         <div class="glow-spot glow-hearth"></div>
+        <div id="interior-room-bar" class="interior-room-bar">
+          <span id="interior-room-title" class="interior-room-title">🔥 Cozy Fireside Hearth</span>
+          <button id="btn-interior-memories" class="interior-bar-btn is-memory" type="button">🕯️ Memory Wall</button>
+          <button id="btn-interior-exit" class="interior-bar-btn is-exit" type="button">❄️ Step Back Outside</button>
+        </div>
         <button id="hotspot-exit" class="hotspot" type="button" aria-label="Step back outside into the snow">
           <span class="hotspot-tip">❄️ Step Back Outside!</span>
         </button>
+        <div id="interior-hotspots-layer" class="interior-hotspots-layer"></div>
         <div id="characters-layer-interior" class="characters-layer-interior"></div>
       </div>
 
       <!-- Interactive Clickable Dropped Presents Layer -->
       <div id="gift-drop-layer" class="gift-drop-layer"></div>
+
+      <!-- Warm Theatrical Dance Party Spotlights -->
+      <div id="party-dance-lights" class="party-dance-lights" aria-hidden="true"></div>
 
       <!-- Flying Santa & Rudolph Sleigh -->
       <div id="santa-sleigh" class="santa-sleigh-wrap" aria-hidden="true">
@@ -49,14 +60,15 @@
       <!-- Vintage 1960s Holiday Special Film Grain & Vignette -->
       <div class="vintage-overlay" aria-hidden="true"></div>
 
-      <!-- Top-Left Vintage Holiday Broadcast Title Card -->
+      <!-- Top-Left Holiday Broadcast Title Card -->
       <header class="title-card">
-        <div class="title-crest" aria-hidden="true">🎸</div>
+        <div class="title-crest" aria-hidden="true">🎄</div>
         <div>
           <h1 id="party-title">Holiday World</h1>
           <div class="title-meta">
-            <span id="party-subtitle">Nashville Christmas Party • 2026</span>
+            <span id="party-subtitle">Interactive Christmas Village • 2026</span>
             <span class="guest-pill" id="guest-count">0 characters</span>
+            <span class="guest-pill is-hidden" id="demo-mode-pill" style="background:rgba(20,98,66,0.9);color:#ffe8a3;border:1px solid rgba(232,189,90,0.75)">🧪 Demo Mode ($0 AI)</span>
           </div>
         </div>
       </header>
@@ -68,21 +80,30 @@
       <button id="btn-pan-left" class="pan-arrow is-hidden" type="button" aria-label="Previous district">‹</button>
       <button id="btn-pan-right" class="pan-arrow" type="button" aria-label="Next district">›</button>
 
-      <!-- Top-Right Scan-to-Join QR Code Badge -->
-      <button id="qr-badge" class="qr-badge" type="button" title="Click to enlarge QR code for guests to scan">
-        <div class="qr-thumb">
-          <img id="qr-thumb-img" src="/api/qr" alt="Scan to join the Christmas world" />
-        </div>
-        <div class="qr-copy">
-          <strong>Join the World!</strong>
-          <span>People &amp; Dogs 🐾</span>
-          <span style="color: var(--pine-green)">Tap to enlarge ↗</span>
-        </div>
-      </button>
+      <!-- Top-Right Scan-to-Join QR Code Badge (Persistent in Big Screen Mode unless hidden!) -->
+      <div id="qr-badge-wrap" class="qr-badge-wrap">
+        <button id="qr-badge" class="qr-badge" type="button" title="Click to enlarge QR code for guests to scan">
+          <div class="qr-thumb">
+            <img id="qr-thumb-img" src="/api/qr" alt="Scan to join the Christmas world" />
+          </div>
+          <div class="qr-copy">
+            <strong>📱 Scan to Join</strong>
+            <span>Play on your phone</span>
+            <span style="color: var(--pine-green)">Tap to enlarge ↗</span>
+          </div>
+        </button>
+        <button id="btn-qr-corner-hide" class="qr-corner-hide" type="button" title="Temporarily hide QR code (press Q to toggle)" aria-label="Hide QR code">✕</button>
+      </div>
+
+      <!-- Subtle Auto-Reconnect Pill (shown ONLY if network drops > 2s) -->
+      <div id="tv-reconnecting-pill" class="tv-reconnecting-pill is-hidden" role="status" aria-live="polite">
+        <span class="tv-reconnect-dot" aria-hidden="true"></span>
+        <span id="tv-reconnecting-text">Reconnecting to the village…</span>
+      </div>
 
       <!-- Friendly Empty Invite -->
       <div id="empty-invite" class="empty-invite">
-        <p>Scan the QR code to turn kids, adults &amp; dogs into living 1960s Rankin/Bass characters!</p>
+        <p>Scan the QR code on your phone to sculpt people &amp; pets into living holiday miniatures!</p>
         <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap">
           <a id="link-first-kid" href="/join" target="_blank" class="btn-festive">✨ Create First Character</a>
           <button id="btn-show-big-qr" class="btn-festive btn-brass" type="button">📱 Big QR Code</button>
@@ -92,7 +113,7 @@
       <!-- Arrival & Event Ribbon Banner -->
       <div id="event-banner" class="event-banner" role="status" aria-live="polite"></div>
 
-      <!-- Live Talk-to-Santa Floating Voice & Webcam Vision HUD -->
+      <!-- Live Talk-to-Santa Floating HUD (Camera button hidden unless eligible private host turns it ON!) -->
       <aside id="santa-voice-hud" class="santa-voice-hud" aria-label="Live conversation with Santa">
         <div class="santa-orb-wrap">
           <div class="santa-orb" aria-hidden="true">🎅</div>
@@ -101,22 +122,18 @@
           <div class="santa-hud-top">
             <span class="santa-hud-status">Calling the North Pole...</span>
             <div class="santa-hud-controls">
-              <button id="btn-santa-vision" class="santa-mini-btn" type="button" title="Let Santa see through your monitor webcam">📷 Santa Cam</button>
+              <button id="btn-santa-vision" class="santa-mini-btn" type="button" style="display: none" title="Show Santa ONE festive decoration or sweater (never saved)">📷 Show Santa Something</button>
               <button id="btn-santa-mute" class="santa-mini-btn" type="button" title="Mute microphone">🎤 Mic</button>
               <button id="btn-santa-end" class="santa-mini-btn santa-end-btn" type="button" title="End chat with Santa">✕ End</button>
             </div>
           </div>
-          <div class="santa-hud-caption">Try: "Take us to Hoboken!", "Make everyone dance!", or "Look at my sweater!"</div>
-        </div>
-        <div class="santa-vision-pip">
-          <video id="santa-vision-video" autoplay muted playsinline></video>
-          <span class="santa-pip-tag">👀 LIVE</span>
+          <div class="santa-hud-caption">Try: "Take us to Gingerbread Lane!", "Start a snowball fight!", or "Open Holiday Feud!"</div>
         </div>
       </aside>
 
-      <!-- Floating Holiday World Now Playing Bar -->
+      <!-- Floating Now Playing Bar -->
       <div id="jukebox-bar" class="jukebox-bar is-hidden" aria-label="Now playing">
-        <span id="jukebox-now-label" class="jukebox-now-label">🎶 1964 Vintage Holiday</span>
+        <span id="jukebox-now-label" class="jukebox-now-label">🎶 Holiday Village Score</span>
         <button id="btn-jb-prev" class="jukebox-mini-btn" type="button" title="Previous song">⏮</button>
         <button id="btn-jb-next" class="jukebox-mini-btn" type="button" title="Next song">⏭</button>
         <button id="btn-jb-lyrics" class="jukebox-mini-btn" type="button" title="Sing-Along Lyrics">🎤 Lyrics</button>
@@ -124,28 +141,115 @@
         <button id="btn-jb-stop" class="jukebox-mini-btn" type="button" title="Stop Music">🔇</button>
       </div>
 
-      <!-- Bottom Single-Row Vintage Brass Dock -->
-      <nav class="stage-dock" aria-label="Party magic controls">
-        <button id="btn-santa-voice" class="dock-btn dock-santa" type="button" title="Talk live to Santa Claus on the monitor! (Space)">🎅 Santa Live</button>
-        <button id="btn-feud" class="dock-btn dock-join" type="button">🎯 Holiday Feud</button>
-        <button id="btn-director" class="dock-btn" type="button">🎬 Auto-TV</button>
-        <button id="btn-gifts" class="dock-btn" type="button">🎁 Gift Drop</button>
-        <button id="btn-opry-jam" class="dock-btn" type="button">🎸 Opry Jam</button>
-        <button id="btn-snowball" class="dock-btn" type="button">❄️ Snowballs</button>
-        <button id="btn-music" class="dock-btn" type="button">🎵 Music</button>
-        <button id="btn-ai-poster" class="dock-btn" type="button" title="Make Family & Group Photos + 1080p Movies Together!">👨‍👩‍👧‍👦 Family Art</button>
-        <a id="link-add-kid" href="/join" target="_blank" class="dock-btn">✨ Studio</a>
-        <button id="btn-host" class="dock-btn" type="button" aria-label="Host Settings">⚙️ Host</button>
+      <!-- Prominent Rejoin the Family Pill (shown whenever someone is exploring solo!) -->
+      <div id="rejoin-family-banner" class="rejoin-family-banner is-hidden" role="status" aria-live="polite">
+        <span id="rejoin-family-text">🧭 Exploring solo</span>
+        <button id="btn-rejoin-family-now" class="rejoin-family-btn" type="button">🌎 Rejoin the Family</button>
+        <button id="btn-bring-family-here" class="rejoin-family-btn is-secondary" type="button">📍 Bring Everyone Here</button>
+      </div>
+
+      <!-- Prominent Rejoin Feud Pill (shown when a Feud match/lobby is active while this device is in the Village!) -->
+      <div id="rejoin-feud-banner" class="rejoin-feud-banner is-hidden" role="status" aria-live="polite">
+        <span id="rejoin-feud-text">🎯 Family Feud is live</span>
+        <button id="btn-rejoin-feud-now" class="rejoin-feud-btn" type="button">🎯 Rejoin Feud</button>
+      </div>
+
+      <!-- Subtle Online Presence Pill on Desktop View -->
+      <div id="desktop-presence-pill" class="desktop-presence-pill is-hidden" title="Family currently online in this village"></div>
+
+      <!-- Dedicated Big Screen TV Floating Host Bar (auto-hides with cursor after 4s idle; reveals on move/tap/key) -->
+      <aside id="tv-floating-bar" class="tv-floating-bar" aria-label="Big Screen TV Controls">
+        <span id="tv-presence-pill" class="tv-presence-pill" title="Connected screens in this village">🌎 Live Village</span>
+        <button id="btn-tv-follow" class="tv-bar-btn is-active" type="button" title="Follow shared family celebrations & location changes">🌎 Follow Family: ON</button>
+        <button id="btn-tv-bring-family" class="tv-bar-btn is-hidden" type="button" title="Host control: sync all following living-room TVs to this spot">📺 Sync TVs (Host)</button>
+        <button id="btn-tv-host-lock" class="tv-bar-btn is-hidden" type="button" title="Host control: prevent accidental travel jumps while hosting">🔓 Open Travel</button>
+        <button id="btn-tv-map" class="tv-bar-btn" type="button" title="Open Postcard Map">🗺️ Map</button>
+        <button id="btn-tv-santa" class="tv-bar-btn" type="button" title="Talk live with Santa or open Ask Santa Guide">🎅 Santa</button>
+        <button id="btn-tv-gifts" class="tv-bar-btn" type="button" title="Launch Santa’s Sleigh & Gift Drop">🎁 Gift Drop</button>
+        <button id="btn-tv-feud" class="tv-bar-btn" type="button" title="Open Family Feud TV Theater">🎯 Feud</button>
+        <button id="btn-tv-music" class="tv-bar-btn" type="button" title="Play or pause holiday music">🎵 Music</button>
+        <button id="btn-tv-director" class="tv-bar-btn" type="button" title="Hands-free village tour — auto-pauses whenever anyone plays (A)">🎬 Auto-TV</button>
+        <button id="btn-tv-qr-big" class="tv-bar-btn" type="button" title="Enlarge phone join QR code">🔍 Big QR</button>
+        <button id="btn-tv-qr-toggle" class="tv-bar-btn" type="button" title="Show or hide corner QR code (Q)">👁️ Hide QR</button>
+        <button id="btn-tv-fullscreen" class="tv-bar-btn" type="button" title="Toggle TV Fullscreen (F)">⛶ Fullscreen</button>
+        <button id="btn-exit-presentation" class="tv-bar-btn is-exit" type="button" title="Show standard desktop controls (C or Esc)">🎛️ Controls</button>
+        <a id="btn-tv-games" class="tv-bar-btn" href="/games" title="Open the Family Games Room">🎲 Games</a>
+        <a id="btn-tv-tree" class="tv-bar-btn" href="/tree?tv=1" title="Open Our Shared Family Christmas Tree on TV">🎄 Family Tree</a>
+        <a id="btn-tv-hub" class="tv-bar-btn is-hub is-hidden" href="/" title="Return to Family Home">🏠 Family Home</a>
+      </aside>
+
+      <!-- Consolidated 6-Choice Village Navigation Dock (Zero horizontal scroll on desktop & phones!) -->
+      <nav id="stage-dock" class="stage-dock" aria-label="Village navigation">
+        <a id="link-family-hub" href="/" class="dock-btn dock-home-pin" title="Return to Family Home">
+          <span class="dock-ic" aria-hidden="true">🏠</span><span class="dock-lbl">Home</span>
+        </a>
+        <button id="btn-world-map" class="dock-btn" type="button" title="Destinations & Holiday Map">
+          <span class="dock-ic" aria-hidden="true">🗺️</span><span class="dock-lbl">Map</span>
+        </button>
+        <a id="link-stage-games" href="/games" class="dock-btn" title="Open the Family Games Room">
+          <span class="dock-ic" aria-hidden="true">🎲</span><span class="dock-lbl">Games</span>
+        </a>
+        <a id="link-add-kid" href="/join" class="dock-btn dock-join" title="Create or Edit Your Character">
+          <span class="dock-ic" aria-hidden="true">✨</span><span class="dock-lbl">Create</span>
+        </a>
+        <button id="btn-stage-everyone" class="dock-btn" type="button" title="See where family is gathered right now">
+          <span class="dock-ic" aria-hidden="true">👨‍👩‍👧‍👦</span><span class="dock-lbl">Everyone</span>
+        </button>
+        <button id="btn-stage-more" class="dock-btn dock-more-btn" type="button" aria-expanded="false" aria-controls="stage-more-menu" title="More village activities, music, TV mode & settings">
+          <span class="dock-ic" aria-hidden="true">⋯</span><span class="dock-lbl">More</span>
+        </button>
       </nav>
 
+      <!-- Organized Secondary Menu for Village Activities, Music, TV & Host Controls -->
+      <div id="stage-more-menu" class="stage-more-menu is-hidden" role="menu" aria-label="More village actions">
+        <div class="stage-more-head">
+          <strong>🎄 More Village Magic</strong>
+          <button id="btn-stage-more-close" class="stage-more-close" type="button" aria-label="Close menu">✕</button>
+        </div>
+
+        <div class="stage-more-group">
+          <div class="stage-more-heading">Celebrations &amp; Keepsakes</div>
+          <div class="stage-more-grid">
+            <a id="link-family-tree" href="/tree" class="more-menu-item" role="menuitem">🎄 Family Tree</a>
+            <button id="btn-santa-voice" class="more-menu-item is-santa" type="button" role="menuitem" title="Ask Santa or talk live (Space)">🎅 Talk to Santa</button>
+            <button id="btn-feud" class="more-menu-item" type="button" role="menuitem">🎯 Holiday Feud</button>
+            <button id="btn-snowball" class="more-menu-item" type="button" role="menuitem">❄️ Snowballs</button>
+            <button id="btn-opry-jam" class="more-menu-item" type="button" role="menuitem" title="Honky-Tonk Sleigh Stomp Dance Party">🎸 Opry Jam</button>
+            <button id="btn-ceili-dance" class="more-menu-item is-hidden" type="button" role="menuitem" title="Irish Céilí Dance Party">☘️ Céilí Dance</button>
+            <button id="btn-gifts" class="more-menu-item" type="button" role="menuitem">🎁 Gift Drop</button>
+            <button id="btn-ai-poster" class="more-menu-item" type="button" role="menuitem" title="Make Family & Group Photos + 1080p Movies Together!">📸 Family Cards</button>
+            <a id="link-stage-book" href="/book" class="more-menu-item" role="menuitem">📖 Picture Book</a>
+            <button id="btn-stage-invite" class="more-menu-item" type="button" role="menuitem" title="Invite online family members here">📣 Invite Here</button>
+          </div>
+        </div>
+
+        <div class="stage-more-group">
+          <div class="stage-more-heading">Music, TV &amp; Help</div>
+          <div class="stage-more-grid">
+            <button id="btn-music" class="more-menu-item" type="button" role="menuitem">🎵 Music &amp; Songs</button>
+            <button id="btn-presentation-mode" class="more-menu-item" type="button" role="menuitem" title="Dedicated Big Screen TV Mode (C)">📺 Big Screen TV</button>
+            <button id="btn-director" class="more-menu-item" type="button" role="menuitem">🎬 Auto-TV Tour</button>
+            <button id="btn-more-big-qr" class="more-menu-item" type="button" role="menuitem">📱 Phone Join QR</button>
+            <button id="btn-stage-help" class="more-menu-item" type="button" role="menuitem" title="Plain-English Help & Quick Tour">❓ Help &amp; Tour</button>
+            <button id="btn-demo-reset" class="more-menu-item is-hidden" type="button" role="menuitem" title="Reset fictional sample village to defaults">🔄 Reset Demo</button>
+            <button id="btn-host" class="more-menu-item is-host" type="button" role="menuitem" aria-label="Host Settings" style="display: none">⚙️ Host Settings</button>
+          </div>
+        </div>
+      </div>
+
       <!-- ===============================================================
-           NORTH POLE NASHVILLE HOLIDAY FEUD — 1960s GAME SHOW THEATER
+           HOLIDAY / FAMILY FEUD — 1960s GAME SHOW THEATER
            =============================================================== -->
-      <section id="feud-theater" class="feud-theater" aria-label="North Pole Nashville Holiday Feud">
+      <section id="feud-theater" class="feud-theater" aria-label="Holiday Feud Theater">
+        <div id="feud-mobile-banner" class="feud-mobile-banner" role="region" aria-label="Switch to Phone Controller">
+          <span>📱 Playing on a phone?</span>
+          <a id="feud-mobile-controller-link" class="feud-mobile-btn" href="/join?tab=feud">🎮 Phone Controller →</a>
+        </div>
+
         <div class="feud-topbar">
           <div id="feud-t1-card" class="feud-team-card team-1">
             <div class="feud-team-info">
-              <div id="feud-t1-name" class="feud-team-name">🎄 Team Holly</div>
+              <div id="feud-t1-name" class="feud-team-name">❄️ Team North Pole</div>
               <div id="feud-t1-sub" class="feud-team-sub">0 players</div>
             </div>
             <div id="feud-t1-score" class="feud-team-score">0</div>
@@ -155,13 +259,13 @@
             <div class="feud-pot-box">
               <span id="feud-round-pill" class="feud-round-pill">★ STUDIO LOBBY ★</span>
               <span id="feud-pot-value" class="feud-pot-value">FEUD</span>
-              <span id="feud-pot-label" class="feud-pot-label">North Pole Opry</span>
+              <span id="feud-pot-label" class="feud-pot-label">Holiday Feud</span>
             </div>
           </div>
 
           <div id="feud-t2-card" class="feud-team-card team-2">
             <div class="feud-team-info">
-              <div id="feud-t2-name" class="feud-team-name">Team Nashville 🎸</div>
+              <div id="feud-t2-name" class="feud-team-name">Team Wonderland 🎄</div>
               <div id="feud-t2-sub" class="feud-team-sub">0 players</div>
             </div>
             <div id="feud-t2-score" class="feud-team-score">0</div>
@@ -169,20 +273,14 @@
         </div>
 
         <div class="feud-stage-main">
-          <!-- Team 1 & Team 2 Sculpted Rankin/Bass Characters behind the Wooden Podiums! -->
           <div id="feud-cast-left" class="feud-podium-cast cast-left"></div>
           <div id="feud-cast-right" class="feud-podium-cast cast-right"></div>
-
-          <!-- Center Illuminated Brass Marquee Survey Board -->
           <div id="feud-board-frame" class="feud-board-frame"></div>
-
-          <!-- Center Face-Off Podium Callout / Play-or-Pass / Next Round Banner -->
           <div id="feud-podium-banner" class="feud-podium-banner"></div>
 
-          <!-- Always-Visible Scannable Phone QR Code for Holiday Feud -->
-          <button id="feud-qr-badge" class="feud-qr-badge" type="button" title="Scan with any phone to join Holiday Feud — click to enlarge!">
+          <button id="feud-qr-badge" class="feud-qr-badge" type="button" title="Scan with any phone to join Family Feud — click to enlarge!">
             <div class="feud-qr-thumb">
-              <img id="feud-qr-img" src="/api/qr?tab=feud" alt="Scan to join Holiday Feud on your phone" />
+              <img id="feud-qr-img" src="/api/qr?tab=feud" alt="Scan to join Family Feud on your phone" />
             </div>
             <div class="feud-qr-copy">
               <strong>📱 Join Feud</strong>
@@ -192,30 +290,59 @@
           </button>
         </div>
 
-        <!-- Giant Red Strike X Flash Overlay -->
         <div id="feud-strike-flash" class="feud-strike-flash" aria-hidden="true"></div>
-
-        <!-- Live ElevenLabs Game Show Host Subtitle / Toast Pill -->
         <div id="feud-voice-caption" class="feud-voice-caption" role="status" aria-live="polite"></div>
 
-        <!-- Bottom Sleek TV Host & Game Controls Dock -->
-        <div class="feud-dock">
-          <div class="feud-dock-inner">
+        <!-- Keyboard Shortcuts Cheat Sheet Popover (Host / Director only) -->
+        <div id="feud-shortcuts-popover" class="feud-shortcuts-popover is-hidden" role="dialog" aria-label="Host Keyboard Shortcuts">
+          <div class="feud-shortcuts-head">
+            <strong>⌨️ Host Keyboard Shortcuts</strong>
+            <button id="feud-shortcuts-close" type="button" class="feud-shortcuts-close" aria-label="Close shortcuts">×</button>
+          </div>
+          <div class="feud-shortcuts-grid">
+            <div><kbd>1</kbd>–<kbd>8</kbd> Flip answer (MC / Round End)</div>
+            <div><kbd>X</kbd> Strike (MC)</div>
+            <div><kbd>R</kbd> Re-open buzzers</div>
+            <div><kbd>A</kbd> Reveal remaining</div>
+            <div><kbd>N</kbd> Next round</div>
+            <div><kbd>Z</kbd> Undo last action</div>
+            <div><kbd>M</kbd> Toggle music</div>
+            <div><kbd>?</kbd> Show / hide cheatsheet</div>
+          </div>
+        </div>
+
+        <!-- Collapsible Host Controls Drawer (Host / Director only — zero spoilers!) -->
+        <div id="feud-host-drawer" class="feud-host-drawer is-hidden" role="region" aria-label="Host Controls Drawer">
+          <div class="feud-host-drawer-inner">
             <form id="feud-dock-guess-form" style="display:none;align-items:center;gap:4px">
               <input id="feud-dock-guess-input" class="feud-tv-guess-input" type="text" placeholder="Type guess..." autocomplete="off" />
               <button type="submit" class="dock-btn dock-join">Survey!</button>
             </form>
-            <button id="feud-dock-strike" class="dock-btn" type="button" style="display:none;background:rgba(185,43,39,0.85)" title="Keyboard: X">❌ Strike</button>
+            <button id="feud-dock-strike" class="dock-btn" type="button" style="display:none;background:rgba(185,43,39,0.88)" title="Keyboard: X">❌ Strike</button>
             <button id="feud-dock-reset-buzz" class="dock-btn" type="button" style="display:none" title="Re-open buzzers (Keyboard: R)">🔔 Re-Buzz</button>
-            <button id="feud-dock-read-q" class="dock-btn" type="button" style="display:none" title="Read question aloud (Q)">🔊 Read Q</button>
-            <button id="feud-dock-reveal-all" class="dock-btn" type="button" style="display:none" title="Keyboard: A">👀 Reveal</button>
-            <button id="feud-dock-skip" class="dock-btn" type="button" style="display:none" title="Swap for a fresh question">🔀 Skip</button>
+            <button id="feud-dock-undo" class="dock-btn" type="button" style="display:none" title="Undo last action (Keyboard: Z)">↩️ Undo</button>
+            <button id="feud-dock-reveal-all" class="dock-btn" type="button" style="display:none" title="Keyboard: A">👀 Reveal All</button>
+            <button id="feud-dock-skip" class="dock-btn" type="button" style="display:none" title="Swap for a fresh question">🔀 Skip Q</button>
+            <button id="feud-dock-read-q" class="dock-btn" type="button" style="display:none" title="Read question aloud">🔊 Read Q</button>
             <button id="feud-dock-ai-topic" class="dock-btn" type="button" style="display:none">✨ AI Topic</button>
-            <button id="feud-dock-music" class="dock-btn" type="button" title="Toggle Holiday Feud Theme Music (M)">🎵 Music</button>
-            <button id="feud-dock-voice" class="dock-btn is-active" type="button" title="Cycle AI Game Show Host Voice (V)">🎙️ Opry Host</button>
-            <button id="feud-dock-lobby" class="dock-btn" type="button" style="display:none;background:rgba(214,148,28,0.88);color:#1f130c" title="Restart game & edit teams">🔄 Start Over</button>
-            <button id="feud-dock-qr" class="dock-btn" type="button">📱 QR</button>
-            <button id="feud-dock-exit" class="dock-btn" type="button">🎄 Village</button>
+            <button id="feud-dock-lobby" class="dock-btn" type="button" style="display:none;background:rgba(214,148,28,0.88);color:#1f130c" title="Restart game &amp; edit teams">🔄 Start Over</button>
+            <button id="feud-dock-end-all" class="dock-btn feud-end-all-btn" type="button" style="display:none" title="End this Family Feud game for everyone">🛑 End Game for Everyone</button>
+          </div>
+        </div>
+
+        <div class="feud-dock" role="navigation" aria-label="Family Feud navigation and controls">
+          <div class="feud-dock-nav">
+            <a id="feud-dock-games" class="dock-btn feud-nav-games" href="/games" title="Return to Family Games Room on this device without ending the game">🎲 ← Games</a>
+            <button id="feud-dock-exit" class="dock-btn feud-nav-village" type="button" title="Return to Village on this device without ending the game">← Village</button>
+            <a id="feud-dock-home" class="dock-btn feud-nav-home is-hidden" href="/" title="Return to Family Home">🏠 Family Home</a>
+          </div>
+          <div class="feud-dock-inner">
+            <button id="feud-dock-music" class="dock-btn" type="button" title="Toggle Game Show Music (M)">🎵 Music</button>
+            <button id="feud-dock-sfx" class="dock-btn is-active" type="button" title="Toggle Game Show Sound Effects">🔊 SFX On</button>
+            <button id="feud-dock-voice" class="dock-btn" type="button" style="display:none" title="Cycle AI Host Voice (V)">🎙️ Host Voice</button>
+            <button id="feud-dock-qr" class="dock-btn" type="button" title="Show Big QR Code for Phones">📱 QR</button>
+            <button id="feud-dock-host-drawer" class="dock-btn" type="button" style="display:none" title="Toggle Host Controls Drawer">🎛️ Host Controls</button>
+            <button id="feud-dock-shortcuts" class="dock-btn" type="button" style="display:none" title="Keyboard Shortcuts (?)">?</button>
           </div>
         </div>
       </section>
@@ -225,20 +352,51 @@
     <div id="modal-qr" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="Scan QR to join">
       <div class="storybook-modal big-qr-box">
         <button class="modal-close" data-close="modal-qr" type="button" aria-label="Close">×</button>
-        <h2 id="qr-modal-title">Join Holiday World! 🎄🎸</h2>
+        <h2 id="qr-modal-title">Join Our Holiday World! 🎄</h2>
         <p style="margin: 0; color: var(--ink-soft)">
-          Scan with any phone to sculpt yourself (or your dog! 🐾) into a 1960s Rankin/Bass holiday character, record a talking claymation greeting, and explore North Pole Nashville!
+          Scan with any phone (no gift code or app needed!) to sculpt yourself or your pet into a 1:12 holiday miniature, play Holiday Feud, and download keepsakes!
         </p>
         <div class="big-qr-frame">
           <img id="qr-big-img" src="/api/qr" alt="Large QR code to join the holiday world" />
         </div>
         <div id="join-url-pill" class="join-url-pill"></div>
+        <div
+          id="qr-lan-hint"
+          class="is-hidden"
+          role="status"
+          style="margin-top: 10px; padding: 9px 12px; border-radius: 12px; background: rgba(230, 179, 74, 0.2); border: 1.5px solid rgba(168, 117, 29, 0.55); font-size: 12.5px; line-height: 1.42; color: #3c281a; text-align: left"
+        ></div>
+        <div style="margin-top: 12px; display: flex; justify-content: center">
+          <button class="btn-festive btn-cream" data-close="modal-qr" type="button">← Back to Village</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Host-Only Single-Still "Show Santa Something" Confirmation Modal -->
+    <div id="modal-santa-still" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="Show Santa Something">
+      <div class="storybook-modal" style="max-width: 500px">
+        <button id="btn-santa-still-close" class="modal-close" type="button" aria-label="Close">×</button>
+        <h2 style="margin-bottom: 6px">📷 Show Santa Something (One Still)</h2>
+        <p style="margin: 0 0 10px; font-size: 13px; color: var(--ink-soft); line-height: 1.45">
+          <strong>Local preview only:</strong> Nothing is sent until you tap <em>Confirm &amp; Send This One Still</em>.
+          Prefer showing a festive object, ornament, or holiday sweater — avoid bystanders or sensitive details.
+          The single still is processed once, <strong>never saved</strong>, and your camera turns off immediately afterward.
+        </p>
+        <div style="border-radius: 14px; overflow: hidden; background: #101d2e; border: 2px solid var(--brass-gold); margin-bottom: 10px">
+          <video id="santa-still-video" autoplay muted playsinline style="width: 100%; max-height: 280px; object-fit: cover; display: block"></video>
+        </div>
+        <input id="santa-still-question" class="host-input" style="width: 100%; box-sizing: border-box; margin-bottom: 10px" maxlength="140" placeholder="Optional note (e.g. Check out our tree topper!)" />
+        <div style="display: flex; gap: 8px; flex-wrap: wrap">
+          <button id="btn-santa-still-send" class="btn-festive btn-pine" style="flex: 1" type="button" disabled>📸 Confirm &amp; Send This One Still</button>
+          <button id="btn-santa-still-cancel" class="btn-festive btn-cream" type="button">✕ Cancel &amp; Stop Camera</button>
+        </div>
+        <div id="santa-still-status" style="margin-top: 8px; font-size: 12.5px; font-weight: 700; color: var(--pine-dark)"></div>
       </div>
     </div>
 
     <!-- Giant Snowglobe Cinema & 3D Toy Spotlight Modal -->
     <div id="modal-spotlight" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="Character showcase">
-      <div class="storybook-modal snowglobe-modal">
+      <div id="snowglobe-modal-card" class="storybook-modal snowglobe-modal">
         <button class="modal-close" data-close="modal-spotlight" type="button" aria-label="Close">×</button>
 
         <div class="spotlight-tabs">
@@ -248,13 +406,15 @@
           <button class="spot-tab" data-spot-tab="3d" type="button">🧊 3D Spin Toy</button>
         </div>
 
-        <div id="snowglobe-orb" class="snowglobe-orb">
-          <div id="snowglobe-content" class="snowglobe-content"></div>
-        </div>
+        <div class="snowglobe-stage-wrap">
+          <div id="snowglobe-orb" class="snowglobe-orb">
+            <div id="snowglobe-content" class="snowglobe-content"></div>
+          </div>
 
-        <div class="snowglobe-base">
-          <strong id="spotlight-name">Character</strong>
-          <span id="spotlight-tagline">North Pole Nashville</span>
+          <div id="snowglobe-base" class="snowglobe-base">
+            <strong id="spotlight-name">Character</strong>
+            <span id="spotlight-tagline">Holiday World</span>
+          </div>
         </div>
 
         <div id="pose-strip" class="pose-strip"></div>
@@ -263,16 +423,25 @@
           <button id="spot-wave" class="btn-festive btn-cream" type="button">👋 Wave</button>
           <button id="spot-dance" class="btn-festive" type="button">🎸 Jam</button>
           <button id="spot-snowball" class="btn-festive btn-pine" type="button">❄️ Snowball</button>
-          <button id="spot-remove" class="btn-festive btn-cream" type="button">🗑️ Remove</button>
+          <button class="btn-festive btn-cream" data-close="modal-spotlight" type="button">← Back to Village</button>
         </div>
+
+        <details id="spot-manage-details" class="spot-danger-details is-hidden">
+          <summary>⚙️ Manage Character</summary>
+          <div class="spot-danger-body">
+            <span>Removing deletes this character’s personal files while keeping all shared family cards and keepsakes safe.</span>
+            <button id="spot-remove" class="btn-festive spot-remove-btn" type="button">🗑️ Remove Character</button>
+          </div>
+          <div id="spot-remove-status" class="spot-remove-status" aria-live="polite"></div>
+        </details>
       </div>
     </div>
 
-    <!-- CBS 1964 Talking Claymation Premiere & AI Group Movie Poster Modal -->
+    <!-- Talking Premiere & AI Group Movie Poster Modal -->
     <div id="modal-premiere" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="Holiday Special Premiere">
       <div class="storybook-modal premiere-modal">
         <button class="modal-close" data-close="modal-premiere" type="button" aria-label="Close">×</button>
-        <div id="premiere-badge" class="premiere-badge">★ 1964 Holiday Special Premiere ★</div>
+        <div id="premiere-badge" class="premiere-badge">★ Holiday Special Premiere ★</div>
         <h2 id="premiere-title">Now Premiering!</h2>
         <div id="premiere-frame" class="premiere-video-frame"></div>
         <div style="margin-top: 12px; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap">
@@ -284,18 +453,18 @@
       </div>
     </div>
 
-    <!-- 👨‍👩‍👧‍👦 Family & Friends Group Photo + 1080p Movie Studio Modal -->
+    <!-- Family & Friends Group Photo + 1080p Movie Studio Modal -->
     <div id="modal-family-studio" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="Family and Group Scene Studio">
       <div class="storybook-modal jukebox-modal">
         <button class="modal-close" data-close="modal-family-studio" type="button" aria-label="Close">×</button>
         <h2 style="margin-bottom: 4px">👨‍👩‍👧‍👦 Family &amp; Group Photo + Movie Studio</h2>
         <p style="margin: 0 0 10px; font-size: 13px; color: var(--ink-soft)">
-          Pick exactly who you want together (wife, kids, dogs, friends!), paint one seamless 2K holiday scene, then animate everyone into a 1080p movie!
+          Pick everyone you want together (friends, family, and pets!), paint one seamless 2K holiday scene, then animate everyone into a 1080p movie!
         </p>
 
         <div class="host-section">
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px">
-            <h3 style="margin: 0">1. Who's in this scene? (Pick anyone — up to 26!)</h3>
+            <h3 style="margin: 0">1. Who's in this scene?</h3>
             <div style="display: flex; gap: 6px">
               <button id="btn-fam-all" class="btn-festive btn-cream" style="padding: 3px 9px; font-size: 11.5px" type="button">All</button>
               <button id="btn-fam-clear" class="btn-festive btn-cream" style="padding: 3px 9px; font-size: 11.5px" type="button">Clear</button>
@@ -309,23 +478,23 @@
           <div class="host-row" style="margin-bottom: 7px">
             <select id="fam-location" class="host-input" style="flex: 1">
               <option value="0">🏠 Gingerbread Lane (Snowy Village)</option>
-              <option value="1">🎸 North Pole Opry Square (Nashville)</option>
+              <option value="1">🎸 North Pole Opry Square</option>
               <option value="2">🦌 Starlight Reindeer Barn</option>
               <option value="3">🗽 Christmas in Hoboken, NJ</option>
               <option value="interior">🔥 Cozy Gingerbread Fireside Hearth</option>
-              
+              <option value="alchemy">🎨 Lakeside Artisan Workshop</option>
             </select>
             <select id="fam-style" class="host-input" style="flex: 1">
               <option value="match">✨ Match Everyone's Look</option>
-              <option value="woodcraft">🪵 All Artisan Woodcarving 1:12</option>
-              <option value="pixar">🎬 All Pixar 3D Movie</option>
+              <option value="alchemy">✨ All Handcrafted 1:12 Miniature</option>
+              <option value="pixar">🎬 All 3D Storybook Cinema</option>
               <option value="vintage">🎄 All 1960s Classic Special</option>
             </select>
           </div>
           <div id="fam-scene-presets" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 7px">
-            <button type="button" class="btn-festive btn-cream fam-preset-btn" style="padding: 4px 10px; font-size: 12px" data-scene="Warm joyful family Christmas card portrait hugging and smiling together in gently falling snow with any dogs sitting adorably in front">📸 Christmas Card</button>
-            <button type="button" class="btn-festive btn-cream fam-preset-btn" style="padding: 4px 10px; font-size: 12px" data-scene="Epic laughing snowball fight together in the snowy lane with flying snowballs, giggles, and dogs bounding playfully in the snow">❄️ Snowball Fight</button>
-            <button type="button" class="btn-festive btn-cream fam-preset-btn" style="padding: 4px 10px; font-size: 12px" data-scene="Performing a joyful Nashville holiday concert together on stage with acoustic guitars, tambourines, and dogs howling along happily">🎸 Opry Family Band</button>
+            <button type="button" class="btn-festive btn-cream fam-preset-btn" style="padding: 4px 10px; font-size: 12px" data-scene="Warm joyful holiday Christmas card portrait hugging and smiling together in gently falling snow with any pets sitting adorably in front">📸 Christmas Card</button>
+            <button type="button" class="btn-festive btn-cream fam-preset-btn" style="padding: 4px 10px; font-size: 12px" data-scene="Epic laughing snowball fight together in the snowy lane with flying snowballs, giggles, and pets bounding playfully in the snow">❄️ Snowball Fight</button>
+            <button type="button" class="btn-festive btn-cream fam-preset-btn" style="padding: 4px 10px; font-size: 12px" data-scene="Performing a joyful holiday concert together on stage with acoustic guitars, tambourines, and pets howling along happily">🎸 Holiday Band</button>
             <button type="button" class="btn-festive btn-cream fam-preset-btn" style="padding: 4px 10px; font-size: 12px" data-scene="Cozy fireside holiday celebration holding steaming mugs of hot cocoa and gingerbread cookies by the glowing Christmas tree">🔥 Fireside Cocoa</button>
           </div>
           <input id="fam-scene-prompt" class="host-input" style="width: 100%; box-sizing: border-box" maxlength="220" placeholder="Or type ANY custom scene (e.g. hugging in front of the tree, opening gifts...)" />
@@ -334,7 +503,7 @@
         <div class="host-section">
           <h3>3. Optional Card Title</h3>
           <div class="host-row" style="align-items: center">
-            <input id="fam-title" class="host-input" style="flex: 1" maxlength="70" placeholder="e.g. Merry Christmas from The Miller Family! (optional)" />
+            <input id="fam-title" class="host-input" style="flex: 1" maxlength="70" placeholder="e.g. Merry Christmas from Our Crew! (optional)" />
             <label style="display: flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 700; white-space: nowrap; cursor: pointer">
               <input id="fam-hide-text" type="checkbox" checked /> Pure photo (no text)
             </label>
@@ -348,17 +517,28 @@
       </div>
     </div>
 
-    <!-- Host, Expand World & Shareable Family Villages Modal -->
+    <!-- Host, Privacy, Expand World & Keepsakes Modal -->
     <div id="modal-host" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="Host settings">
       <div class="storybook-modal">
         <button class="modal-close" data-close="modal-host" type="button" aria-label="Close">×</button>
         <h2>Host &amp; World Controls ⚙️</h2>
 
         <div class="host-section">
-          <h3>Party Title, Keepsake &amp; Atmosphere</h3>
+          <h3>Party Title, Keepsakes &amp; Atmosphere</h3>
           <div class="host-row">
             <input id="input-party-title" class="host-input" type="text" placeholder="Party Title" />
             <button id="btn-save-title" class="btn-festive btn-pine" type="button">Save</button>
+          </div>
+          <div class="host-row" style="align-items: flex-start">
+            <textarea
+              id="input-welcome-note"
+              class="host-input"
+              rows="2"
+              maxlength="360"
+              style="resize: vertical; font-family: inherit"
+              placeholder="Optional personal family welcome note shown at the top of your Picture Book..."
+            ></textarea>
+            <button id="btn-save-welcome" class="btn-festive btn-cream" type="button">Save Note</button>
           </div>
           <div class="host-row">
             <button id="btn-snow-gentle" class="btn-festive btn-cream" type="button">🌨️ Gentle</button>
@@ -368,18 +548,36 @@
           </div>
           <div class="host-row">
             <button id="btn-postcard" class="btn-festive btn-cream" type="button">📸 Quick Snapshot</button>
-            <a id="link-host-keepsake" href="/keepsake" target="_blank" class="btn-festive btn-brass">🎁 Open Keepsake Album ↗</a>
-            <a id="link-host-export" href="/api/village/export?download=1" class="btn-festive btn-cream" download>📦 Export Assets JSON</a>
+            <a id="link-host-keepsake" href="/keepsake" target="_blank" class="btn-festive btn-brass">📖 Picture Book ↗</a>
+            <a id="link-host-zip" href="/api/village/keepsakes.zip" class="btn-festive btn-pine" download>📦 Download Keepsakes (.zip)</a>
+            <a id="link-host-export" href="/api/village/export?download=1" class="btn-festive btn-cream" download style="display: none">👑 Manifest JSON</a>
           </div>
+        </div>
+
+        <div id="host-privacy-section" class="host-section">
+          <h3>🔒 Share Links, Privacy &amp; World Removal</h3>
+          <div id="host-policy-summary" style="font-size: 12.5px; color: var(--ink-soft); margin-bottom: 8px; line-height: 1.45"></div>
+          <div class="host-row">
+            <button id="btn-copy-guest-link" class="btn-festive btn-pine" type="button">📋 Copy Guest Invite Link</button>
+            <button id="btn-copy-book-link" class="btn-festive btn-cream" type="button">📖 Copy Picture Book Link</button>
+          </div>
+          <div id="host-camera-row" class="host-row" style="display: none; margin-top: 8px; align-items: center; justify-content: space-between">
+            <span id="host-camera-label" style="font-size: 12.5px; font-weight: 800">📷 Optional Private Santa Camera: OFF</span>
+            <button id="btn-toggle-santa-camera" class="btn-festive btn-cream" type="button">Turn Camera ON</button>
+          </div>
+          <div id="host-delete-row" class="host-row" style="margin-top: 8px">
+            <button id="btn-delete-world-early" class="btn-festive" style="background: #9f252b; color: #fff" type="button">🗑️ Delete This World &amp; Files Early</button>
+          </div>
+          <div id="host-privacy-status" style="font-size: 12.5px; font-weight: 700; color: var(--pine-dark); margin-top: 6px"></div>
         </div>
 
         <div class="host-section">
           <h3>🌍 Expand the World! (Add a New District)</h3>
           <p style="margin: 0 0 8px; font-size: 12.5px; color: var(--ink-soft)">
-            Type any Nashville or family holiday place and Nano Banana 3 will paint a matching 1960s panoramic district live!
+            Type any favorite family or hometown holiday place to paint a matching panoramic district live!
           </p>
           <div class="host-row">
-            <input id="host-expand-title" class="host-input" type="text" placeholder="e.g. Gingerbread Ryman" />
+            <input id="host-expand-title" class="host-input" type="text" placeholder="e.g. Snowy Main Street" />
             <input id="host-expand-emoji" class="host-input" style="max-width: 58px; flex: 0 0 auto; text-align: center" value="⭐" />
           </div>
           <div class="host-row">
@@ -390,34 +588,22 @@
         </div>
 
         <div class="host-section">
-          <h3>✨ AI Forge &amp; Create New Family Village</h3>
-          <div class="host-row">
-            <span id="ai-status-chip" class="status-chip">Checking AI Forge...</span>
-          </div>
-          <div class="host-row">
-            <input id="input-new-village" class="host-input" type="text" placeholder="Start a village for another family..." />
-            <button id="btn-create-village" class="btn-festive btn-brass" type="button">Create World ✨</button>
-          </div>
-          <div id="new-village-result" style="font-size: 13px; font-weight: 700; color: var(--pine-dark)"></div>
-        </div>
-
-        <div class="host-section">
           <h3>Characters in This World (<span id="host-guest-count">0</span>)</h3>
           <div id="host-guest-list" class="guest-list"></div>
         </div>
       </div>
     </div>
 
-    <!-- AI Custom Survey Topic Modal for Holiday Feud -->
+    <!-- AI Custom Survey Topic Modal for Holiday Feud (Only shown when compliance allows) -->
     <div id="modal-feud-ai" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="AI Custom Survey Topic">
       <div class="storybook-modal feud-ai-modal-card">
         <button class="modal-close" data-close="modal-feud-ai" type="button" aria-label="Close">×</button>
         <h2>✨ AI Custom Survey Board</h2>
         <p style="margin: 0 0 12px; font-size: 13.5px; color: var(--ink-soft)">
-          Type ANY topic — Nashville Predators, Hoboken Christmas, 2026 pop culture, SEC rivalries, or your own family inside jokes — and Gemini will create a brand-new 6-answer Family Feud board live!
+          Type any topic to create a custom 6-answer Holiday Feud board live!
         </p>
         <div class="host-row">
-          <input id="input-feud-ai-topic" class="host-input" type="text" maxlength="100" placeholder="e.g. Things your family argues about..." />
+          <input id="input-feud-ai-topic" class="host-input" type="text" maxlength="100" placeholder="e.g. Favorite holiday traditions, winter sports..." />
         </div>
         <div class="host-row" style="justify-content: flex-end">
           <button id="btn-feud-ai-generate" class="btn-festive btn-brass" type="button">✨ Create Survey Board (~3s)</button>
@@ -426,21 +612,22 @@
       </div>
     </div>
 
-    <!-- Holiday World Holiday Village Jukebox -->
-    <div id="modal-jukebox" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="Holiday World Holiday Jukebox">
+    <!-- Holiday Jukebox + Sing-Along Lyrics -->
+    <div id="modal-jukebox" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="Holiday Music Jukebox">
       <div class="storybook-modal jukebox-modal">
         <button class="modal-close" data-close="modal-jukebox" type="button" aria-label="Close">×</button>
-        <h2 style="margin-bottom: 4px">🎶 Holiday World Holiday Jukebox</h2>
-        <p style="margin: 0 0 10px; font-size: 13px; color: var(--ink-soft)">
-          6 original custom Christmas songs — plays automatically in party order and ducks whenever Santa talks!
+        <h2 id="jukebox-modal-title" style="margin-bottom: 4px">🎶 Holiday World Jukebox</h2>
+        <p id="jukebox-modal-sub" style="margin: 0 0 10px; font-size: 13px; color: var(--ink-soft)">
+          Every village stop &amp; cozy room has its own signature holiday soundtrack — auto-crossfading as you explore, or pick any song below!
         </p>
 
         <div class="jukebox-controls-bar">
-          <div style="display: flex; align-items: center; gap: 8px; flex: 1; min-width: 170px">
+          <div style="display: flex; align-items: center; gap: 8px; flex: 1; min-width: 150px">
             <label for="jukebox-volume" style="font-size: 12.5px; font-weight: 800; color: var(--ink-brown)">🔊 Volume</label>
             <input id="jukebox-volume" type="range" min="10" max="100" value="48" style="flex: 1; accent-color: var(--holly-red)" />
           </div>
-          <div style="display: flex; gap: 6px">
+          <div style="display: flex; gap: 6px; flex-wrap: wrap">
+            <button id="btn-jb-auto-area" class="btn-festive btn-pine" style="padding: 5px 10px; font-size: 12px" type="button" title="Automatically switch to each area's signature song as you explore">🗺️ Auto by Place: ON</button>
             <button id="btn-jb-modal-next" class="btn-festive btn-cream" style="padding: 5px 11px; font-size: 12px" type="button">⏭ Next Song</button>
             <button id="btn-jb-modal-stop" class="btn-festive" style="padding: 5px 11px; font-size: 12px" type="button">⏹ Stop</button>
           </div>
@@ -463,11 +650,159 @@
       </div>
     </div>
 
-    <script src="/js/audio.js?v=11"></script>
-    <script src="/js/puppet.js?v=5"></script>
-    <script src="/js/feud-stage.js?v=10"></script>
-    <script src="/js/santa-voice.js?v=2"></script>
-    <script src="/js/stage.js?v=20"></script>
-    <script src="/js/santa-guide.js?v=3"></script>
+    <!-- Illustrated Vintage Holiday Postcard Map Modal -->
+    <div id="modal-world-map" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="Holiday World Postcard Map">
+      <div class="storybook-modal postcard-map-modal">
+        <button class="modal-close" data-close="modal-world-map" type="button" aria-label="Close Postcard Map" style="width:auto;min-width:44px;min-height:44px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:800">✕ Close</button>
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;padding-right:108px">
+          <h2 id="map-modal-title" style="margin:0">🗺️ Holiday Postcard Map</h2>
+          <span id="map-modal-count" style="font-size:12.5px;font-weight:800;color:var(--pine-dark)">0 destinations</span>
+        </div>
+        <p id="map-modal-sub" style="margin:0 0 10px;font-size:13px;color:var(--ink-soft)">
+          Tap any glowing brass medallion to fly straight to that town — live green badges show where family members are gathered right now!
+        </p>
+        <div id="stage-map-family-here" class="fux-family-here-card" style="padding:11px 14px;margin-bottom:10px" role="region" aria-label="Where family is gathered right now">
+          <div class="fux-family-here-head" style="margin-bottom:6px">
+            <span class="fux-family-here-title"><span class="fux-live-dot"></span> Family Here Now</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button id="btn-stage-map-everyone" class="fux-btn fux-btn-gold" style="min-height:38px;padding:6px 12px;font-size:13px" type="button">👨‍👩‍👧‍👦 Take Me to Everyone</button>
+              <button id="btn-stage-map-invite" class="fux-btn fux-btn-pine" style="min-height:38px;padding:6px 12px;font-size:13px" type="button">📣 Invite Family</button>
+            </div>
+          </div>
+          <div id="stage-map-family-here-body" style="font-size:14.5px;font-weight:700;color:#fff8e1">Checking where everyone is…</div>
+        </div>
+
+        <div class="map-view-tabs" role="tablist" aria-label="Choose map display mode">
+          <button id="btn-map-view-list" class="map-view-tab" type="button" role="tab" aria-selected="false">📋 Destination List</button>
+          <button id="btn-map-view-art" class="map-view-tab is-active" type="button" role="tab" aria-selected="true">🗺️ Illustrated Map</button>
+        </div>
+
+        <section id="postcard-destination-list" class="map-destination-list is-hidden" aria-label="All village and family destinations"></section>
+
+        <div id="postcard-map-art-wrap" class="postcard-map-art-wrap">
+          <div class="postcard-map-canvas" id="postcard-map-canvas">
+            <img id="postcard-map-art" class="postcard-map-art" src="/assets/maps/postcard-village-v2.jpg" alt="" aria-hidden="true" />
+            <svg id="postcard-map-svg" class="postcard-map-svg" viewBox="0 0 1000 562" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div id="postcard-map-pins" class="postcard-map-pins"></div>
+          </div>
+          <div id="postcard-mobile-pin-legend" class="map-mobile-pin-legend" aria-label="Village map destinations"></div>
+        </div>
+
+        <div id="postcard-map-interiors" class="map-interiors-bar" style="display:none"></div>
+
+        <section id="postcard-hometowns-section" class="hometown-postcards-section" style="display:none" aria-label="Real-World Postcards and Family Hometowns">
+          <div class="hometown-postcards-head">
+            <strong id="postcard-hometowns-title">✈️ Family Hometowns &amp; Real-World Postcards</strong>
+            <span id="postcard-hometowns-sub">Tap any postcard to visit — or step straight inside cozy rooms</span>
+          </div>
+          <div id="postcard-hometowns-grid" class="hometown-postcards-grid"></div>
+        </section>
+
+        <div id="map-pin-drawer" class="map-pin-drawer is-hidden">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+            <strong style="font-size:13.5px;color:var(--pine-dark)">🏡 Paint &amp; Pin Your Own Hometown or Favorite Place</strong>
+            <button id="btn-map-drawer-close" type="button" class="btn-festive btn-cream" style="padding:2px 9px;font-size:11.5px">✕</button>
+          </div>
+          <p style="margin:0 0 8px;font-size:12px;color:var(--ink-soft)">
+            Type any hometown, cabin, landmark, or favorite memory spot — we’ll paint a matching 1:12 holiday backdrop and add it as a keepsake postcard!
+          </p>
+          <div class="host-row" style="margin-bottom:6px">
+            <input id="map-expand-title" class="host-input" type="text" maxlength="42" placeholder="Place name (e.g. Lake Tahoe Cabin, Chicago, Galway...)" />
+            <input id="map-expand-emoji" class="host-input" style="max-width:58px;flex:0 0 auto;text-align:center" maxlength="2" value="🏡" />
+          </div>
+          <div class="host-row" style="margin-bottom:4px">
+            <input id="map-expand-prompt" class="host-input" type="text" maxlength="200" placeholder="What makes it special? (e.g. snowy porch lights, stone bridge, pine trees...)" />
+            <button id="btn-map-expand-go" class="btn-festive btn-pine" type="button">✨ Paint &amp; Pin (~12s)</button>
+          </div>
+          <div id="map-expand-status" style="font-size:12px;font-weight:700;color:var(--pine-dark)"></div>
+        </div>
+
+        <div class="postcard-map-footer">
+          <div id="postcard-map-legend" style="font-size:12.5px;color:var(--ink-soft);font-weight:700"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a id="btn-map-family-tree" class="btn-festive btn-brass" href="/tree" style="padding:7px 12px;font-size:12.5px;text-decoration:none">🎄 Our Family Tree</a>
+            <button id="btn-map-hearth" class="btn-festive btn-cream" type="button" style="padding:7px 12px;font-size:12.5px">🔥 Cozy Fireside Hearth</button>
+            <button id="btn-map-pin-town" class="btn-festive btn-pine" type="button" style="padding:7px 12px;font-size:12.5px">✨ Pin Your Own Hometown</button>
+            <button class="btn-festive btn-cream" data-close="modal-world-map" type="button" style="padding:7px 12px;font-size:12.5px">← Back to Village</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 🕯️ FAMILY HEIRLOOMS & "WITH US IN SPIRIT" LIGHTBOX + UPLOADER MODAL -->
+    <div id="modal-heirloom" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="Family Heirlooms and With Us in Spirit">
+      <div class="storybook-modal heirloom-modal">
+        <button class="modal-close" data-close="modal-heirloom" type="button" aria-label="Close">×</button>
+        <div style="padding-right:42px;margin-bottom:8px">
+          <div id="hl-eyebrow" style="font-size:11px;font-weight:900;letter-spacing:0.1em;text-transform:uppercase;color:#9e7328">🕯️ Family Heirloom &amp; With Us in Spirit</div>
+          <h2 id="hl-title" style="margin:2px 0 2px">Family Keepsakes &amp; Memories</h2>
+          <div id="hl-subtitle" style="font-size:13px;font-weight:700;color:var(--pine-dark)"></div>
+        </div>
+
+        <div id="hl-active-view">
+          <div class="heirloom-hero-frame" id="hl-hero-frame"></div>
+          <p id="hl-story" style="margin:0 0 10px;font-size:14px;line-height:1.5;color:var(--ink-brown)"></p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+            <button id="btn-hl-candle" class="btn-festive btn-brass" type="button">🕯️ Light a Candle (<span id="hl-candle-count">0</span>)</button>
+            <label id="hl-replace-label" class="btn-festive btn-cream" style="cursor:pointer;display:none">
+              📷 Upload / Swap Real Photo
+              <input id="hl-replace-input" type="file" accept="image/*" style="display:none" />
+            </label>
+            <button id="btn-hl-toggle-add" class="btn-festive btn-pine" type="button">🕯️ Add Someone With Us in Spirit</button>
+          </div>
+          <div id="hl-action-status" style="font-size:12.5px;font-weight:700;color:var(--pine-dark);margin-bottom:8px"></div>
+        </div>
+
+        <form id="hl-add-form" class="host-section" style="display:none;background:rgba(255,250,240,0.85);padding:12px;border-radius:14px;border:1.5px solid rgba(196,152,68,0.5)">
+          <h3 style="margin:0 0 6px">🕯️ Hang a Loved One's Photo (With Us in Spirit)</h3>
+          <p style="margin:0 0 8px;font-size:12px;color:var(--ink-soft)">
+            Upload a real photo (kept authentic in an heirloom walnut frame — never altered) to honor someone who can't be here in person.
+          </p>
+          <div class="host-row" style="margin-bottom:6px">
+            <input id="hl-new-title" class="host-input" type="text" maxlength="80" required placeholder="Name (e.g. Grandma & Grandpa, Best Friend...)" />
+            <input id="hl-new-subtitle" class="host-input" type="text" maxlength="90" placeholder="Hometown or years (e.g. 1936 – 2021)" />
+          </div>
+          <div class="host-row" style="margin-bottom:6px">
+            <select id="hl-new-room" class="host-input" style="flex:1">
+              <option value="gingerbread-hearth">🔥 Cozy Gingerbread Hearth</option>
+              <option value="chalet-lounge">☕ Alpine Cocoa Lounge</option>
+              <option value="workshop-floor">🧸 Santa’s Workshop Floor</option>
+              <option value="hoboken-bakery-interior">🥐 Winter Street Bakery</option>
+              <option value="express-railcar-interior">🚂 North Pole Cocoa Car</option>
+              <option value="reindeer-barn-interior">🦌 Reindeer Barn</option>
+            </select>
+            <input id="hl-new-author" class="host-input" type="text" maxlength="48" placeholder="Shared by (your name)" />
+          </div>
+          <textarea id="hl-new-story" class="host-input" rows="2" maxlength="480" style="width:100%;box-sizing:border-box;font-family:inherit;margin-bottom:6px" placeholder="Favorite memory, story, or holiday toast..."></textarea>
+          <label style="display:flex;align-items:center;gap:7px;font-size:12.2px;font-weight:700;color:#5a3c0c;margin-bottom:8px;cursor:pointer">
+            <input id="hl-new-halo" type="checkbox" checked style="width:16px;height:16px;accent-color:#b8841f" />
+            <span>😇 Add a subtle golden halo to this memorial frame</span>
+          </label>
+          <div class="host-row" style="align-items:center;justify-content:space-between">
+            <input id="hl-new-photo" type="file" accept="image/*" style="font-size:12px" />
+            <button id="btn-hl-submit" class="btn-festive btn-pine" type="submit">🕯️ Frame &amp; Hang Memory</button>
+          </div>
+          <div id="hl-add-status" style="margin-top:6px;font-size:12.5px;font-weight:700;color:var(--pine-dark)"></div>
+        </form>
+
+        <div class="host-section" style="margin-top:10px">
+          <h3 style="margin:0 0 4px">All Village Heirlooms &amp; Memories (<span id="hl-total-count">0</span>)</h3>
+          <div id="hl-strip" class="heirloom-strip"></div>
+        </div>
+      </div>
+    </div>
+
+    <script src="/js/audio.js?v=23"></script>
+    <script src="/js/puppet.js?v=8"></script>
+    <script src="/js/feud-stage.js?v=20"></script>
+    <script src="/js/santa-voice.js?v=6"></script>
+    <script src="/js/family-social.js?v=4"></script>
+    <script src="/js/family-tour.js?v=2"></script>
+    <script src="/js/family-help.js?v=2"></script>
+    <script src="/js/snowball-arena.js?v=1"></script>
+    <script src="/js/scavenger-hunt.js?v=3"></script>
+    <script src="/js/stage.js?v=51"></script>
+    <script src="/js/santa-guide.js?v=11"></script>
+    <script src="/js/admin-bar.js?v=4"></script>
   </body>
 </html>

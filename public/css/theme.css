@@ -164,7 +164,39 @@ select {
 }
 
 .puppet-rig.act-dance {
-  animation: puppetDance 0.55s steps(5, end) 7;
+  animation: puppetDanceBoogie 0.6s cubic-bezier(0.42, 0.06, 0.58, 0.94) infinite;
+  animation-delay: var(--dance-delay, 0ms);
+}
+
+.puppet-rig.dance-jig {
+  animation: puppetDanceJig 0.48s cubic-bezier(0.32, 1.28, 0.64, 1) infinite;
+  animation-delay: var(--dance-delay, 0ms);
+}
+
+.puppet-rig.dance-twostep {
+  animation: puppetDanceTwoStep 0.68s ease-in-out infinite;
+  animation-delay: var(--dance-delay, 0ms);
+}
+
+.puppet-rig.dance-boogie {
+  animation: puppetDanceBoogie 0.6s cubic-bezier(0.42, 0.06, 0.58, 0.94) infinite;
+  animation-delay: var(--dance-delay, 0ms);
+}
+
+.puppet-rig.dance-twirl {
+  animation: puppetDanceTwirl 1.38s cubic-bezier(0.42, 0.08, 0.58, 0.92) infinite;
+  animation-delay: var(--dance-delay, 0ms);
+}
+
+.puppet-rig.dance-zoomies {
+  animation: puppetDanceZoomies 0.42s cubic-bezier(0.32, 1.32, 0.68, 1) infinite;
+  animation-delay: var(--dance-delay, 0ms);
+}
+
+/* Grounded contact shadow shrinks & softens in exact sync with dance hops */
+.puppet-root.is-dancing .puppet-shadow {
+  animation: puppetShadowBounce var(--dance-shadow-dur, 0.6s) ease-in-out infinite;
+  animation-delay: var(--dance-delay, 0ms);
 }
 
 .puppet-rig.act-jump {
@@ -200,13 +232,25 @@ select {
   pointer-events: none;
 }
 
-/* AI full-body figurine mode — grounded evening village light & snow contact */
+/* AI full-body figurine mode — alpha-normalized foot grounding & warm village contact */
 .puppet-ai-wrap {
   position: absolute;
   inset: 0 4px 7px 4px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
+  transform-origin: 50% 92%;
+  transition: transform 0.14s ease-out;
+}
+
+.puppet-ai-wrap.is-normalized {
+  inset: 0;
+  overflow: visible;
+  display: block;
+}
+
+.puppet-ai-wrap.is-flipped {
+  transform: scaleX(-1);
 }
 
 .puppet-ai-img {
@@ -215,12 +259,50 @@ select {
   object-fit: contain;
   object-position: center bottom;
   filter:
-    brightness(0.95)
+    brightness(0.96)
     contrast(1.03)
-    saturate(0.95)
-    drop-shadow(0 2px 3px rgba(8, 16, 30, 0.58))
-    drop-shadow(0 10px 14px rgba(14, 24, 44, 0.36));
+    saturate(0.96)
+    drop-shadow(0 2px 3px rgba(8, 16, 30, 0.56))
+    drop-shadow(0 8px 12px rgba(14, 24, 44, 0.34));
   pointer-events: none;
+}
+
+.puppet-ai-wrap.is-normalized .puppet-ai-img {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: none;
+  max-height: none;
+  object-fit: fill;
+}
+
+/* Subtle Golden Memorial Halo for loved ones we are remembering */
+.puppet-memorial-halo {
+  position: absolute;
+  left: 50%;
+  top: -12px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  border: 2.5px solid #ffe799;
+  background: radial-gradient(ellipse at center, rgba(255, 236, 168, 0.28) 0%, rgba(255, 214, 96, 0) 76%);
+  box-shadow:
+    0 0 12px rgba(255, 224, 122, 0.88),
+    0 0 22px rgba(255, 206, 84, 0.42),
+    inset 0 0 5px rgba(255, 249, 214, 0.78);
+  pointer-events: none;
+  z-index: 6;
+  animation: puppetHaloFloat 3.4s ease-in-out infinite;
+}
+
+@keyframes puppetHaloFloat {
+  0%, 100% {
+    transform: translateX(-50%) translateY(0);
+    opacity: 0.92;
+  }
+  50% {
+    transform: translateX(-50%) translateY(-2.5px);
+    opacity: 1;
+  }
 }
 
 /* Kid's head cameo seated on the puppet collar */
@@ -412,11 +494,71 @@ select {
 }
 
 @keyframes puppetDance {
-  0% { transform: translateY(0) rotate(-8deg) scale(1.03, 0.96); }
-  25% { transform: translateY(-16px) rotate(6deg) scale(0.96, 1.06); }
-  50% { transform: translateY(0) rotate(8deg) scale(1.05, 0.94); }
-  75% { transform: translateY(-16px) rotate(-6deg) scale(0.96, 1.06); }
-  100% { transform: translateY(0) rotate(-8deg) scale(1.03, 0.96); }
+  0% { transform: translateY(1px) rotate(-6deg) scale(1.04, 0.96); }
+  25% { transform: translateY(-15px) rotate(5deg) scale(0.96, 1.06); }
+  50% { transform: translateY(1px) rotate(6deg) scale(1.05, 0.94); }
+  75% { transform: translateY(-15px) rotate(-5deg) scale(0.96, 1.06); }
+  100% { transform: translateY(1px) rotate(-6deg) scale(1.04, 0.96); }
+}
+
+/* 1. Irish Jig: crisp heel-kick hops & lively ankle bounce */
+@keyframes puppetDanceJig {
+  0% { transform: translateY(1px) translateX(0px) rotate(-5deg) scale(1.04, 0.95); }
+  22% { transform: translateY(-20px) translateX(-4px) rotate(6.5deg) scale(0.95, 1.07); }
+  46% { transform: translateY(2px) translateX(0px) rotate(3deg) scale(1.06, 0.93); }
+  72% { transform: translateY(-22px) translateX(4px) rotate(-7deg) scale(0.95, 1.08); }
+  100% { transform: translateY(1px) translateX(0px) rotate(-5deg) scale(1.04, 0.95); }
+}
+
+/* 2. Honky-Tonk Two-Step: rhythmic side glide & boot-stomp squash-and-stretch */
+@keyframes puppetDanceTwoStep {
+  0% { transform: translateY(1px) translateX(-7px) rotate(-6deg) scale(1.04, 0.96); }
+  25% { transform: translateY(-12px) translateX(0px) rotate(2.5deg) scale(0.97, 1.05); }
+  50% { transform: translateY(1px) translateX(7px) rotate(6deg) scale(1.04, 0.96); }
+  75% { transform: translateY(-13px) translateX(0px) rotate(-2.5deg) scale(0.97, 1.05); }
+  100% { transform: translateY(1px) translateX(-7px) rotate(-6deg) scale(1.04, 0.96); }
+}
+
+/* 3. Party Boogie: groovy hip sway + springy joyous lift */
+@keyframes puppetDanceBoogie {
+  0% { transform: translateY(2px) translateX(0px) rotate(-7deg) skewX(-2.4deg) scale(1.05, 0.94); }
+  24% { transform: translateY(-16px) translateX(3px) rotate(5deg) skewX(1.6deg) scale(0.96, 1.06); }
+  50% { transform: translateY(2px) translateX(0px) rotate(7deg) skewX(2.4deg) scale(1.05, 0.94); }
+  74% { transform: translateY(-16px) translateX(-3px) rotate(-5deg) skewX(-1.6deg) scale(0.96, 1.06); }
+  100% { transform: translateY(2px) translateX(0px) rotate(-7deg) skewX(-2.4deg) scale(1.05, 0.94); }
+}
+
+/* 4. Celebration Twirl & Shimmy: playful shimmy into a crisp 360-degree spin */
+@keyframes puppetDanceTwirl {
+  0% { transform: translateY(1px) rotate(-5deg) scaleX(1) scaleY(0.96); }
+  18% { transform: translateY(-14px) rotate(5deg) scaleX(0.96) scaleY(1.06); }
+  36% { transform: translateY(1px) rotate(-4deg) scaleX(1.04) scaleY(0.95); }
+  52% { transform: translateY(-18px) rotate(0deg) scaleX(0.14) scaleY(1.08); }
+  66% { transform: translateY(-20px) rotate(0deg) scaleX(-1) scaleY(1.06); }
+  80% { transform: translateY(-12px) rotate(0deg) scaleX(0.14) scaleY(1.04); }
+  92% { transform: translateY(2px) rotate(4deg) scaleX(1.05) scaleY(0.94); }
+  100% { transform: translateY(1px) rotate(-5deg) scaleX(1) scaleY(0.96); }
+}
+
+/* 5. Pet Happy Zoomies: rapid excited hops & side-to-side scamper wiggles */
+@keyframes puppetDanceZoomies {
+  0% { transform: translateY(1px) translateX(-6px) rotate(-7deg) scale(1.06, 0.93); }
+  25% { transform: translateY(-17px) translateX(0px) rotate(5deg) scale(0.95, 1.07); }
+  50% { transform: translateY(1px) translateX(6px) rotate(7deg) scale(1.06, 0.93); }
+  75% { transform: translateY(-19px) translateX(0px) rotate(-6deg) scale(0.94, 1.08); }
+  100% { transform: translateY(1px) translateX(-6px) rotate(-7deg) scale(1.06, 0.93); }
+}
+
+/* Grounded contact shadow contracts & softens at hop peak and anchors firmly on landing */
+@keyframes puppetShadowBounce {
+  0%, 50%, 100% {
+    transform: translateX(-50%) scale(1.06, 1.04);
+    opacity: 0.94;
+  }
+  25%, 75% {
+    transform: translateX(-50%) scale(0.66, 0.6);
+    opacity: 0.4;
+  }
 }
 
 @keyframes puppetJump {
@@ -453,4 +595,18 @@ select {
 @keyframes bubblePop {
   from { opacity: 0; transform: translateX(-50%) scale(0.6) translateY(8px); }
   to { opacity: 1; transform: translateX(-50%) scale(1) translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .puppet-rig.act-dance,
+  .puppet-rig.dance-jig,
+  .puppet-rig.dance-twostep,
+  .puppet-rig.dance-boogie,
+  .puppet-rig.dance-twirl,
+  .puppet-rig.dance-zoomies {
+    animation: puppetIdle 1.8s ease-in-out infinite;
+  }
+  .puppet-root.is-dancing .puppet-shadow {
+    animation: none;
+  }
 }

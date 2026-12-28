@@ -29,9 +29,15 @@
 .stage-viewport.mode-feud .pan-arrow,
 .stage-viewport.mode-feud .empty-invite,
 .stage-viewport.mode-feud .stage-dock,
+.stage-viewport.mode-feud .jukebox-bar,
 .stage-viewport.mode-feud .qr-badge {
   opacity: 0 !important;
   pointer-events: none !important;
+}
+
+body.feud-active #santa-guide-fab,
+body.feud-active #santa-guide-panel {
+  display: none !important;
 }
 
 /* Subtle warm tungsten vignette around stage */
@@ -70,7 +76,7 @@
   border: 2.5px solid var(--brass-gold);
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 240, 200, 0.25);
   color: var(--cream);
-  max-width: 340px;
+  max-width: min(440px, 100%);
   transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
@@ -100,10 +106,10 @@
 
 .feud-team-name {
   font-family: var(--font-display);
-  font-size: clamp(15px, 1.55vw, 22px);
+  font-size: clamp(14px, 1.35vw, 20px);
   font-weight: 900;
   color: var(--cream);
-  line-height: 1.08;
+  line-height: 1.12;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -331,13 +337,16 @@
 .feud-board-frame {
   position: absolute;
   left: 50%;
-  top: 2%;
+  top: 1.5%;
   transform: translateX(-50%);
   width: min(50vw, 680px);
   max-width: 92%;
-  z-index: 10;
+  max-height: calc(100% - 124px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  z-index: 16;
   border-radius: 24px;
-  padding: 14px 16px 13px;
+  padding: 12px 15px 12px;
   background: linear-gradient(180deg, rgba(16, 28, 52, 0.95) 0%, rgba(10, 17, 34, 0.97) 100%);
   border: 3.5px solid var(--brass-gold);
   box-shadow:
@@ -540,15 +549,22 @@
 .feud-podium-banner {
   position: absolute;
   left: 50%;
-  bottom: 13%;
+  bottom: 62px;
   transform: translateX(-50%);
-  z-index: 15;
+  z-index: 18;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
   max-width: min(640px, 88vw);
   text-align: center;
+  pointer-events: none;
+}
+
+.feud-podium-banner button,
+.feud-podium-banner a,
+.feud-podium-banner input {
+  pointer-events: auto;
 }
 
 .feud-callout-pill {
@@ -1115,7 +1131,7 @@
 }
 
 /* ==========================================================================
-   Bottom Sleek TV Host Control Dock
+   Bottom Sleek TV Host Control Dock (Pinned Nav + Scrollable Tools)
    ========================================================================== */
 .feud-dock {
   position: relative;
@@ -1124,21 +1140,78 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 6px 12px 10px;
-  flex-wrap: wrap;
+  padding: 6px 10px 10px;
+  flex-wrap: nowrap;
+  max-width: 100%;
+  box-sizing: border-box;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+body.presentation-mode.tv-idle .feud-dock {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px);
+}
+
+.feud-dock-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  padding: 4px 6px;
+  border-radius: 999px;
+  background: rgba(14, 18, 30, 0.94);
+  backdrop-filter: blur(10px);
+  border: 2px solid rgba(255, 226, 145, 0.82);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.58);
+}
+
+.feud-dock-nav .dock-btn {
+  padding: 5px 10px;
+  font-size: 12px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.feud-dock-nav .feud-nav-village {
+  background: linear-gradient(180deg, #2b6e49 0%, #17462d 100%);
+  border-color: rgba(255, 226, 145, 0.75);
+  color: #fffaf0;
+  font-weight: 800;
+}
+
+.feud-dock-nav .feud-nav-home {
+  background: rgba(255, 245, 220, 0.14);
+  border-color: rgba(255, 226, 145, 0.55);
+  color: #fff7e8;
+  font-weight: 800;
+}
+
+.feud-dock-nav .is-hidden {
+  display: none !important;
+}
+
+.feud-end-all-btn {
+  background: rgba(175, 28, 28, 0.92) !important;
+  border-color: rgba(255, 200, 190, 0.75) !important;
+  color: #fffaf0 !important;
+  font-weight: 800;
 }
 
 .feud-dock-inner {
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 5px 8px;
+  padding: 4px 7px;
   border-radius: 999px;
   background: rgba(14, 18, 30, 0.88);
   backdrop-filter: blur(10px);
   border: 2px solid rgba(230, 179, 74, 0.65);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
-  max-width: calc(100% - 16px);
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -1149,6 +1222,7 @@
   padding: 5px 9px;
   font-size: 12px;
   flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .feud-tv-guess-input {
@@ -1258,6 +1332,268 @@
   to { box-shadow: 0 0 36px rgba(255, 90, 50, 0.92); transform: scale(1.03); }
 }
 
+/* ==========================================================================
+   Spectator Mode, Mobile Switch Banner, Host Controls Drawer & Shortcuts
+   ========================================================================== */
+.feud-mobile-banner {
+  display: none;
+  position: relative;
+  z-index: 30;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 12px;
+  background: linear-gradient(90deg, #1b365d, #11223e);
+  border-bottom: 2px solid var(--brass-gold);
+  color: #fffaf0;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.feud-mobile-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--brass-light), var(--brass-gold));
+  color: #24140a;
+  font-size: 12px;
+  font-weight: 900;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+}
+
+.feud-tile.is-spectator {
+  cursor: default;
+}
+
+.feud-tile.is-spectator:not(.is-revealed):hover .feud-tile-front {
+  border-color: rgba(255, 226, 145, 0.65);
+  filter: none;
+}
+
+.feud-host-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(255, 226, 145, 0.14);
+  border: 1.5px solid rgba(255, 226, 145, 0.45);
+  color: var(--brass-light);
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.feud-stale-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: rgba(214, 148, 28, 0.18);
+  border: 1.5px solid rgba(255, 214, 102, 0.65);
+  color: #fff5d6;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.feud-spectator-teams {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.feud-spectator-team-box {
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: rgba(8, 13, 26, 0.52);
+  border: 1.5px solid rgba(255, 226, 145, 0.32);
+  text-align: center;
+}
+
+.feud-spectator-team-box strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 14px;
+  color: var(--brass-light);
+  margin-bottom: 4px;
+}
+
+.feud-spectator-team-box .feud-spectator-members {
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(255, 247, 232, 0.9);
+  line-height: 1.35;
+}
+
+.feud-spectator-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.feud-spectator-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 250, 240, 0.1);
+  border: 1.5px solid rgba(255, 226, 145, 0.35);
+  color: #fff7e8;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.feud-roster-search {
+  width: 140px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 226, 145, 0.45);
+  background: rgba(255, 250, 240, 0.12);
+  color: #fffaf0;
+  font-size: 11px;
+  font-weight: 700;
+  outline: none;
+}
+
+.feud-roster-search::placeholder {
+  color: rgba(255, 240, 210, 0.65);
+}
+
+.feud-roster-sublabel {
+  width: 100%;
+  text-align: left;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(255, 226, 145, 0.78);
+  padding: 2px 2px 0;
+}
+
+.feud-online-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 6px rgba(74, 222, 128, 0.85);
+  flex-shrink: 0;
+}
+
+/* Collapsible Host Controls Drawer */
+.feud-host-drawer {
+  position: relative;
+  z-index: 22;
+  display: flex;
+  justify-content: center;
+  padding: 0 12px 2px;
+}
+
+.feud-host-drawer.is-hidden {
+  display: none;
+}
+
+.feud-host-drawer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 18px;
+  background: rgba(12, 19, 34, 0.94);
+  backdrop-filter: blur(10px);
+  border: 2px solid rgba(230, 179, 74, 0.72);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+  max-width: min(920px, calc(100% - 16px));
+}
+
+.feud-host-drawer-inner .dock-btn {
+  padding: 5px 9px;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+/* Keyboard Shortcuts Cheat Sheet Popover */
+.feud-shortcuts-popover {
+  position: absolute;
+  left: 50%;
+  bottom: 62px;
+  transform: translateX(-50%);
+  z-index: 35;
+  width: min(440px, 92vw);
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: rgba(12, 19, 34, 0.97);
+  backdrop-filter: blur(12px);
+  border: 2.5px solid var(--brass-gold);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.75);
+  color: #fffaf0;
+}
+
+.feud-shortcuts-popover.is-hidden {
+  display: none;
+}
+
+.feud-shortcuts-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: var(--brass-light);
+}
+
+.feud-shortcuts-close {
+  border: none;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.feud-shortcuts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: rgba(255, 247, 232, 0.92);
+}
+
+.feud-shortcuts-grid kbd {
+  display: inline-block;
+  min-width: 18px;
+  text-align: center;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(255, 226, 145, 0.2);
+  border: 1px solid rgba(255, 226, 145, 0.6);
+  color: var(--brass-light);
+  font-family: monospace;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.dock-btn.is-confirm-armed {
+  background: linear-gradient(180deg, #ff5f40, #c8241b) !important;
+  color: #fffaf0 !important;
+  border-color: #ffe291 !important;
+  box-shadow: 0 0 16px rgba(255, 80, 60, 0.75);
+}
+
 /* Responsive adjustments for smaller viewports / embeds */
 @media (max-width: 900px) {
   .feud-board-frame { width: 64%; top: 2%; padding: 10px 12px; }
@@ -1267,6 +1603,94 @@
 }
 
 @media (max-width: 680px) {
+  .feud-mobile-banner { display: flex; }
+  .feud-qr-badge { display: none; }
   .feud-podium-cast { display: none; }
-  .feud-board-frame { width: 94%; }
+  .feud-board-frame { width: 95%; padding: 10px 10px; top: 1%; }
+  .feud-topbar {
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    padding: 6px 6px 0;
+  }
+  .feud-team-card.team-1 { grid-column: 1; grid-row: 1; justify-self: stretch; }
+  .feud-team-card.team-2 { grid-column: 2; grid-row: 1; justify-self: stretch; }
+  .feud-pot-box {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: center;
+    padding: 3px 10px;
+    gap: 6px;
+  }
+  .feud-team-card { padding: 5px 8px; gap: 6px; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; overflow: hidden; }
+  .feud-team-name { font-size: clamp(12px, 3.2vw, 14px); white-space: nowrap; }
+  .feud-team-sub { font-size: 10px; }
+  .feud-team-score { min-width: 38px; padding: 2px 6px; font-size: 17px; flex-shrink: 0; }
+  .feud-pot-value { font-size: 16px; min-width: 30px; }
+  .feud-pot-label { display: none; }
+  .feud-answers-grid { grid-template-columns: 1fr; gap: 6px; }
+  .feud-tile { height: 42px; }
+  .feud-shortcuts-grid { grid-template-columns: 1fr; }
+  .feud-dock { justify-content: flex-start; padding: 5px 8px 8px; gap: 5px; }
+  .feud-dock-nav { padding: 3px 5px; gap: 3px; }
+  .feud-dock-nav .dock-btn { padding: 5px 8px; font-size: 11.5px; }
+  .feud-dock-inner { padding: 3px 5px; }
+  .feud-dock-inner .dock-btn { padding: 5px 8px; font-size: 11.5px; }
 }
+
+@media (max-height: 480px) and (orientation: landscape) {
+  .feud-mobile-banner { padding: 4px 10px; font-size: 11.5px; }
+  .feud-topbar { padding: 4px 10px 0; gap: 8px; }
+  .feud-team-card { padding: 4px 9px; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; overflow: hidden; }
+  .feud-dock { padding: 4px 8px 6px; justify-content: flex-start; }
+  .feud-dock-nav .dock-btn,
+  .feud-dock-inner .dock-btn { padding: 4px 8px; font-size: 11.5px; }
+}
+
+/* Rejoin Feud floating pill on Village stage */
+.rejoin-feud-banner {
+  position: absolute;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 36;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px 7px 14px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(168, 30, 32, 0.96), rgba(96, 16, 20, 0.96));
+  border: 2px solid var(--brass-light);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.52);
+  color: #fffaf0;
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  max-width: calc(100vw - 20px);
+}
+
+.rejoin-feud-banner.is-hidden,
+.stage-viewport.mode-feud .rejoin-feud-banner {
+  display: none !important;
+}
+
+.rejoin-feud-btn {
+  border: 1.5px solid #fff3cc;
+  border-radius: 999px;
+  padding: 5px 12px;
+  background: linear-gradient(180deg, #fae4ad 0%, #e5b85c 100%);
+  color: #24130a;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+@media (max-width: 680px) {
+  .rejoin-feud-banner {
+    top: 62px;
+    padding: 6px 10px;
+    font-size: 11.5px;
+    gap: 6px;
+  }
+}
+

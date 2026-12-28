@@ -1,0 +1,34 @@
+# Holiday World v2 — One-Command Local & Self-Hosted Startup
+#
+# Zero-cost demo (works immediately with no API keys; persists in /data-demo volume):
+#   docker compose up --build
+#   (If you already created a .env with DEMO_MODE=false, run: DEMO_MODE=true docker compose up --build)
+#
+# Full AI mode (copy .env.example -> .env leaving DATA_DIR blank, add your keys, keep DEMO_MODE=false;
+# persists in /data volume):
+#   DEMO_MODE=false docker compose up --build -d
+
+services:
+  holiday-world:
+    build: .
+    ports:
+      - "${PORT:-3000}:3000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PORT: "3000"
+      DEMO_MODE: "${DEMO_MODE:-true}"
+      DEFAULT_DATA_DIR: /data
+      DEMO_DATA_DIR: /data-demo
+      DATA_DIR: "${DATA_DIR:-}"
+      PUBLIC_URL: "${PUBLIC_URL:-}"
+      DEFAULT_VILLAGE_SLUG: "${DEFAULT_VILLAGE_SLUG:-holiday-village}"
+    volumes:
+      - holiday_world_demo_data:/data-demo
+      - holiday_world_data:/data
+    restart: unless-stopped
+
+volumes:
+  holiday_world_demo_data:
+  holiday_world_data:

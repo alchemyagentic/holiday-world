@@ -1,0 +1,652 @@
+/* =========================================================================
+   HOLIDAY WORLD GAMES ROOM — Illustrated Holiday Parlor Cards &
+   Universal Game Navigation (Phone, Desktop & Big Screen TV — $0.00 AI)
+   ========================================================================= */
+
+#play-games-room-mount {
+  scroll-margin-top: 76px;
+}
+
+.gr-section {
+  margin-top: 16px;
+  padding: 16px 14px 18px;
+  border-radius: 20px;
+  background: linear-gradient(175deg, #132539 0%, #0d1a2a 100%);
+  border: 2px solid rgba(232, 189, 90, 0.55);
+  box-shadow: 0 14px 36px rgba(8, 16, 28, 0.42);
+  color: #fff8ea;
+}
+
+.gr-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.gr-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.gr-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #f4cf72;
+}
+
+.gr-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 900;
+  color: #fff8ea;
+  line-height: 1.2;
+}
+
+.gr-sub {
+  margin: 0;
+  font-size: 13px;
+  color: #d6e4f0;
+  line-height: 1.4;
+}
+
+.gr-head-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.gr-summary-pill {
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(232, 189, 90, 0.45);
+  color: #fae5aa;
+  white-space: nowrap;
+}
+
+.gr-summary-pill.is-live {
+  background: rgba(34, 197, 94, 0.2);
+  border-color: rgba(74, 222, 128, 0.55);
+  color: #ccffe0;
+}
+
+.gr-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 720px) {
+  .gr-grid.is-wide {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1080px) {
+  .gr-grid.is-wide {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.gr-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #fffdf7 0%, #f8efe0 100%);
+  border: 2px solid #d7ae57;
+  color: #261911;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.34);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.gr-card.is-live-now {
+  border-color: #4ade80;
+  box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.35), 0 12px 28px rgba(0, 0, 0, 0.4);
+}
+
+.gr-card.is-upcoming {
+  background: linear-gradient(180deg, #f6f3ec 0%, #ebe5d9 100%);
+  border-color: rgba(168, 144, 104, 0.65);
+}
+
+.gr-art-banner {
+  position: relative;
+  width: 100%;
+  height: 124px;
+  background-color: #132539;
+  background-size: cover;
+  background-position: center;
+  overflow: hidden;
+}
+
+.gr-art-banner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 20, 34, 0.25) 0%, rgba(10, 20, 34, 0.72) 100%);
+}
+
+.gr-art-top {
+  position: absolute;
+  top: 9px;
+  left: 10px;
+  right: 10px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gr-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  background: rgba(14, 28, 46, 0.88);
+  color: #fff6df;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(4px);
+}
+
+.gr-status-pill.is-active {
+  background: rgba(185, 28, 44, 0.92);
+  border-color: #ffd58a;
+  color: #fffaf0;
+}
+
+.gr-status-pill.is-ready {
+  background: rgba(20, 108, 62, 0.92);
+  border-color: rgba(167, 243, 208, 0.7);
+  color: #ecfdf5;
+}
+
+.gr-status-pill.is-soon {
+  background: rgba(58, 46, 36, 0.9);
+  border-color: rgba(232, 189, 90, 0.6);
+  color: #fce7b2;
+}
+
+.gr-art-title-row {
+  position: absolute;
+  bottom: 9px;
+  left: 11px;
+  right: 11px;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.gr-art-emoji {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: rgba(255, 250, 238, 0.94);
+  border: 1.5px solid #e4b855;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.gr-art-title-wrap h3 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 900;
+  color: #fffaf0;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.72);
+  line-height: 1.18;
+}
+
+.gr-card-body {
+  padding: 12px 13px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  flex: 1;
+}
+
+.gr-desc {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #463226;
+  line-height: 1.4;
+}
+
+.gr-meta-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.gr-meta-chip {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: rgba(28, 52, 78, 0.08);
+  color: #24364a;
+  border: 1px solid rgba(28, 52, 78, 0.14);
+}
+
+.gr-modes-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.gr-mode-tag {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(185, 28, 44, 0.1);
+  color: #841825;
+  border: 1px solid rgba(185, 28, 44, 0.22);
+}
+
+.gr-actions {
+  margin-top: auto;
+  padding-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.gr-actions-primary-row {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.gr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 8px 13px;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  text-decoration: none;
+  border: 1.5px solid transparent;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+
+.gr-btn:active {
+  transform: scale(0.98);
+}
+
+.gr-btn-primary {
+  flex: 1 1 140px;
+  background: linear-gradient(135deg, #c62835, #9a1824);
+  border-color: #f4cf72;
+  color: #fffaf0;
+  box-shadow: 0 5px 14px rgba(154, 24, 36, 0.28);
+}
+
+.gr-btn-pine {
+  flex: 1 1 115px;
+  background: linear-gradient(135deg, #1b6a44, #124c30);
+  border-color: rgba(167, 243, 208, 0.5);
+  color: #fffaf0;
+}
+
+.gr-actions-sub-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.gr-btn-sub {
+  flex: 1 1 auto;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 800;
+  background: #fff9ed;
+  border: 1px solid #d5b476;
+  color: #422b1c;
+}
+
+.gr-btn-sub:hover {
+  background: #f8ebd1;
+}
+
+.gr-note {
+  margin: 0;
+  font-size: 11.5px;
+  color: #6b5344;
+  line-height: 1.35;
+}
+
+/* Quick Games Jump Pill inside Play Tab */
+.play-games-jump-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 10px 0 4px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #152b44 0%, #1c3a56 100%);
+  border: 1.5px solid #e8bd5a;
+  color: #fff8ea;
+}
+
+.play-games-jump-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.play-games-jump-copy strong {
+  font-size: 13.5px;
+  color: #fae5aa;
+}
+
+.play-games-jump-copy small {
+  font-size: 11.5px;
+  color: #d6e6f4;
+}
+
+.play-games-jump-btn {
+  min-height: 38px;
+  padding: 7px 12px;
+  border-radius: 11px;
+  border: 1.5px solid #f4cf72;
+  background: linear-gradient(135deg, #d79c2e, #b77b18);
+  color: #1f1308;
+  font-size: 12.5px;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* Universal Game Navigation Bar (Phone Feud & Future Games) */
+.game-univ-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #102438 0%, #16304b 100%);
+  border: 1.5px solid rgba(232, 189, 90, 0.55);
+}
+
+.game-univ-nav-left,
+.game-univ-nav-right {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.game-univ-btn {
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(232, 189, 90, 0.55);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff6df;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.game-univ-btn.is-gold {
+  background: linear-gradient(135deg, #e7ba56, #c9942a);
+  color: #211306;
+  border-color: #ffe39e;
+}
+
+/* How to Play Modal */
+.gr-howto-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9850;
+  background: rgba(6, 13, 24, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  backdrop-filter: blur(4px);
+}
+
+.gr-howto-backdrop.is-hidden {
+  display: none !important;
+}
+
+.gr-howto-card {
+  width: min(460px, 100%);
+  max-height: 88vh;
+  overflow-y: auto;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #fffdf7 0%, #f7edd9 100%);
+  border: 2.5px solid #d7a645;
+  color: #281911;
+  box-shadow: 0 22px 58px rgba(0, 0, 0, 0.58);
+  padding: 18px 18px 16px;
+}
+
+.gr-howto-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.gr-howto-head h3 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 900;
+  color: #7c1822;
+}
+
+.gr-howto-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1.5px solid #cfa350;
+  background: #fff7e6;
+  color: #3c2416;
+  font-size: 16px;
+  font-weight: 900;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.gr-howto-steps {
+  margin: 12px 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #342116;
+}
+
+.gr-howto-foot {
+  margin-top: 14px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Dedicated /games Page Layout */
+body.games-page {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at 20% 0%, #1c3554 0%, #0d1b2c 55%, #07101c 100%);
+  color: #fff8ea;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  overflow-x: hidden;
+}
+
+.games-page-nav {
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background: rgba(10, 22, 36, 0.94);
+  border-bottom: 1.5px solid rgba(232, 189, 90, 0.45);
+  backdrop-filter: blur(8px);
+}
+
+.games-page-nav-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.games-page-shell {
+  width: min(1160px, 100%);
+  margin: 0 auto;
+  padding: 16px 14px 48px;
+  box-sizing: border-box;
+}
+
+.games-hero-banner {
+  border-radius: 22px;
+  padding: 20px 18px;
+  margin-bottom: 16px;
+  background:
+    linear-gradient(135deg, rgba(14, 30, 50, 0.86), rgba(118, 22, 34, 0.78)),
+    url('/assets/scenes/interior.jpg') center / cover no-repeat;
+  border: 2px solid #e8bd5a;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+.games-hero-banner h1 {
+  margin: 4px 0 6px;
+  font-size: clamp(22px, 4vw, 32px);
+  color: #fff8ea;
+}
+
+.games-hero-banner p {
+  margin: 0;
+  font-size: 14.5px;
+  color: #f3e8d2;
+  max-width: 720px;
+  line-height: 1.48;
+}
+
+.games-hero-bar {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.games-status-toast {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(20, 108, 62, 0.25);
+  border: 1.5px solid rgba(110, 231, 183, 0.55);
+  color: #d1fae5;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.games-status-toast.is-hidden {
+  display: none !important;
+}
+
+/* Live "Who's Playing Right Now" family strip */
+.gr-live-strip {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(15, 76, 48, 0.28);
+  border: 1px solid rgba(110, 231, 183, 0.34);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gr-live-strip-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #a7f3d0;
+}
+
+.gr-live-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.gr-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(11, 22, 34, 0.72);
+  border: 1px solid rgba(250, 227, 162, 0.28);
+  color: #f8efe0;
+  font-size: 12.5px;
+  max-width: 100%;
+}
+
+.gr-live-pill-text {
+  line-height: 1.25;
+}
+
+.gr-live-join-btn {
+  border: 0;
+  border-radius: 999px;
+  padding: 4px 10px;
+  background: linear-gradient(135deg, #b91c2c, #8d1421);
+  color: #fffaf0;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.gr-live-join-btn:hover {
+  filter: brightness(1.08);
+}
+

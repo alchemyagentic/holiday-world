@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>🎨 Santa’s Sketch &amp; Guess — Christmas World</title>
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>"
+    />
+    <link rel="stylesheet" href="/css/family-ux.css?v=1" />
+    <link rel="stylesheet" href="/css/sketch.css?v=1" />
+  </head>
+  <body>
+    <!-- Universal Game Navigation Bar (Guaranteed 0px horizontal overflow at 360px & 390px) -->
+    <header id="sk-topbar" class="sk-topbar" role="banner">
+      <nav class="sk-univ-nav" aria-label="Universal Game Navigation">
+        <a id="sk-nav-games" class="sk-nav-pill is-gold" href="#">🎲 ← Games</a>
+        <a id="sk-nav-village" class="sk-nav-pill is-pine" href="#">🎄 ← Village</a>
+        <button id="sk-nav-help" class="sk-nav-pill" type="button">❓ How to Play</button>
+        <button id="sk-nav-invite" class="sk-nav-pill is-crimson" type="button">📣 Invite</button>
+      </nav>
+    </header>
+
+    <main class="sk-shell">
+      <!-- Compact Game Title + Identity + Optional TV Watch Mode -->
+      <section class="sk-header-card" aria-label="Game Header">
+        <div class="sk-header-top">
+          <div class="sk-title-block">
+            <h1 class="sk-title">🎨 Santa’s Sketch &amp; Guess</h1>
+            <p class="sk-subtitle" id="sk-subtitle">
+              Draw live on your phone across households — guess fast &amp; save favorites as tree ornaments!
+            </p>
+          </div>
+          <div class="sk-header-actions">
+            <button id="sk-btn-sound" class="sk-mini-pill" type="button" aria-pressed="true" title="Toggle Santa voice & chimes">
+              🔊 Sound On
+            </button>
+            <button id="sk-btn-tv-mode" class="sk-mini-pill" type="button" title="Clean Big Screen Watch View">
+              📺 Watch View
+            </button>
+          </div>
+        </div>
+
+        <div class="sk-player-bar" id="sk-player-bar">
+          <div class="sk-me-chip" id="sk-me-chip">
+            <span class="sk-me-avatar" id="sk-me-avatar">🎨</span>
+            <div class="sk-me-meta">
+              <span class="sk-me-label">Playing as</span>
+              <strong id="sk-me-name">Choose your character</strong>
+            </div>
+          </div>
+          <div class="sk-me-controls">
+            <button id="sk-btn-switch-char" class="sk-mini-pill" type="button">👤 Switch</button>
+            <button id="sk-btn-join-me" class="sk-mini-pill is-gold" type="button">✋ Join Game</button>
+            <button id="sk-btn-host-menu" class="sk-mini-pill" type="button">⚙️ Host</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Status Banner (toast/announcements) -->
+      <div id="sk-toast" class="sk-toast is-hidden" role="status" aria-live="polite"></div>
+
+      <!-- =================================================================
+           VIEW 1: LOBBY / GAME MODE SETUP (phase === 'idle' | 'lobby')
+           ================================================================= -->
+      <section id="sk-view-lobby" class="sk-panel" aria-label="Game Setup & Lobby">
+        <div class="sk-section-head">
+          <h2>1. Pick a Holiday Game Mode</h2>
+          <span class="sk-free-badge">🎄 Play Across All Households</span>
+        </div>
+
+        <div id="sk-mode-grid" class="sk-mode-grid" role="radiogroup" aria-label="Game Modes">
+          <!-- Populated dynamically with all 5 contract modes -->
+        </div>
+
+        <div class="sk-config-row">
+          <div class="sk-config-group">
+            <span class="sk-field-label">Timer</span>
+            <div class="sk-seg-pills" id="sk-timer-pills">
+              <button type="button" class="sk-seg-btn" data-seconds="45">45s</button>
+              <button type="button" class="sk-seg-btn is-active" data-seconds="60">60s</button>
+              <button type="button" class="sk-seg-btn" data-seconds="90">90s</button>
+            </div>
+          </div>
+          <div class="sk-config-group">
+            <span class="sk-field-label">Rounds</span>
+            <div class="sk-seg-pills" id="sk-rounds-pills">
+              <button type="button" class="sk-seg-btn" data-rounds="4">4</button>
+              <button type="button" class="sk-seg-btn is-active" data-rounds="6">6</button>
+              <button type="button" class="sk-seg-btn" data-rounds="8">8</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Players Roster -->
+        <div class="sk-roster-box">
+          <div class="sk-roster-head">
+            <h3>👨‍👩‍👧‍👦 Players Ready (<span id="sk-roster-count">0</span>)</h3>
+            <button id="sk-btn-add-cast" class="sk-mini-pill" type="button">✨ Add Family Cast</button>
+          </div>
+          <div id="sk-roster-list" class="sk-roster-list">
+            <p class="sk-empty-note">Tap “Join Game” or “Start Sketch &amp; Guess” to jump right in!</p>
+          </div>
+        </div>
+
+        <!-- Optional Host-Only Custom Holiday Topic Pack -->
+        <details class="sk-ai-topic-box" id="sk-ai-topic-details">
+          <summary>✨ Custom Holiday Topic Pack <span class="sk-cost-chip">Optional Host Feature</span></summary>
+          <p class="sk-ai-topic-note">
+            All 60 built-in Kids &amp; Family Chaos holiday prompts are ready anytime. Want 8 custom prompts (like
+            “Our Pets”, “Ski Lodge”, or “Holiday Baking”)? Type a topic and tap Create.
+          </p>
+          <div class="sk-inline-form">
+            <input
+              id="sk-custom-topic-input"
+              type="text"
+              maxlength="80"
+              placeholder="e.g. Holiday Pets, Ski Lodge, Winter Baking…"
+              aria-label="Custom holiday drawing topic"
+            />
+            <button id="sk-btn-custom-topic" class="sk-btn sk-btn-gold" type="button">✨ Create Pack</button>
+          </div>
+          <p id="sk-custom-topic-status" class="sk-small-status" role="status"></p>
+        </details>
+
+        <div class="sk-lobby-cta-row">
+          <button id="sk-btn-start-game" class="sk-btn sk-btn-primary sk-btn-lg" type="button">
+            🎨 Start Sketch &amp; Guess!
+          </button>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           VIEW 2: LIVE DRAWING & GUESSING STAGE (phase === 'drawing')
+           ================================================================= -->
+      <section id="sk-view-stage" class="sk-stage-layout is-hidden" aria-label="Live Drawing Easel">
+        <!-- Main Easel Column -->
+        <div class="sk-easel-col">
+          <!-- Round HUD Strip -->
+          <div class="sk-hud-strip">
+            <div class="sk-hud-left">
+              <span id="sk-hud-round" class="sk-badge">Round 1/6</span>
+              <span id="sk-hud-mode" class="sk-badge is-soft">🧸 Kids Mode</span>
+              <span id="sk-hud-coop" class="sk-badge is-gold is-hidden">🤝 Family 0 – 0 Santa</span>
+            </div>
+            <div class="sk-hud-right">
+              <div id="sk-drawer-pill" class="sk-drawer-pill">
+                <span id="sk-drawer-avatar" class="sk-mini-avatar">🎨</span>
+                <span id="sk-drawer-name">Artist</span>
+              </div>
+              <div id="sk-timer-pill" class="sk-timer-pill" aria-live="off">⏱️ 60s</div>
+            </div>
+          </div>
+
+          <!-- Secret Word Banner (Drawer sees real word + Skip button before stroke 1; Guessers see blank mask) -->
+          <div id="sk-word-banner" class="sk-word-banner">
+            <div class="sk-word-copy">
+              <span id="sk-word-eyebrow" class="sk-word-eyebrow">Secret Prompt</span>
+              <strong id="sk-word-text" class="sk-word-text">_ _ _ _ _</strong>
+              <span id="sk-word-hint" class="sk-word-hint is-hidden"></span>
+            </div>
+            <div class="sk-word-actions">
+              <button id="sk-btn-skip-word" class="sk-mini-pill is-gold is-hidden" type="button">🔄 Skip / New Word</button>
+              <button id="sk-btn-reveal-now" class="sk-mini-pill is-hidden" type="button">✅ Done Drawing</button>
+            </div>
+          </div>
+
+          <!-- Santa Live Speech Bubble -->
+          <div id="sk-santa-bubble" class="sk-santa-bubble" role="status" aria-live="polite">
+            <span class="sk-santa-face" aria-hidden="true">🎅</span>
+            <div class="sk-santa-text-wrap">
+              <strong class="sk-santa-label">Santa’s Easel Commentary</strong>
+              <p id="sk-santa-text" class="sk-santa-text">Ho Ho Ho! Grab a festive brush and start sketching!</p>
+            </div>
+            <button id="sk-btn-santa-peek" class="sk-mini-pill is-soft" type="button" title="Ask Santa to take a look">
+              👀 Ask Santa
+            </button>
+          </div>
+
+          <!-- Framed Festive Drawing Canvas (4:3 responsive) -->
+          <div class="sk-easel-frame">
+            <canvas id="sk-canvas" width="1024" height="768" aria-label="Shared Holiday Drawing Easel"></canvas>
+            <div id="sk-canvas-overlay" class="sk-canvas-overlay is-hidden">
+              <span id="sk-canvas-overlay-text">Draw with your finger!</span>
+            </div>
+          </div>
+
+          <!-- Drawer-Only Touch Drawing Toolbar -->
+          <div id="sk-draw-toolbar" class="sk-draw-toolbar is-hidden" aria-label="Drawing Tools">
+            <div id="sk-color-swatches" class="sk-swatch-row" role="radiogroup" aria-label="Brush Colors"></div>
+            <div class="sk-tool-actions">
+              <div id="sk-size-pills" class="sk-seg-pills" role="radiogroup" aria-label="Brush Size"></div>
+              <div class="sk-tool-btns">
+                <button id="sk-btn-undo" class="sk-mini-pill" type="button">↩️ Undo</button>
+                <button id="sk-btn-clear" class="sk-mini-pill" type="button">🧹 Clear</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Guesser-Only Live Input Bar (Hidden for Drawer & ?tv=1 Watch Mode) -->
+          <form id="sk-guess-form" class="sk-guess-form is-hidden" autocomplete="off">
+            <input
+              id="sk-guess-input"
+              type="text"
+              maxlength="80"
+              placeholder="Type your guess here… (typos count!)"
+              aria-label="Type your guess"
+            />
+            <button id="sk-btn-send-guess" class="sk-btn sk-btn-primary" type="submit">Guess!</button>
+          </form>
+          <p id="sk-guess-feedback" class="sk-guess-feedback is-hidden" role="status" aria-live="polite"></p>
+        </div>
+
+        <!-- Live Family Guess Feed & Scoreboard Sidebar (stacks cleanly on phones!) -->
+        <aside class="sk-side-col" aria-label="Guesses & Scoreboard">
+          <div class="sk-side-card">
+            <h3>💬 Live Family Guesses</h3>
+            <ul id="sk-guess-feed" class="sk-guess-feed">
+              <li class="sk-feed-empty">Waiting for the first holiday guess…</li>
+            </ul>
+          </div>
+
+          <div class="sk-side-card">
+            <h3>🏆 Scoreboard</h3>
+            <ol id="sk-scoreboard" class="sk-scoreboard"></ol>
+          </div>
+
+          <!-- Big Screen TV Mode QR Card (visible ONLY in ?tv=1 Watch Mode) -->
+          <div id="sk-tv-qr-card" class="sk-side-card sk-tv-qr-card is-hidden">
+            <img id="sk-tv-qr-img" alt="Scan with your phone to play Santa's Sketch & Guess" />
+            <div>
+              <strong>📱 Play on Your Phone!</strong>
+              <p>Scan to draw &amp; guess live from any couch or household.</p>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- =================================================================
+           VIEW 3: ROUND REVEAL & KEEPSAKE BRIDGE (phase === 'reveal' | 'finished')
+           ================================================================= -->
+      <section id="sk-view-reveal" class="sk-panel is-hidden" aria-label="Round Reveal & Keepsakes">
+        <div class="sk-reveal-hero">
+          <span id="sk-reveal-eyebrow" class="sk-badge is-gold">🎉 Round Complete!</span>
+          <h2 id="sk-reveal-word" class="sk-reveal-word">⛄ Snowman</h2>
+          <p id="sk-reveal-summary" class="sk-reveal-summary"></p>
+        </div>
+
+        <!-- Original Drawing & Optional Side-by-Side Santa's Magic Paintbrush Preview -->
+        <div id="sk-art-showcase" class="sk-art-showcase">
+          <figure class="sk-art-card">
+            <figcaption>✏️ Original Family Drawing <span class="sk-free-tag">Always Preserved</span></figcaption>
+            <img id="sk-reveal-original-img" src="" alt="Original hand-drawn holiday sketch" />
+          </figure>
+
+          <figure id="sk-magic-card" class="sk-art-card is-magic is-hidden">
+            <figcaption>✨ Santa’s Magic Paintbrush <span class="sk-cost-chip">Glow-Up</span></figcaption>
+            <img id="sk-reveal-magic-img" src="" alt="Santa's Magic Paintbrush holiday storybook illustration" />
+          </figure>
+        </div>
+
+        <!-- Explicit Opt-In Santa's Magic Paintbrush Bar (NEVER automatic!) -->
+        <div id="sk-magic-optin-box" class="sk-magic-optin-box">
+          <div class="sk-magic-copy">
+            <strong>✨ Optional: Santa’s Magic Paintbrush</strong>
+            <span>Turn this doodle into a cozy storybook illustration while keeping your original drawing 100% untouched.</span>
+          </div>
+          <div class="sk-magic-actions">
+            <button id="sk-btn-magic-preview" class="sk-btn sk-btn-gold" type="button">
+              ✨ Paint a Storybook Glow-Up
+            </button>
+            <div id="sk-magic-confirm-row" class="sk-magic-confirm-row is-hidden">
+              <button id="sk-btn-magic-confirm" class="sk-btn sk-btn-primary" type="button">
+                ✅ Yes, Paint Magic Glow-Up
+              </button>
+              <button id="sk-btn-magic-cancel" class="sk-btn sk-btn-cream" type="button">Cancel</button>
+            </div>
+          </div>
+          <p id="sk-magic-status" class="sk-small-status" role="status" aria-live="polite"></p>
+        </div>
+
+        <!-- Keepsake, Christmas Tree Ornament & Toybox Buttons -->
+        <div class="sk-keepsake-box">
+          <div class="sk-keepsake-head">
+            <h3>🎄 Keep, Hang or Play With This Drawing</h3>
+            <p>Your untouched original drawing is always saved cleanly for ornaments, the Picture Book, and the Magical Toy Garage.</p>
+          </div>
+
+          <div class="sk-keepsake-fields">
+            <input
+              id="sk-keepsake-message"
+              type="text"
+              maxlength="140"
+              placeholder="Optional note or memory (e.g. Drawn together on Christmas Eve!)"
+              aria-label="Optional keepsake message"
+            />
+            <select id="sk-keepsake-household" aria-label="Household">
+              <option value="">Household (Optional)</option>
+              <option value="Living Room">Living Room</option>
+              <option value="Upstairs">Upstairs</option>
+              <option value="Friends & Family">Friends &amp; Family</option>
+              <option value="Remote Guests">Remote Guests</option>
+            </select>
+          </div>
+
+          <label id="sk-use-glowup-wrap" class="sk-checkbox-row is-hidden">
+            <input id="sk-use-glowup-check" type="checkbox" checked />
+            <span>Use Santa’s Magic Paintbrush version on the ornament (original drawing is still saved too!)</span>
+          </label>
+
+          <div class="sk-keepsake-grid">
+            <button id="sk-keep-save" class="sk-btn sk-btn-cream" type="button" data-keepsake="save">
+              💾 Save My Drawing
+            </button>
+            <button id="sk-keep-book" class="sk-btn sk-btn-pine" type="button" data-keepsake="book">
+              📖 Add to the Picture Book
+            </button>
+            <button id="sk-keep-ornament" class="sk-btn sk-btn-gold" type="button" data-keepsake="ornament">
+              🎄 Make a Christmas Ornament
+            </button>
+            <button id="sk-keep-hang" class="sk-btn sk-btn-primary" type="button" data-keepsake="hang">
+              ✨ Hang It on the Community Tree
+            </button>
+            <button id="sk-keep-toybox" class="sk-btn sk-btn-toybox is-hidden" type="button" data-keepsake="toybox">
+              🚗 Bring to Life in Toybox
+            </button>
+          </div>
+          <div id="sk-keepsake-status" class="sk-keepsake-status is-hidden" role="status" aria-live="polite"></div>
+        </div>
+
+        <!-- Reveal Scoreboard & Round Advancement -->
+        <div class="sk-reveal-scores">
+          <h3 id="sk-reveal-scores-title">🏆 Standings</h3>
+          <ol id="sk-reveal-scoreboard" class="sk-scoreboard"></ol>
+        </div>
+
+        <div class="sk-reveal-footer">
+          <button id="sk-btn-next-round" class="sk-btn sk-btn-primary sk-btn-lg" type="button">
+            ➡️ Next Round
+          </button>
+          <button id="sk-btn-play-again" class="sk-btn sk-btn-gold sk-btn-lg is-hidden" type="button">
+            🔄 Play Again
+          </button>
+          <button id="sk-btn-finish-game" class="sk-btn sk-btn-cream" type="button">
+            🏁 Finish Game
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- TV Watch Mode Corner Exit Pill (shown only when ?tv=1 / TV View active) -->
+    <button id="sk-tv-exit-btn" class="sk-tv-exit-btn is-hidden" type="button">✕ Exit Watch View</button>
+
+    <!-- =================================================================
+         MODALS: HOW TO PLAY, CHARACTER PICKER, HOST CONTROLS
+         ================================================================= -->
+    <div id="sk-help-modal" class="fux-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="How to Play Santa's Sketch & Guess">
+      <div class="fux-dialog">
+        <div class="fux-dialog-head">
+          <div>
+            <h2 class="fux-dialog-title">🎨 How to Play Santa’s Sketch &amp; Guess</h2>
+            <p class="fux-dialog-sub">Fun for all ages — play together on phones across rooms, cities &amp; time zones!</p>
+          </div>
+          <button type="button" class="fux-close-btn" data-sk-close="sk-help-modal">✕ Close</button>
+        </div>
+        <div class="sk-help-body">
+          <ol class="sk-help-list">
+            <li><strong>Pick a Mode:</strong> Choose <em>Kids Mode</em>, <em>Family Chaos</em>, <em>All-Ages Mix</em>, <em>Beat Santa</em>, or <em>Family vs. Santa Co-Op</em>!</li>
+            <li><strong>Draw on Your Phone:</strong> The artist sees a secret holiday word and draws with their finger. Every brushstroke appears live on everyone’s phone and optional TV!</li>
+            <li><strong>Guess Fast (Typos Count!):</strong> Other players type guesses on their phones. Close spelling counts, and right answers stay hidden so everyone gets a turn!</li>
+            <li><strong>Save or Hang Your Drawing:</strong> After any round, save your drawing, add it to the Picture Book, or hang it on the Community Christmas Tree!</li>
+            <li><strong>Leaving Safely:</strong> Tapping <em>← Games</em> or <em>← Village</em> only leaves on your phone — it never ends the round for other players.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <div id="sk-char-modal" class="fux-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="Choose Your Character">
+      <div class="fux-dialog">
+        <div class="fux-dialog-head">
+          <div>
+            <h2 class="fux-dialog-title">👤 Who’s Playing on This Device?</h2>
+            <p class="fux-dialog-sub">Pick your village character or type a quick name to jump right in.</p>
+          </div>
+          <button type="button" class="fux-close-btn" data-sk-close="sk-char-modal">✕ Close</button>
+        </div>
+        <div id="sk-char-grid" class="sk-char-grid"></div>
+        <div class="sk-guest-name-box">
+          <label for="sk-guest-name-input">Or play with a quick name:</label>
+          <div class="sk-inline-form">
+            <input id="sk-guest-name-input" type="text" maxlength="28" placeholder="e.g. Clara, Barnaby, Pip" />
+            <button id="sk-btn-save-guest" class="sk-btn sk-btn-pine" type="button">Use Name</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="sk-host-modal" class="fux-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="Host Controls">
+      <div class="fux-dialog">
+        <div class="fux-dialog-head">
+          <div>
+            <h2 class="fux-dialog-title">⚙️ Host Room Controls</h2>
+            <p class="fux-dialog-sub">Leaving via ← Games or ← Village only leaves on your device. Only these explicit Host buttons reset or end the game for everyone.</p>
+          </div>
+          <button type="button" class="fux-close-btn" data-sk-close="sk-host-modal">✕ Close</button>
+        </div>
+        <div class="sk-host-actions">
+          <button id="sk-host-reveal" class="fux-btn fux-btn-gold fux-btn-block" type="button">👀 Reveal Current Round</button>
+          <button id="sk-host-next" class="fux-btn fux-btn-pine fux-btn-block" type="button">➡️ Skip to Next Round</button>
+          <button id="sk-host-reset" class="fux-btn fux-btn-cream fux-btn-block" type="button">🔄 Reset Scores to Lobby</button>
+          <button id="sk-host-end-all" class="fux-btn fux-btn-primary fux-btn-block" type="button">🏁 End Game for Everyone</button>
+        </div>
+      </div>
+    </div>
+
+    <audio id="sk-santa-audio" preload="none"></audio>
+    <script src="/js/family-social.js?v=3"></script>
+    <script src="/js/sketch-app.js?v=2"></script>
+  </body>
+</html>

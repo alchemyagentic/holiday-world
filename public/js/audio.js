@@ -1,74 +1,163 @@
-// ElevenLabs Music v2.5 + SFX v3 + Live Santa Announcer Holiday Sound Engine
-// Plays real studio MP3 soundtracks (auto-crossfading by district!) and crisp ElevenLabs SFX,
-// with graceful WebAudio fallback if files are loading or offline.
+// Holiday World Sound Engine
+// Plays bundled instrumental holiday scores (auto-crossfading by district!) and crisp sound effects,
+// with optional ElevenLabs announcer TTS when configured and graceful WebAudio fallback.
 
 class HolidayAudio {
   constructor() {
     this.ctx = null;
     this.muted = false;
+    this.sfxMuted = false;
     this.musicPlaying = false;
     this.ducked = false;
+    this.duckSources = new Set();
     this.baseMusicVolume = 0.48;
+    const slugMatch = typeof location !== 'undefined' ? location.pathname.match(/^\/v\/([^/]+)/) : null;
+    const pathSlug = slugMatch ? decodeURIComponent(slugMatch[1]) : '';
+    this.villageSlug = pathSlug || 'holiday-village';
+    this.isFlagshipVillage = false;
     this.currentTrackKey = 'vintage-1964';
     this.lastVillageTrackKey = 'vintage-1964';
+    this.autoDistrictMusic = true;
+    this.inFeudTrack = false;
+    this.activeDistrictRotation = null;
+    this.activeDistrictKey = '';
+    this.recentTrackHistory = [];
+    this.loopCrossfadeLeadSec = 1.35;
     this.musicEl = null;
+    this.welcomeFlourishEl = null;
+    this.candleMomentEl = null;
+    this.dancePartyEl = null;
+    this.dancePartyStyle = null;
+    this.feudSfxDuckTimer = null;
     this.fadeInterval = null;
     this.announcerEl = null;
+    this.announcerAbort = null;
+    this.guideVoiceEl = null;
+    this.guideVoiceAbort = null;
+    this.santaSfxEl = null;
+    this.ttsEnabled = false;
     this.feudVoiceEl = null;
     this.feudVoiceAbort = null;
-    this.feudVoiceCache = new Map();
+    this.ttsCache = new Map();
+    this.feudVoiceCache = this.ttsCache;
     this.musicListeners = new Set();
 
-    // Included royalty-free holiday scores in jukebox play order
-    this.jukeboxOrder = [
-      'vintage-1964',
-      'nashville-christmas',
-      'hoboken-cozy',
-      'feud-theme',
-    ];
+    this.jukeboxOrder = this.buildJukeboxOrder();
 
     this.tracks = {
       'vintage-1964': {
         url: '/assets/audio/music/vintage-1964.mp3',
+        downloadUrl: '/assets/audio/music/vintage-1964.mp3',
         emoji: '🎹',
-        label: '1964 Vintage Holiday',
-        subtitle: 'Cozy Classic Holiday Score',
+        label: '1964 Vintage Holiday (Instrumental)',
+        shortLabel: '1964 Vintage Holiday',
+        subtitle: 'Cozy Background Score • Gingerbread Lane & Main Village',
         isCustom: false,
+        isVocal: false,
+        isSeamlessLoop: true,
+      },
+      'cozy-hearth-lullaby': {
+        url: '/assets/audio/music/cozy-hearth-lullaby.mp3',
+        downloadUrl: '/assets/audio/music/cozy-hearth-lullaby.mp3',
+        emoji: '🔥',
+        label: 'Cozy Gingerbread Hearth (Instrumental)',
+        shortLabel: 'Cozy Hearth Lullaby',
+        subtitle: 'Warm Fireside Acoustic & Felt Piano • Gingerbread Hearth & Picture Book',
+        isCustom: false,
+        isVocal: false,
+        isSeamlessLoop: true,
+      },
+      'workshop-clockwork': {
+        url: '/assets/audio/music/workshop-clockwork.mp3',
+        downloadUrl: '/assets/audio/music/workshop-clockwork.mp3',
+        emoji: '🧸',
+        label: 'Clockwork & Tin Soldiers (Instrumental)',
+        shortLabel: 'Clockwork & Tin Soldiers',
+        subtitle: 'Stop-Motion Toyshop Waltz • Santa’s Toy Workshop',
+        isCustom: false,
+        isVocal: false,
+        isSeamlessLoop: true,
+      },
+      'starlight-ice-waltz': {
+        url: '/assets/audio/music/starlight-ice-waltz.mp3',
+        downloadUrl: '/assets/audio/music/starlight-ice-waltz.mp3',
+        emoji: '⛸️',
+        label: 'Waltz on the Starlight Ice (Instrumental)',
+        shortLabel: 'Starlight Ice Waltz',
+        subtitle: 'Sweeping Winter Skating Waltz • Starlight Frozen Pond',
+        isCustom: false,
+        isVocal: false,
+        isSeamlessLoop: true,
+      },
+      'alpine-cocoa-lounge': {
+        url: '/assets/audio/music/alpine-cocoa-lounge.mp3',
+        downloadUrl: '/assets/audio/music/alpine-cocoa-lounge.mp3',
+        emoji: '🏔️',
+        label: 'Fireside Cocoa in the Alps (Instrumental)',
+        shortLabel: 'Alpine Cocoa Lounge',
+        subtitle: 'Cozy Mountain Chalet Folk-Jazz • Alpine Cocoa Chalet',
+        isCustom: false,
+        isVocal: false,
+        isSeamlessLoop: true,
       },
       'nashville-christmas': {
         url: '/assets/audio/music/nashville-christmas.mp3',
+        downloadUrl: '/assets/audio/music/nashville-christmas.mp3',
         emoji: '🎸',
-        label: 'North Pole Acoustic Picking',
-        subtitle: 'Warm Acoustic Holiday Score',
+        label: 'North Pole Opry Picking (Instrumental)',
+        shortLabel: 'North Pole Opry',
+        subtitle: 'Acoustic Holiday Picking • North Pole Opry & Reindeer Barn',
         isCustom: false,
+        isVocal: false,
+        isSeamlessLoop: true,
       },
       'hoboken-cozy': {
         url: '/assets/audio/music/hoboken-cozy.mp3',
+        downloadUrl: '/assets/audio/music/hoboken-cozy.mp3',
         emoji: '🎷',
-        label: 'Cozy Fireside Jazz',
-        subtitle: 'Mellow Winter Lounge Jazz',
+        label: 'Winter Street Cozy Jazz (Instrumental)',
+        shortLabel: 'Winter Street Jazz',
+        subtitle: 'Mellow Fireside Jazz • Winter Bakery & Cocoa Car',
         isCustom: false,
+        isVocal: false,
+        isSeamlessLoop: true,
       },
       'feud-theme': {
         url: '/assets/audio/music/feud-theme.mp3',
-        emoji: '🎺',
+        downloadUrl: '/assets/audio/music/feud-theme.mp3',
+        emoji: '🎯',
         label: 'Holiday Feud Theme',
-        subtitle: 'Game Show Band Score',
+        shortLabel: 'Holiday Feud Theme',
+        subtitle: 'Game Show Instrumental',
         isCustom: false,
+        isVocal: false,
+        isSeamlessLoop: true,
+        volumeScale: 0.72,
       },
       'feud-instrumental': {
         url: '/assets/audio/music/feud-theme.mp3',
+        downloadUrl: '/assets/audio/music/feud-theme.mp3',
         emoji: '🎺',
         label: 'Holiday Feud (Instrumental)',
+        shortLabel: 'Holiday Feud',
         subtitle: 'Game Show Instrumental',
         isCustom: false,
+        isVocal: false,
+        isSeamlessLoop: true,
+        volumeScale: 0.65,
       },
       'feud-fast-money': {
         url: '/assets/audio/music/feud-fast-money.mp3',
+        downloadUrl: '/assets/audio/music/feud-fast-money.mp3',
         emoji: '⏱️',
         label: 'Fast Money Countdown',
+        shortLabel: 'Fast Money Countdown',
         subtitle: 'Fast Money Timer Score',
+        excludeFromJukebox: true,
         isCustom: false,
+        isVocal: false,
+        isSeamlessLoop: true,
+        volumeScale: 0.72,
       },
     };
 
@@ -81,6 +170,12 @@ class HolidayAudio {
       opry: '/assets/audio/sfx/opry-jam.mp3',
       door: '/assets/audio/sfx/door-knock.mp3',
       tree: '/assets/audio/sfx/tree-sparkle.mp3',
+      dogSqueak: '/assets/audio/sfx/dog-squeak.mp3',
+      trainWhistle: '/assets/audio/sfx/train-whistle.mp3',
+      churchBell: '/assets/audio/sfx/church-bell.mp3',
+      crystalChime: '/assets/audio/sfx/crystal-chime.mp3',
+      cocoaPour: '/assets/audio/sfx/cocoa-pour.mp3',
+      fireCrackle: '/assets/audio/sfx/fire-crackle.mp3',
       feudDing: '/assets/audio/sfx/feud-ding.mp3',
       feudTopAnswer: '/assets/audio/sfx/feud-top-answer.mp3',
       feudStrike: '/assets/audio/sfx/feud-strike.mp3',
@@ -96,6 +191,19 @@ class HolidayAudio {
     this.preloadSfx();
   }
 
+  buildJukeboxOrder() {
+    return [
+      'vintage-1964',
+      'cozy-hearth-lullaby',
+      'workshop-clockwork',
+      'starlight-ice-waltz',
+      'alpine-cocoa-lounge',
+      'nashville-christmas',
+      'hoboken-cozy',
+      'feud-instrumental',
+    ];
+  }
+
   preloadSfx() {
     if (typeof Audio === 'undefined') return;
     for (const [key, url] of Object.entries(this.sfxUrls)) {
@@ -106,7 +214,7 @@ class HolidayAudio {
   }
 
   ensureContext() {
-    if (this.muted) return null;
+    if (this.muted || this.sfxMuted) return null;
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
@@ -118,13 +226,87 @@ class HolidayAudio {
     return this.ctx;
   }
 
+  setVillageSlug(slug) {
+    const clean = String(slug || '').trim();
+    if (!clean) return;
+    this.villageSlug = clean;
+    this.isFlagshipVillage = false;
+    this.jukeboxOrder = this.buildJukeboxOrder();
+  }
+
+  unlockAudio() {
+    if (this.muted) return;
+    this.ensureContext();
+  }
+
+  isSantaLiveActive() {
+    try {
+      return Boolean(
+        window.SantaLiveVoice &&
+          typeof window.SantaLiveVoice.isActive === 'function' &&
+          window.SantaLiveVoice.isActive()
+      );
+    } catch (_) {
+      return false;
+    }
+  }
+
+  isFeudActive() {
+    try {
+      if (this.inFeudTrack) return true;
+      if (typeof document !== 'undefined' && document.querySelector('#feud-theater.is-active, .mode-feud')) {
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  getActiveVoiceChannel() {
+    if (this.isSantaLiveActive()) return 'santa-live';
+    if (this.feudVoiceEl) return 'feud-host';
+    if (this.guideVoiceEl) return 'santa-guide';
+    if (this.announcerEl) return 'santa-announce';
+    if (this.santaSfxEl) return 'santa-hohoho';
+    return null;
+  }
+
+  getAudioBusState() {
+    return {
+      muted: this.muted,
+      sfxMuted: this.sfxMuted,
+      musicPlaying: this.musicPlaying,
+      currentTrackKey: this.currentTrackKey,
+      ducked: this.ducked,
+      duckSources: Array.from(this.duckSources),
+      activeVoice: this.getActiveVoiceChannel(),
+      santaLiveActive: this.isSantaLiveActive(),
+      feudActive: this.isFeudActive(),
+      villageSlug: this.villageSlug || null,
+      ttsEnabled: this.ttsEnabled,
+      ttsCacheSize: this.ttsCache.size,
+    };
+  }
+
   setMuted(muted) {
-    this.muted = muted;
-    if (muted) this.stopMusic();
+    this.muted = Boolean(muted);
+    if (this.muted) {
+      this.stopMusic();
+      this.stopAllSpeech();
+    }
+  }
+
+  setSfxMuted(muted) {
+    this.sfxMuted = Boolean(muted);
+    return !this.sfxMuted;
+  }
+
+  toggleSfx() {
+    this.sfxMuted = !this.sfxMuted;
+    return !this.sfxMuted;
   }
 
   playSfx(key, volume = 0.65, fallbackFn = null) {
-    if (this.muted) return;
+    if (this.muted || this.sfxMuted) return;
     const base = this.sfxCache[key];
     if (base) {
       try {
@@ -165,6 +347,75 @@ class HolidayAudio {
     });
   }
 
+  stopWelcomeFlourish() {
+    if (this.welcomeFlourishEl) {
+      try {
+        this.welcomeFlourishEl.pause();
+        this.welcomeFlourishEl.currentTime = 0;
+      } catch (_) {}
+      this.welcomeFlourishEl = null;
+    }
+  }
+
+  playWelcomeFlourish() {
+    if (this.muted || this.sfxMuted || this.isSantaLiveActive() || this.isFeudActive()) return;
+    if (this.musicPlaying) {
+      this.playSfx('tree', 0.42);
+      return;
+    }
+    this.playArrival();
+  }
+
+  stopMemorialCandleMoment({ restoreDuck = true } = {}) {
+    if (this.candleMomentEl) {
+      try {
+        this.candleMomentEl.pause();
+        this.candleMomentEl.currentTime = 0;
+      } catch (_) {}
+      this.candleMomentEl = null;
+    }
+    if (restoreDuck) {
+      this.duckMusic(false, 'memorial-candle', 900);
+    }
+  }
+
+  playMemorialCandleMoment() {
+    if (this.muted || this.isSantaLiveActive() || this.isFeudActive()) {
+      return { playing: false, skipped: true };
+    }
+    this.playCrystalChime();
+    return { playing: true, fallback: true };
+  }
+
+  resolveDancePartyStyle(style = 'auto') {
+    const s = String(style || 'auto').trim().toLowerCase();
+    if (s === 'folk' || s === 'jig') return 'folk';
+    return 'opry';
+  }
+
+  stopDancePartyTrack({ restoreDuck = true } = {}) {
+    if (this.dancePartyEl) {
+      try {
+        this.dancePartyEl.pause();
+        this.dancePartyEl.currentTime = 0;
+      } catch (_) {}
+      this.dancePartyEl = null;
+    }
+    this.dancePartyStyle = null;
+    if (restoreDuck) {
+      this.duckMusic(false, 'dance-party', 800);
+    }
+  }
+
+  playDancePartyTrack(style = 'auto') {
+    const resolved = this.resolveDancePartyStyle(style);
+    if (this.muted || this.sfxMuted || this.isSantaLiveActive()) {
+      return { style: resolved, playing: false };
+    }
+    this.playOpryJam();
+    return { style: resolved, playing: true };
+  }
+
   playSleighBells(delaySec = 0) {
     const trigger = () => {
       this.playSfx('sleigh', 0.62, () => {
@@ -175,17 +426,37 @@ class HolidayAudio {
     else trigger();
   }
 
+  stopSantaHoHoHo() {
+    if (this.santaSfxEl) {
+      try {
+        this.santaSfxEl.pause();
+        this.santaSfxEl.currentTime = 0;
+      } catch (_) {}
+      this.santaSfxEl = null;
+    }
+    this.duckMusic(false, 'santa-hohoho');
+  }
+
   playSantaHoHoHo() {
-    this.duckMusic(true);
-    if (this.muted) return;
+    if (this.muted || this.isSantaLiveActive()) return;
+    this.stopSantaHoHoHo();
+    this.duckMusic(true, 'santa-hohoho');
     try {
       const a = new Audio(this.sfxUrls.santa);
+      this.santaSfxEl = a;
       a.volume = 0.85;
-      a.onended = () => this.duckMusic(false);
-      a.onerror = () => this.duckMusic(false);
-      a.play().catch(() => this.duckMusic(false));
+      let finished = false;
+      const done = () => {
+        if (finished) return;
+        finished = true;
+        if (this.santaSfxEl === a) this.santaSfxEl = null;
+        this.duckMusic(false, 'santa-hohoho');
+      };
+      a.onended = done;
+      a.onerror = done;
+      a.play().catch(done);
     } catch (_) {
-      this.duckMusic(false);
+      this.duckMusic(false, 'santa-hohoho');
     }
   }
 
@@ -222,35 +493,187 @@ class HolidayAudio {
     });
   }
 
-  // Live ElevenLabs Santa Welcome & Gift-Drop Announcement on Big TV!
-  async playAnnouncement(text, { allowWhenMusicOff = false, fallbackFn = null } = {}) {
+  playTrainWhistle() {
+    this.playSfx('trainWhistle', 0.72, () => {
+      this.playTone(440, 0.5, 0, 0.09, 'triangle');
+      this.playTone(554.37, 0.5, 0.04, 0.08, 'triangle');
+    });
+  }
+
+  playChurchBell() {
+    this.playSfx('churchBell', 0.7, () => {
+      this.playTone(392, 0.9, 0, 0.11, 'sine');
+      this.playTone(784, 0.7, 0.02, 0.05, 'sine');
+    });
+  }
+
+  playCrystalChime() {
+    this.playSfx('crystalChime', 0.72, () => {
+      [1046.5, 1318.5, 1567.98, 2093].forEach((n, i) => this.playTone(n, 0.5, i * 0.07, 0.06, 'sine'));
+    });
+  }
+
+  playCocoaPour() {
+    this.playSfx('cocoaPour', 0.68, () => this.playGiggleChime());
+  }
+
+  playFireCrackle() {
+    this.playSfx('fireCrackle', 0.68, () => this.playTreeSparkle());
+  }
+
+  async fetchTtsUrl(text, voiceKey = 'santa', signal = null) {
+    const cleanText = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 260);
+    if (!cleanText) return null;
+    const cacheKey = `${voiceKey}:${cleanText.toLowerCase()}`;
+    const existing = this.ttsCache.get(cacheKey);
+    if (existing) {
+      this.ttsCache.delete(cacheKey);
+      this.ttsCache.set(cacheKey, existing);
+      return existing;
+    }
+
+    const qs = this.villageSlug ? `?village=${encodeURIComponent(this.villageSlug)}` : '';
+    const res = await fetch(`/api/tts/announce${qs}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: signal || undefined,
+      body: JSON.stringify({
+        text: cleanText,
+        voiceKey,
+        village: this.villageSlug || undefined,
+      }),
+    });
+    if (!res.ok) return null;
+    const blob = await res.blob();
+    if (signal && signal.aborted) return null;
+    const url = URL.createObjectURL(blob);
+    if (this.ttsCache.size >= 60) {
+      const oldest = this.ttsCache.keys().next().value;
+      const oldUrl = this.ttsCache.get(oldest);
+      if (oldUrl) URL.revokeObjectURL(oldUrl);
+      this.ttsCache.delete(oldest);
+    }
+    this.ttsCache.set(cacheKey, url);
+    return url;
+  }
+
+  stopAnnouncement() {
+    if (this.announcerAbort) {
+      try { this.announcerAbort.abort(); } catch (_) {}
+      this.announcerAbort = null;
+    }
+    if (this.announcerEl) {
+      try {
+        this.announcerEl.pause();
+        this.announcerEl.currentTime = 0;
+      } catch (_) {}
+      this.announcerEl = null;
+    }
+    this.duckMusic(false, 'santa-announce');
+  }
+
+  stopGuideVoice() {
+    if (this.guideVoiceAbort) {
+      try { this.guideVoiceAbort.abort(); } catch (_) {}
+      this.guideVoiceAbort = null;
+    }
+    if (this.guideVoiceEl) {
+      try {
+        this.guideVoiceEl.pause();
+        this.guideVoiceEl.currentTime = 0;
+      } catch (_) {}
+      this.guideVoiceEl = null;
+    }
+    this.duckMusic(false, 'santa-guide');
+  }
+
+  stopAllSpeech({ except = null } = {}) {
+    if (except !== 'santa-announce') this.stopAnnouncement();
+    if (except !== 'feud-host') this.stopFeudVoice();
+    if (except !== 'santa-guide') this.stopGuideVoice();
+    if (except !== 'santa-hohoho') this.stopSantaHoHoHo();
+  }
+
+  async playGuideVoice(text, { voiceKey = 'santa', onStart = null, onEnd = null } = {}) {
+    if (this.muted || !text || !this.ttsEnabled) {
+      if (onEnd) onEnd();
+      return false;
+    }
+    if (this.isSantaLiveActive()) {
+      if (onEnd) onEnd();
+      return false;
+    }
+    this.stopAnnouncement();
+    this.stopGuideVoice();
+    const controller = new AbortController();
+    this.guideVoiceAbort = controller;
+    try {
+      const url = await this.fetchTtsUrl(text, voiceKey, controller.signal);
+      if (!url || controller.signal.aborted || this.isSantaLiveActive()) {
+        if (onEnd) onEnd();
+        return false;
+      }
+      this.duckMusic(true, 'santa-guide');
+      const a = new Audio(url);
+      this.guideVoiceEl = a;
+      a.volume = 0.9;
+      let finished = false;
+      const done = () => {
+        if (finished) return;
+        finished = true;
+        if (this.guideVoiceEl === a) this.guideVoiceEl = null;
+        this.duckMusic(false, 'santa-guide');
+        if (onEnd) onEnd();
+      };
+      a.onended = done;
+      a.onerror = done;
+      if (onStart) onStart();
+      await a.play().catch(done);
+      return true;
+    } catch (_) {
+      this.duckMusic(false, 'santa-guide');
+      if (onEnd) onEnd();
+      return false;
+    }
+  }
+
+  async playAnnouncement(
+    text,
+    { allowWhenMusicOff = false, fallbackFn = null, voiceKey = 'santa', localOnly = false, forceDuringFeud = false } = {}
+  ) {
     if (this.muted || !text) return;
-    if (!allowWhenMusicOff && !this.musicPlaying) return;
-    if (window.SantaLiveVoice && typeof window.SantaLiveVoice.isActive === 'function' && window.SantaLiveVoice.isActive()) {
+    if (this.isSantaLiveActive()) return;
+    if (!forceDuringFeud && (this.isFeudActive() || this.feudVoiceEl || this.guideVoiceEl)) {
       return;
     }
+    if (localOnly || !this.ttsEnabled) {
+      if (typeof fallbackFn === 'function') fallbackFn();
+      return;
+    }
+    if (!allowWhenMusicOff && !this.musicPlaying) return;
+
+    this.stopAnnouncement();
+    const controller = new AbortController();
+    this.announcerAbort = controller;
     try {
-      const res = await fetch('/api/tts/announce', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text }),
-      });
-      if (!res.ok) {
-        if (typeof fallbackFn === 'function') fallbackFn();
+      const url = await this.fetchTtsUrl(text, voiceKey, controller.signal);
+      if (!url || controller.signal.aborted) {
+        if (!controller.signal.aborted && typeof fallbackFn === 'function') fallbackFn();
         return;
       }
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      if (this.announcerEl) {
-        try { this.announcerEl.pause(); } catch (_) {}
+      if (this.isSantaLiveActive() || (!forceDuringFeud && (this.isFeudActive() || this.feudVoiceEl))) {
+        return;
       }
-      this.duckMusic(true);
+      this.duckMusic(true, 'santa-announce');
       const a = new Audio(url);
       this.announcerEl = a;
       a.volume = 0.88;
+      let finished = false;
       const cleanup = () => {
-        URL.revokeObjectURL(url);
-        this.duckMusic(false);
+        if (finished) return;
+        finished = true;
+        if (this.announcerEl === a) this.announcerEl = null;
+        this.duckMusic(false, 'santa-announce');
       };
       a.onended = cleanup;
       a.onerror = () => {
@@ -259,34 +682,84 @@ class HolidayAudio {
       };
       a.play().catch(cleanup);
     } catch (_) {
+      this.duckMusic(false, 'santa-announce');
       if (typeof fallbackFn === 'function') fallbackFn();
     }
   }
 
-  trackKeyForDistrict(districtId) {
-    if (districtId === 'feud' || districtId === 'feud-theme') return 'feud-theme';
-    if (districtId === 'feud-fast-money') return 'feud-fast-money';
-    if (districtId === 'nashville') return 'nashville-christmas';
-    if (districtId === 'hoboken') return 'hoboken-cozy';
+  defaultTrackKey() {
     return 'vintage-1964';
   }
 
+  pictureBookDefaultTrackKey() {
+    return 'cozy-hearth-lullaby';
+  }
+
+  getDistrictRotation(districtId, meta = {}) {
+    const rawId = String(districtId || '').trim();
+    const id = rawId.toLowerCase();
+    const roomId = String(meta?.roomId || '').trim().toLowerCase();
+
+    if (id === 'feud-live' || id === 'feud-gameplay' || id === 'feud-live-loop') {
+      return ['feud-instrumental'];
+    }
+    if (id === 'feud' || id === 'feud-theme' || id === 'feud-lobby') {
+      return ['feud-theme'];
+    }
+    if (id === 'feud-fast-money') return ['feud-fast-money'];
+
+    if (roomId === 'gingerbread-hearth' || id === 'gingerbread-hearth' || id === 'interior') return ['cozy-hearth-lullaby'];
+    if (id === 'gingerbread') return ['vintage-1964'];
+    if (id === 'nashville') return ['nashville-christmas'];
+    if (id === 'ranch' || roomId === 'reindeer-barn-interior' || id === 'reindeer-barn-interior') return ['nashville-christmas'];
+    if (id === 'workshop' || roomId === 'workshop-floor' || id === 'workshop-floor') return ['workshop-clockwork'];
+    if (id === 'express' || roomId === 'express-railcar-interior' || id === 'express-railcar-interior') return ['hoboken-cozy'];
+    if (id === 'rink') return ['starlight-ice-waltz'];
+    if (id === 'chalet' || roomId === 'chalet-lounge' || id === 'chalet-lounge') return ['alpine-cocoa-lounge'];
+    if (roomId === 'hoboken-bakery-interior' || id === 'hoboken-bakery-interior' || id === 'hoboken') return ['hoboken-cozy'];
+
+    if (rawId && this.tracks[rawId]) return [rawId];
+    return [this.defaultTrackKey()];
+  }
+
+  trackKeyForDistrict(districtId, meta = {}) {
+    const rot = this.getDistrictRotation(districtId, meta);
+    return rot[0] || this.defaultTrackKey();
+  }
+
+  pickNextAutoTrack(currentKey) {
+    const rot = Array.isArray(this.activeDistrictRotation) && this.activeDistrictRotation.length
+      ? this.activeDistrictRotation.filter((k) => this.tracks[k])
+      : null;
+    if (rot && rot.length > 1) {
+      const idx = rot.indexOf(currentKey);
+      return rot[(idx + 1) % rot.length];
+    }
+    const pool = this.jukeboxOrder.filter((k) => this.tracks[k] && !this.tracks[k].excludeFromJukebox && k !== currentKey);
+    if (pool.length) {
+      const curIdx = this.jukeboxOrder.indexOf(currentKey);
+      const candidate = this.jukeboxOrder[(curIdx + 1) % this.jukeboxOrder.length];
+      if (candidate && candidate !== currentKey && this.tracks[candidate] && !this.tracks[candidate].excludeFromJukebox) return candidate;
+      return pool[0];
+    }
+    return currentKey;
+  }
+
   getCurrentTrack() {
-    const key = this.currentTrackKey || 'vintage-1964';
-    const t = this.tracks[key] || this.tracks['vintage-1964'];
+    const fallback = this.defaultTrackKey();
+    const key = this.currentTrackKey || fallback;
+    const t = this.tracks[key] || this.tracks[fallback];
     return { key, ...t };
   }
 
   getJukeboxTracks() {
     return this.jukeboxOrder
-      .filter((k) => this.tracks[k])
+      .filter((k) => this.tracks[k] && !this.tracks[k].excludeFromJukebox)
       .map((k, idx) => ({ key: k, index: idx + 1, ...this.tracks[k] }));
   }
 
   getInstrumentalTracks() {
-    return ['vintage-1964', 'nashville-christmas', 'hoboken-cozy', 'feud-instrumental']
-      .filter((k) => this.tracks[k])
-      .map((k) => ({ key: k, ...this.tracks[k] }));
+    return this.getJukeboxTracks();
   }
 
   onMusicChange(listener) {
@@ -302,17 +775,31 @@ class HolidayAudio {
   setVolume(vol) {
     const v = Math.max(0.05, Math.min(1, Number(vol) || 0.48));
     this.baseMusicVolume = v;
-    if (this.musicEl && this.musicPlaying && !this.ducked) {
-      this.musicEl.volume = v;
+    if (this.musicEl && this.musicPlaying) {
+      this.musicEl.volume = this.targetMusicVolume(this.musicEl.__volOverride, this.currentTrackKey);
     }
   }
 
-  targetMusicVolume() {
-    return this.ducked ? Math.min(0.06, this.baseMusicVolume * 0.2) : this.baseMusicVolume;
+  targetMusicVolume(volumeOverride = null, trackKey = this.currentTrackKey) {
+    const tr = this.tracks[trackKey];
+    const scale = Number.isFinite(Number(tr?.volumeScale)) ? Math.max(0.2, Math.min(1, Number(tr.volumeScale))) : 1;
+    const hasOverride = volumeOverride !== null && volumeOverride !== undefined && Number.isFinite(Number(volumeOverride));
+    const base = hasOverride
+      ? Math.max(0.05, Math.min(1, Number(volumeOverride)))
+      : Math.max(0.05, Math.min(1, this.baseMusicVolume * scale));
+    if (!this.ducked) return base;
+    if (this.duckSources.size === 1 && this.duckSources.has('feud-sfx')) {
+      return Math.max(0.05, Math.min(base * 0.44, 0.14));
+    }
+    return Math.min(0.055, base * 0.18);
   }
 
   fadeToVolume(el, targetVol, ms = 650) {
     if (!el) return;
+    if (el.__fadeTimer) {
+      clearInterval(el.__fadeTimer);
+      el.__fadeTimer = null;
+    }
     const startVol = el.volume;
     const steps = 14;
     let step = 0;
@@ -320,23 +807,108 @@ class HolidayAudio {
       step++;
       const t = Math.min(1, step / steps);
       el.volume = Math.max(0, Math.min(1, startVol + (targetVol - startVol) * t));
-      if (t >= 1) clearInterval(timer);
+      if (t >= 1) {
+        clearInterval(timer);
+        if (el.__fadeTimer === timer) el.__fadeTimer = null;
+      }
     }, Math.max(20, Math.round(ms / steps)));
+    el.__fadeTimer = timer;
   }
 
-  duckMusic(shouldDuck) {
-    this.ducked = Boolean(shouldDuck);
+  duckMusic(shouldDuck, source = 'default', fadeMs = 320) {
+    const key = String(source || 'default');
+    if (shouldDuck) {
+      this.duckSources.add(key);
+    } else {
+      this.duckSources.delete(key);
+    }
+    this.ducked = this.duckSources.size > 0;
     if (this.musicEl && this.musicPlaying) {
-      this.fadeToVolume(this.musicEl, this.targetMusicVolume(), 320);
+      const ms = Number.isFinite(Number(fadeMs)) ? Math.max(80, Number(fadeMs)) : 320;
+      this.fadeToVolume(this.musicEl, this.targetMusicVolume(this.musicEl.__volOverride, this.currentTrackKey), ms);
     }
   }
 
-  playTrack(trackKey, { crossfadeMs = 650, rememberAsVillage = true } = {}) {
-    const resolvedKey = this.tracks[trackKey] ? trackKey : 'vintage-1964';
+  pulseFeudSfxPriority(durationMs = 700) {
+    if (!this.inFeudTrack || !this.musicPlaying) return;
+    if (this.feudSfxDuckTimer) {
+      clearTimeout(this.feudSfxDuckTimer);
+      this.feudSfxDuckTimer = null;
+    }
+    this.duckMusic(true, 'feud-sfx', 110);
+    this.feudSfxDuckTimer = setTimeout(() => {
+      this.feudSfxDuckTimer = null;
+      this.duckMusic(false, 'feud-sfx', 380);
+    }, Math.max(250, Number(durationMs) || 700));
+  }
+
+  setAutoDistrictMusic(enabled, currentDistrictId = null, meta = {}) {
+    this.autoDistrictMusic = Boolean(enabled);
+    if (this.autoDistrictMusic && currentDistrictId) {
+      this.setDistrictTrack(currentDistrictId, meta);
+    } else {
+      this.notifyMusicState();
+    }
+  }
+
+  isFeudTrackKey(trackKey) {
+    return (
+      trackKey === 'feud' ||
+      trackKey === 'feud-theme' ||
+      trackKey === 'feud-lobby' ||
+      trackKey === 'feud-live' ||
+      trackKey === 'feud-gameplay' ||
+      trackKey === 'feud-live-loop' ||
+      trackKey === 'feud-fast-money'
+    );
+  }
+
+  playTrack(
+    trackKey,
+    {
+      crossfadeMs = 650,
+      rememberAsVillage = true,
+      manual = false,
+      startTime = null,
+      volumeOverride = null,
+      forceRestart = false,
+      preserveRotation = false,
+      loopSingle = false,
+    } = {}
+  ) {
+    const fallback = this.defaultTrackKey();
+    const resolvedKey = this.tracks[trackKey] ? trackKey : fallback;
     const nextTrack = this.tracks[resolvedKey];
+
+    if (
+      this.musicPlaying &&
+      this.musicEl &&
+      this.currentTrackKey === resolvedKey &&
+      startTime === null &&
+      !forceRestart
+    ) {
+      if (manual) {
+        this.autoDistrictMusic = false;
+        this.stopMemorialCandleMoment();
+      }
+      if (volumeOverride !== null) {
+        this.musicEl.__volOverride = volumeOverride;
+        this.fadeToVolume(this.musicEl, this.targetMusicVolume(volumeOverride, resolvedKey), 350);
+      }
+      this.notifyMusicState();
+      return true;
+    }
+
+    this.stopWelcomeFlourish();
+    if (manual) this.stopMemorialCandleMoment();
     this.muted = false;
+    if (manual) {
+      this.autoDistrictMusic = false;
+      if (!preserveRotation) this.activeDistrictRotation = null;
+    }
     this.currentTrackKey = resolvedKey;
-    if (rememberAsVillage && resolvedKey !== 'feud-fast-money' && resolvedKey !== 'feud-theme') {
+    this.recentTrackHistory = [...this.recentTrackHistory.filter((k) => k !== resolvedKey), resolvedKey].slice(-6);
+    if (rememberAsVillage && !this.isFeudTrackKey(resolvedKey)) {
       this.lastVillageTrackKey = resolvedKey;
       this.inFeudTrack = false;
     }
@@ -344,62 +916,180 @@ class HolidayAudio {
 
     const oldEl = this.musicEl;
     const nextEl = new Audio(nextTrack.url);
-    const inJukebox = this.jukeboxOrder.includes(resolvedKey);
-    nextEl.loop = !inJukebox;
+    nextEl.preload = 'auto';
+    nextEl.__volOverride = volumeOverride;
+
+    const isSingleTrackLoop =
+      Boolean(loopSingle) ||
+      (Boolean(nextTrack.isSeamlessLoop) &&
+        (!this.activeDistrictRotation || this.activeDistrictRotation.length <= 1) &&
+        (!manual || !this.jukeboxOrder.includes(resolvedKey)));
+
+    nextEl.loop = false;
     nextEl.volume = 0.02;
     this.musicEl = nextEl;
 
-    if (inJukebox) {
-      nextEl.onended = () => {
-        if (this.musicEl !== nextEl || !this.musicPlaying) return;
-        this.nextTrack();
+    let loopCrossfaded = false;
+    if (isSingleTrackLoop) {
+      nextEl.ontimeupdate = () => {
+        if (loopCrossfaded || this.musicEl !== nextEl || !this.musicPlaying) return;
+        const dur = nextEl.duration;
+        if (Number.isFinite(dur) && dur > 8 && dur - nextEl.currentTime <= this.loopCrossfadeLeadSec) {
+          loopCrossfaded = true;
+          this.playTrack(resolvedKey, {
+            crossfadeMs: 1100,
+            rememberAsVillage,
+            manual,
+            volumeOverride,
+            forceRestart: true,
+            preserveRotation: true,
+          });
+        }
       };
     }
 
-    nextEl
-      .play()
-      .then(() => {
-        this.fadeToVolume(nextEl, this.targetMusicVolume(), crossfadeMs);
-        if (oldEl && oldEl !== nextEl) {
-          this.fadeToVolume(oldEl, 0, Math.min(600, crossfadeMs));
-          setTimeout(() => {
-            try { oldEl.pause(); } catch (_) {}
-          }, Math.min(650, crossfadeMs + 50));
-        }
-      })
-      .catch(() => {
-        if (this.musicEl === nextEl) {
-          this.musicPlaying = false;
-          this.notifyMusicState();
-        }
-      });
+    nextEl.onended = () => {
+      if (this.musicEl !== nextEl || !this.musicPlaying) return;
+      if (isSingleTrackLoop) {
+        this.playTrack(resolvedKey, {
+          crossfadeMs: 850,
+          rememberAsVillage,
+          manual,
+          volumeOverride,
+          forceRestart: true,
+          preserveRotation: true,
+        });
+        return;
+      }
+      if (this.autoDistrictMusic && !manual) {
+        const nextKey = this.pickNextAutoTrack(resolvedKey);
+        this.playTrack(nextKey, {
+          crossfadeMs: 900,
+          rememberAsVillage,
+          manual: false,
+          volumeOverride,
+          forceRestart: true,
+          preserveRotation: true,
+        });
+      } else {
+        this.nextTrack({ crossfadeMs: 700, volumeOverride });
+      }
+    };
+
+    const startPlayback = () => {
+      if (this.musicEl !== nextEl) return;
+      if (Number.isFinite(Number(startTime)) && Number(startTime) > 0) {
+        try {
+          nextEl.currentTime = Number(startTime);
+        } catch (_) {}
+      }
+      nextEl
+        .play()
+        .then(() => {
+          this.fadeToVolume(nextEl, this.targetMusicVolume(volumeOverride, resolvedKey), crossfadeMs);
+          if (oldEl && oldEl !== nextEl) {
+            oldEl.ontimeupdate = null;
+            oldEl.onended = null;
+            this.fadeToVolume(oldEl, 0, Math.min(850, crossfadeMs));
+            setTimeout(() => {
+              try { oldEl.pause(); } catch (_) {}
+            }, Math.min(900, crossfadeMs + 60));
+          }
+        })
+        .catch(() => {
+          if (this.musicEl === nextEl) {
+            this.musicPlaying = false;
+            this.notifyMusicState();
+          }
+        });
+    };
+
+    if (Number.isFinite(Number(startTime)) && Number(startTime) > 0) {
+      let started = false;
+      const runOnce = () => {
+        if (started) return;
+        started = true;
+        startPlayback();
+      };
+      nextEl.addEventListener('loadedmetadata', runOnce, { once: true });
+      nextEl.addEventListener('canplay', runOnce, { once: true });
+      setTimeout(runOnce, 350);
+    } else {
+      startPlayback();
+    }
+
     this.notifyMusicState();
     return true;
   }
 
-  nextTrack() {
-    const curIdx = this.jukeboxOrder.indexOf(this.currentTrackKey);
-    const nextIdx = curIdx >= 0 ? (curIdx + 1) % this.jukeboxOrder.length : 0;
-    return this.playTrack(this.jukeboxOrder[nextIdx], { crossfadeMs: 500 });
+  playTrackAt(trackKey, startSec = 0, opts = {}) {
+    return this.playTrack(trackKey, {
+      ...opts,
+      startTime: Math.max(0, Number(startSec) || 0),
+      forceRestart: true,
+    });
   }
 
-  prevTrack() {
-    const curIdx = this.jukeboxOrder.indexOf(this.currentTrackKey);
-    const prevIdx =
-      curIdx >= 0
-        ? (curIdx - 1 + this.jukeboxOrder.length) % this.jukeboxOrder.length
-        : this.jukeboxOrder.length - 1;
-    return this.playTrack(this.jukeboxOrder[prevIdx], { crossfadeMs: 500 });
+  nextTrack(opts = {}) {
+    const order = this.jukeboxOrder.filter((k) => this.tracks[k] && !this.tracks[k].excludeFromJukebox);
+    if (!order.length) return false;
+    const curIdx = order.indexOf(this.currentTrackKey);
+    const nextIdx = curIdx >= 0 ? (curIdx + 1) % order.length : 0;
+    return this.playTrack(order[nextIdx], {
+      crossfadeMs: opts.crossfadeMs || 550,
+      manual: true,
+      volumeOverride: opts.volumeOverride ?? null,
+      forceRestart: true,
+    });
   }
 
-  setDistrictTrack(districtId) {
-    // Holiday Feud explicitly switches to Survey Says: Christmas! or Fast Money countdown
-    if (districtId === 'feud' || districtId === 'feud-theme' || districtId === 'feud-fast-money') {
-      const feudKey = this.trackKeyForDistrict(districtId);
+  prevTrack(opts = {}) {
+    const order = this.jukeboxOrder.filter((k) => this.tracks[k] && !this.tracks[k].excludeFromJukebox);
+    if (!order.length) return false;
+    const curIdx = order.indexOf(this.currentTrackKey);
+    const prevIdx = curIdx >= 0 ? (curIdx - 1 + order.length) % order.length : order.length - 1;
+    return this.playTrack(order[prevIdx], {
+      crossfadeMs: opts.crossfadeMs || 550,
+      manual: true,
+      volumeOverride: opts.volumeOverride ?? null,
+      forceRestart: true,
+    });
+  }
+
+  stopFeudMusic({ fadeMs = 650 } = {}) {
+    if (this.feudSfxDuckTimer) {
+      clearTimeout(this.feudSfxDuckTimer);
+      this.feudSfxDuckTimer = null;
+    }
+    this.duckSources.delete('feud-sfx');
+    this.ducked = this.duckSources.size > 0;
+    const oldEl = this.musicEl;
+    this.musicPlaying = false;
+    this.musicEl = null;
+    if (oldEl) {
+      try {
+        oldEl.ontimeupdate = null;
+        oldEl.onended = null;
+        this.fadeToVolume(oldEl, 0, fadeMs);
+        setTimeout(() => {
+          try {
+            oldEl.pause();
+            oldEl.currentTime = 0;
+          } catch (_) {}
+        }, fadeMs + 60);
+      } catch (_) {}
+    }
+    this.notifyMusicState();
+  }
+
+  setDistrictTrack(districtId, meta = {}) {
+    if (this.isFeudTrackKey(districtId)) {
+      const feudKey = this.trackKeyForDistrict(districtId, meta);
       this.inFeudTrack = true;
+      this.activeDistrictRotation = [feudKey];
       if (feudKey === this.currentTrackKey && this.musicPlaying) return;
       if (this.musicPlaying && !this.muted) {
-        this.playTrack(feudKey, { crossfadeMs: 750, rememberAsVillage: false });
+        this.playTrack(feudKey, { crossfadeMs: 650, rememberAsVillage: false, preserveRotation: true });
       } else {
         this.currentTrackKey = feudKey;
         this.notifyMusicState();
@@ -407,12 +1097,19 @@ class HolidayAudio {
       return;
     }
 
-    // Returning from Holiday Feud restores the previous holiday score!
+    const rotation = this.getDistrictRotation(districtId, meta);
+    const districtKey = String(meta?.roomId || districtId || '').toLowerCase();
+
     if (this.inFeudTrack) {
       this.inFeudTrack = false;
-      const resumeKey = this.lastVillageTrackKey || 'vintage-1964';
-      if (this.musicPlaying && !this.muted) {
-        this.playTrack(resumeKey, { crossfadeMs: 750 });
+      this.activeDistrictKey = districtKey;
+      this.activeDistrictRotation = rotation;
+      const resumeKey = this.autoDistrictMusic
+        ? rotation[0] || this.defaultTrackKey()
+        : this.lastVillageTrackKey || this.defaultTrackKey();
+      const shouldResume = (this.musicPlaying || Boolean(meta?.resumeIfAllowed)) && !this.muted;
+      if (shouldResume) {
+        this.playTrack(resumeKey, { crossfadeMs: 750, preserveRotation: true });
       } else {
         this.currentTrackKey = resumeKey;
         this.notifyMusicState();
@@ -420,47 +1117,72 @@ class HolidayAudio {
       return;
     }
 
-    // Never cut off a custom vocal song mid-verse when Auto-TV pans districts!
-    const active = this.tracks[this.currentTrackKey];
-    if (active && active.isCustom) return;
+    if (!this.autoDistrictMusic) return;
 
-    const nextKey = this.trackKeyForDistrict(districtId);
+    this.activeDistrictKey = districtKey;
+    this.activeDistrictRotation = rotation;
+    if (this.musicPlaying && rotation.includes(this.currentTrackKey)) {
+      return;
+    }
+    const nextKey = rotation[0] || this.defaultTrackKey();
     if (nextKey === this.currentTrackKey) return;
     if (!this.musicPlaying || this.muted) {
       this.currentTrackKey = nextKey;
+      this.lastVillageTrackKey = nextKey;
       this.notifyMusicState();
       return;
     }
-    this.playTrack(nextKey, { crossfadeMs: 850 });
+    this.playTrack(nextKey, { crossfadeMs: 900, preserveRotation: true });
   }
 
-  startMusic(districtId = null) {
+  startMusic(districtId = null, meta = {}) {
     if (this.musicPlaying) {
-      if (districtId) this.setDistrictTrack(districtId);
+      if (districtId) this.setDistrictTrack(districtId, meta);
       return true;
     }
-    if (districtId === 'feud' || districtId === 'feud-theme' || districtId === 'feud-fast-money') {
-      return this.playTrack(this.trackKeyForDistrict(districtId), { crossfadeMs: 650 });
+    if (this.isFeudTrackKey(districtId)) {
+      const feudKey = this.trackKeyForDistrict(districtId, meta);
+      this.inFeudTrack = true;
+      this.activeDistrictRotation = [feudKey];
+      return this.playTrack(feudKey, { crossfadeMs: 650, rememberAsVillage: false, preserveRotation: true });
     }
-    return this.playTrack(this.lastVillageTrackKey || 'vintage-1964', { crossfadeMs: 650 });
+    if (districtId && this.autoDistrictMusic) {
+      const rotation = this.getDistrictRotation(districtId, meta);
+      this.activeDistrictKey = String(meta?.roomId || districtId).toLowerCase();
+      this.activeDistrictRotation = rotation;
+      return this.playTrack(rotation[0] || this.defaultTrackKey(), { crossfadeMs: 650, preserveRotation: true });
+    }
+    const targetKey = this.lastVillageTrackKey || this.defaultTrackKey();
+    return this.playTrack(targetKey, { crossfadeMs: 650 });
   }
 
-  toggleMusic(districtId = null) {
+  toggleMusic(districtId = null, meta = {}) {
     if (this.musicPlaying) {
       this.stopMusic();
       return false;
     }
-    if (districtId === 'feud' || districtId === 'feud-theme' || districtId === 'feud-fast-money') {
-      return this.playTrack(this.trackKeyForDistrict(districtId), { crossfadeMs: 650 });
-    }
-    return this.playTrack(this.lastVillageTrackKey || 'vintage-1964', { crossfadeMs: 650 });
+    return this.startMusic(districtId, meta);
   }
 
   stopMusic() {
     this.musicPlaying = false;
+    this.stopWelcomeFlourish();
+    this.stopMemorialCandleMoment();
+    this.stopDancePartyTrack();
+    if (this.feudSfxDuckTimer) {
+      clearTimeout(this.feudSfxDuckTimer);
+      this.feudSfxDuckTimer = null;
+    }
+    this.duckSources.delete('feud-sfx');
+    this.ducked = this.duckSources.size > 0;
     if (this.musicEl) {
       try {
+        this.musicEl.ontimeupdate = null;
         this.musicEl.onended = null;
+        if (this.musicEl.__fadeTimer) {
+          clearInterval(this.musicEl.__fadeTimer);
+          this.musicEl.__fadeTimer = null;
+        }
         this.musicEl.pause();
         this.musicEl.currentTime = 0;
       } catch (_) {}
@@ -469,11 +1191,11 @@ class HolidayAudio {
     this.notifyMusicState();
   }
 
-  // =========================================================================
-  // North Pole Holiday Feud — ElevenLabs Studio SFX v3 + Live AI Game Show Host!
-  // =========================================================================
-
   stopFeudVoice() {
+    if (this.feudVoiceTimer) {
+      clearTimeout(this.feudVoiceTimer);
+      this.feudVoiceTimer = null;
+    }
     if (this.feudVoiceAbort) {
       try { this.feudVoiceAbort.abort(); } catch (_) {}
       this.feudVoiceAbort = null;
@@ -485,48 +1207,98 @@ class HolidayAudio {
       } catch (_) {}
       this.feudVoiceEl = null;
     }
-    this.duckMusic(false);
+    this.duckMusic(false, 'feud-host');
   }
 
-  /**
-   * Speak a punchy Holiday Feud Host line via ElevenLabs TTS (independent of music toggle!),
-   * with automatic music ducking, in-memory Blob URL caching, and clean interrupt on newer lines.
-   */
+  playSyncedFeudAudio(audioEvt, { serverOffsetMs = 0, onStart = null, onEnd = null } = {}) {
+    if (!audioEvt || !audioEvt.audioUrl || !audioEvt.eventId) return false;
+    if (this.muted || this.isSantaLiveActive()) return false;
+
+    if (!this.playedFeudAudioIds) this.playedFeudAudioIds = new Set();
+    if (this.playedFeudAudioIds.has(audioEvt.eventId)) return false;
+
+    const estServerNow = Date.now() - (Number(serverOffsetMs) || 0);
+    if (audioEvt.createdAt && estServerNow - audioEvt.createdAt > 8500) {
+      this.playedFeudAudioIds.add(audioEvt.eventId);
+      return false;
+    }
+
+    this.playedFeudAudioIds.add(audioEvt.eventId);
+    if (this.playedFeudAudioIds.size > 120) {
+      const oldest = this.playedFeudAudioIds.values().next().value;
+      if (oldest) this.playedFeudAudioIds.delete(oldest);
+    }
+
+    this.stopAnnouncement();
+    this.stopGuideVoice();
+    this.stopFeudVoice();
+
+    const a = new Audio(audioEvt.audioUrl);
+    a.preload = 'auto';
+    a.volume = 0.94;
+    this.feudVoiceEl = a;
+
+    let finished = false;
+    const done = () => {
+      if (finished) return;
+      finished = true;
+      if (this.feudVoiceEl === a) this.feudVoiceEl = null;
+      this.duckMusic(false, 'feud-host', 550);
+      if (onEnd) onEnd(audioEvt);
+    };
+    a.onended = done;
+    a.onerror = done;
+
+    const startPlayback = () => {
+      if (this.feudVoiceEl !== a || finished || this.isSantaLiveActive()) {
+        done();
+        return;
+      }
+      this.duckMusic(true, 'feud-host', 220);
+      a.play()
+        .then(() => {
+          if (!finished && onStart) onStart(audioEvt);
+        })
+        .catch(() => {
+          done();
+        });
+    };
+
+    const targetServerMs = Number(audioEvt.startAtServerMs) || 0;
+    const delayMs = targetServerMs > 0 ? Math.max(0, Math.min(600, targetServerMs - estServerNow)) : 0;
+    if (delayMs > 25) {
+      this.feudVoiceTimer = setTimeout(() => {
+        this.feudVoiceTimer = null;
+        startPlayback();
+      }, delayMs);
+    } else {
+      startPlayback();
+    }
+    return true;
+  }
+
   async playFeudVoice(text, voiceKey = 'star', { onStart = null, onEnd = null } = {}) {
     if (this.muted || !text) return;
+    if (!this.ttsEnabled) return;
+    if (this.isSantaLiveActive()) return;
     const cleanText = String(text).trim().slice(0, 260);
     if (!cleanText) return;
 
+    this.stopAnnouncement();
+    this.stopGuideVoice();
     this.stopFeudVoice();
 
-    const cacheKey = `${voiceKey}:${cleanText}`;
     const controller = new AbortController();
     this.feudVoiceAbort = controller;
 
     try {
-      let url = this.feudVoiceCache.get(cacheKey);
-      if (!url) {
-        const res = await fetch('/api/tts/announce', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          signal: controller.signal,
-          body: JSON.stringify({ text: cleanText, voiceKey }),
-        });
-        if (!res.ok) return;
-        const blob = await res.blob();
-        if (controller.signal.aborted) return;
-        url = URL.createObjectURL(blob);
-        if (this.feudVoiceCache.size >= 50) {
-          const oldest = this.feudVoiceCache.keys().next().value;
-          const oldUrl = this.feudVoiceCache.get(oldest);
-          if (oldUrl) URL.revokeObjectURL(oldUrl);
-          this.feudVoiceCache.delete(oldest);
-        }
-        this.feudVoiceCache.set(cacheKey, url);
+      const url = await this.fetchTtsUrl(cleanText, voiceKey, controller.signal);
+      if (!url || controller.signal.aborted || this.isSantaLiveActive()) {
+        if (onEnd) onEnd();
+        return;
       }
 
-      if (controller.signal.aborted) return;
-      this.duckMusic(true);
+      this.duckMusic(true, 'feud-host', 220);
       const a = new Audio(url);
       this.feudVoiceEl = a;
       a.volume = 0.92;
@@ -535,7 +1307,7 @@ class HolidayAudio {
         if (finished) return;
         finished = true;
         if (this.feudVoiceEl === a) this.feudVoiceEl = null;
-        this.duckMusic(false);
+        this.duckMusic(false, 'feud-host', 550);
         if (onEnd) onEnd();
       };
       a.onended = done;
@@ -543,15 +1315,15 @@ class HolidayAudio {
       if (onStart) onStart(cleanText);
       await a.play().catch(done);
     } catch (_) {
-      this.duckMusic(false);
+      this.duckMusic(false, 'feud-host', 550);
       if (onEnd) onEnd();
     }
   }
 
-  // Iconic bright "DING!" (or #1 Top Answer jackpot chime!) via ElevenLabs SFX v3
   playFeudDing(isTopAnswer = false) {
+    this.pulseFeudSfxPriority(isTopAnswer ? 1100 : 750);
     const key = isTopAnswer ? 'feudTopAnswer' : 'feudDing';
-    this.playSfx(key, isTopAnswer ? 0.84 : 0.78, () => {
+    this.playSfx(key, isTopAnswer ? 0.9 : 0.84, () => {
       this.playTone(987.77, 0.42, 0, 0.16, 'triangle');
       this.playTone(1318.51, 0.55, 0.055, 0.18, 'triangle');
       if (isTopAnswer) {
@@ -561,9 +1333,9 @@ class HolidayAudio {
     });
   }
 
-  // Classic harsh TV game-show "BZZZT!" red-X strike horn
   playFeudStrike() {
-    this.playSfx('feudStrike', 0.84, () => {
+    this.pulseFeudSfxPriority(850);
+    this.playSfx('feudStrike', 0.9, () => {
       const ctx = this.ensureContext();
       if (!ctx) return;
       const now = ctx.currentTime;
@@ -589,9 +1361,9 @@ class HolidayAudio {
     });
   }
 
-  // Dramatic Face-Off podium buzzer slam!
   playFeudBuzz() {
-    this.playSfx('feudBuzz', 0.84, () => {
+    this.pulseFeudSfxPriority(750);
+    this.playSfx('feudBuzz', 0.9, () => {
       const ctx = this.ensureContext();
       if (!ctx) return;
       const now = ctx.currentTime;
@@ -611,9 +1383,9 @@ class HolidayAudio {
     });
   }
 
-  // Fast Money duplicate answer "UH-UH!" double-honk
   playFeudDuplicate() {
-    this.playSfx('feudDuplicate', 0.84, () => {
+    this.pulseFeudSfxPriority(700);
+    this.playSfx('feudDuplicate', 0.88, () => {
       const ctx = this.ensureContext();
       if (!ctx) return;
       [0, 0.2].forEach((offset, step) => {
@@ -633,32 +1405,31 @@ class HolidayAudio {
     });
   }
 
-  // Fast Money studio countdown clock tick
   playFeudTick(urgent = false) {
-    this.playSfx('feudTick', urgent ? 0.65 : 0.42, () => {
+    this.playSfx('feudTick', urgent ? 0.72 : 0.48, () => {
       this.playTone(urgent ? 1046.5 : 740, 0.06, 0, urgent ? 0.1 : 0.06, 'sine');
     });
   }
 
-  // Warm 1960s studio audience applause & cheer burst!
   playFeudApplause() {
-    this.playSfx('feudApplause', 0.66, () => {
+    this.pulseFeudSfxPriority(1200);
+    this.playSfx('feudApplause', 0.76, () => {
       this.playGiggleChime();
     });
   }
 
-  // Steal / Board Cleared / Round Win brass fanfare + crowd applause!
   playFeudRoundWin() {
-    this.playSfx('feudRoundWin', 0.84, () => {
+    this.pulseFeudSfxPriority(1800);
+    this.playSfx('feudRoundWin', 0.9, () => {
       const chord = [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98];
       chord.forEach((n, i) => this.playTone(n, 0.52, i * 0.075, 0.13, 'triangle'));
       this.playSleighBells(0.25);
     });
   }
 
-  // Grand Championship Trophy Fanfare!
   playFeudVictory() {
-    this.playSfx('feudVictory', 0.88, () => {
+    this.pulseFeudSfxPriority(2400);
+    this.playSfx('feudVictory', 0.92, () => {
       const fanfare = [
         [523.25, 0], [659.25, 0.1], [783.99, 0.2], [1046.5, 0.32],
         [783.99, 0.48], [1046.5, 0.6], [1318.51, 0.72], [1567.98, 0.86],

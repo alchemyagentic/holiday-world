@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>🎄 Community Christmas Tree — Holiday World</title>
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>"
+    />
+    <link rel="stylesheet" href="/css/family-ux.css?v=1" />
+    <link rel="stylesheet" href="/css/family-tree.css?v=1" />
+    <link rel="stylesheet" href="/css/scavenger-hunt.css?v=1" />
+  </head>
+  <body>
+    <canvas id="ft-snow-canvas" aria-hidden="true"></canvas>
+
+    <!-- Always-Visible Universal Village Navigation (Auto-hides cleanly in Big Screen TV mode) -->
+    <header class="ft-topbar" role="banner">
+      <nav class="ft-nav-group" aria-label="Holiday World Navigation">
+        <a id="ft-nav-home" class="ft-nav-btn" href="/">🏠 Home</a>
+        <a id="ft-nav-village" class="ft-nav-btn is-pine" href="#">🎄 Live Village</a>
+        <a id="ft-nav-book" class="ft-nav-btn ft-hide-xs" href="#">📖 Picture Book</a>
+      </nav>
+      <div class="ft-nav-group">
+        <button id="ft-nav-passport" class="ft-nav-btn is-gold" type="button">📘 Passport <span data-scav-count>0/26</span></button>
+        <button id="ft-nav-everyone" class="ft-nav-btn is-gold" type="button">👨‍👩‍👧‍👦 Everyone</button>
+        <button id="ft-nav-invite" class="ft-nav-btn" type="button">📣 Invite</button>
+        <button id="ft-nav-music" class="ft-nav-btn" type="button" aria-pressed="false">🎵 Music</button>
+        <button id="ft-nav-tv" class="ft-nav-btn ft-hide-xs" type="button">📺 TV Mode</button>
+        <button id="ft-nav-help" class="ft-nav-btn" type="button">❓ Help</button>
+      </div>
+    </header>
+
+    <main class="ft-shell">
+      <!-- Header + Live Counts + Year Selector -->
+      <section class="ft-hero-head">
+        <div class="ft-hero-title-wrap">
+          <h1 id="ft-page-title">🎄 Community Christmas Tree</h1>
+          <p class="ft-hero-inscription">
+            <strong>Christmas 2026</strong> • <em>Decorated together, near and far.</em>
+          </p>
+          <p class="ft-hero-sub">
+            Hang a handmade ornament from anywhere in the world, leave a holiday message in your own voice, and come
+            back to hear it together for years to come.
+          </p>
+        </div>
+        <div class="ft-hero-stats">
+          <span id="ft-stat-ornaments" class="ft-stat-pill">🎄 0 ornaments</span>
+          <span id="ft-stat-voices" class="ft-stat-pill">🎙️ 0 voice messages</span>
+          <label for="ft-year-select" class="is-hidden">Tree Year</label>
+          <select id="ft-year-select" class="ft-year-select" aria-label="Choose Christmas Tree Year">
+            <option value="2026">Christmas 2026</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Above-the-fold Primary Actions -->
+      <section class="ft-primary-bar" aria-label="Christmas Tree Actions">
+        <button id="btn-make-ornament" class="ft-cta-btn ft-cta-primary" type="button">
+          🎄 Make My Christmas Ornament
+        </button>
+        <button id="btn-find-my-ornament" class="ft-cta-btn ft-cta-gold" type="button">
+          🔍 Find My Ornament
+        </button>
+        <button id="btn-memories-mode" class="ft-cta-btn ft-cta-pine" type="button">
+          🎬 Christmas Memories
+        </button>
+        <button id="btn-jump-gallery" class="ft-cta-btn ft-cta-soft" type="button">
+          📚 Browse All Ornaments
+        </button>
+        <button id="btn-save-tree-photo" class="ft-cta-btn ft-cta-soft" type="button">
+          📸 Save Tree Photo
+        </button>
+        <a id="btn-admin-backup" class="ft-cta-btn ft-cta-soft is-hidden" href="#">
+          ⬇️ Host Backup ZIP
+        </a>
+      </section>
+
+      <!-- =================================================================
+           THE LIVING SHARED COMMUNITY CHRISTMAS TREE STAGE
+           ================================================================= -->
+      <section class="ft-stage-card" aria-label="Interactive Shared Community Christmas Tree">
+        <div class="ft-stage-toolbar">
+          <div class="ft-side-tabs" role="tablist" aria-label="Tree Sides">
+            <button type="button" class="ft-side-tab is-active" data-side="front" role="tab" aria-selected="true">
+              🎄 Village Front <span class="ft-side-count" data-side-count="front">(0)</span>
+            </button>
+            <button type="button" class="ft-side-tab" data-side="fireside" role="tab" aria-selected="false">
+              🔥 Fireside Side <span class="ft-side-count" data-side-count="fireside">(0)</span>
+            </button>
+            <button type="button" class="ft-side-tab" data-side="starlight" role="tab" aria-selected="false">
+              ✨ Starlight Side <span class="ft-side-count" data-side-count="starlight">(0)</span>
+            </button>
+          </div>
+          <div class="ft-stage-controls-right">
+            <button id="btn-lights-mode" class="ft-mini-ctrl" type="button" title="Switch Christmas tree lights">
+              ✨ Multicolor Lights
+            </button>
+            <button id="btn-zoom-out" class="ft-mini-ctrl" type="button" aria-label="Zoom out">−</button>
+            <button id="btn-zoom-reset" class="ft-mini-ctrl" type="button">100%</button>
+            <button id="btn-zoom-in" class="ft-mini-ctrl" type="button" aria-label="Zoom in">+</button>
+          </div>
+        </div>
+
+        <div id="ft-tree-viewport" class="ft-tree-viewport">
+          <div class="ft-tree-backdrop" aria-hidden="true"></div>
+          <div class="ft-tree-vignette" aria-hidden="true"></div>
+
+          <div id="ft-tree-world" class="ft-tree-world">
+            <div id="ft-tree-canvas-frame" class="ft-tree-canvas-frame">
+              <!-- Handcrafted Layered Evergreen Tree SVG with Illuminated Star, Garlands, Lights & Presents -->
+              <svg
+                class="ft-tree-svg"
+                viewBox="0 0 1000 1040"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+              >
+                <defs>
+                  <radialGradient id="starAura" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#fff4bf" stop-opacity="0.95" />
+                    <stop offset="45%" stop-color="#f2c15a" stop-opacity="0.45" />
+                    <stop offset="100%" stop-color="#f2c15a" stop-opacity="0" />
+                  </radialGradient>
+                  <linearGradient id="boughDark" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#1d653c" />
+                    <stop offset="65%" stop-color="#104427" />
+                    <stop offset="100%" stop-color="#082817" />
+                  </linearGradient>
+                  <linearGradient id="boughMid" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#257849" />
+                    <stop offset="65%" stop-color="#14502f" />
+                    <stop offset="100%" stop-color="#0a2e1a" />
+                  </linearGradient>
+                  <linearGradient id="trunkGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#3c2210" />
+                    <stop offset="45%" stop-color="#6b3e1f" />
+                    <stop offset="100%" stop-color="#2f1809" />
+                  </linearGradient>
+                  <linearGradient id="skirtGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#9e1b29" />
+                    <stop offset="100%" stop-color="#5e0d17" />
+                  </linearGradient>
+                  <linearGradient id="goldGarland" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#c9902a" />
+                    <stop offset="50%" stop-color="#fce29a" />
+                    <stop offset="100%" stop-color="#b87e1e" />
+                  </linearGradient>
+                </defs>
+
+                <!-- Warm Tree Skirt & Trunk -->
+                <ellipse cx="500" cy="942" rx="295" ry="52" fill="url(#skirtGrad)" stroke="#e8bd5a" stroke-width="5" />
+                <ellipse cx="500" cy="944" rx="255" ry="38" fill="none" stroke="rgba(255,235,175,0.45)" stroke-width="2" stroke-dasharray="10 8" />
+                <rect x="458" y="810" width="84" height="128" rx="12" fill="url(#trunkGrad)" />
+
+                <!-- 6 Layered Handcrafted Evergreen Bough Tiers (widening organically toward base) -->
+                <path d="M500 590 C610 660 760 760 845 842 Q760 886 675 858 Q590 896 500 864 Q410 896 325 858 Q240 886 155 842 C240 760 390 660 500 590 Z" fill="url(#boughDark)" stroke="rgba(215,240,228,0.22)" stroke-width="3" />
+                <path d="M500 475 C600 545 730 638 802 722 Q718 764 640 738 Q568 770 500 742 Q432 770 360 738 Q282 764 198 722 C270 638 400 545 500 475 Z" fill="url(#boughMid)" stroke="rgba(225,245,235,0.24)" stroke-width="3" />
+                <path d="M500 366 C586 432 692 518 746 600 Q672 636 604 614 Q548 642 500 618 Q452 642 396 614 Q328 636 254 600 C308 518 414 432 500 366 Z" fill="url(#boughDark)" stroke="rgba(225,245,235,0.24)" stroke-width="3" />
+                <path d="M500 266 C570 326 650 402 690 478 Q628 510 572 490 Q532 512 500 492 Q468 512 428 490 Q372 510 310 478 C350 402 430 326 500 266 Z" fill="url(#boughMid)" stroke="rgba(235,248,242,0.26)" stroke-width="3" />
+                <path d="M500 182 C552 236 608 298 636 364 Q584 392 544 374 Q518 390 500 376 Q482 390 456 374 Q416 392 364 364 C392 298 448 236 500 182 Z" fill="url(#boughDark)" stroke="rgba(240,250,248,0.28)" stroke-width="3" />
+                <path d="M500 116 C538 164 574 214 592 268 Q554 290 500 278 Q446 290 408 268 C426 214 462 164 500 116 Z" fill="url(#boughMid)" stroke="rgba(245,252,255,0.34)" stroke-width="3" />
+
+                <!-- Golden Beaded Garlands draped gracefully across tiers -->
+                <path d="M412 264 Q500 312 588 264" fill="none" stroke="url(#goldGarland)" stroke-width="6" stroke-linecap="round" opacity="0.82" />
+                <path d="M366 362 Q500 424 634 362" fill="none" stroke="url(#goldGarland)" stroke-width="7" stroke-linecap="round" opacity="0.82" />
+                <path d="M314 476 Q500 546 686 476" fill="none" stroke="url(#goldGarland)" stroke-width="8" stroke-linecap="round" opacity="0.82" />
+                <path d="M258 598 Q500 676 742 598" fill="none" stroke="url(#goldGarland)" stroke-width="9" stroke-linecap="round" opacity="0.82" />
+                <path d="M204 720 Q500 804 796 720" fill="none" stroke="url(#goldGarland)" stroke-width="9" stroke-linecap="round" opacity="0.82" />
+
+                <!-- Illuminated Heirloom Star Topper -->
+                <circle class="ft-star-glow" cx="500" cy="96" r="96" fill="url(#starAura)" />
+                <polygon
+                  points="500,32 518,74 564,78 529,108 540,152 500,128 460,152 471,108 436,78 482,74"
+                  fill="#ffe89e"
+                  stroke="#fff8dc"
+                  stroke-width="4"
+                />
+                <polygon
+                  points="500,52 511,80 540,83 518,101 525,130 500,114 475,130 482,101 460,83 489,80"
+                  fill="#fff8dc"
+                />
+
+                <!-- Twinkling Christmas Lights Group (populated dynamically for crisp distribution) -->
+                <g id="ft-svg-lights"></g>
+
+                <!-- Handcrafted Miniature Wrapped Presents at the Base -->
+                <g opacity="0.96">
+                  <rect x="275" y="882" width="76" height="62" rx="8" fill="#b91c2c" stroke="#f4d077" stroke-width="3" />
+                  <rect x="307" y="882" width="12" height="62" fill="#f4d077" />
+                  <rect x="275" y="906" width="76" height="12" fill="#f4d077" />
+
+                  <rect x="366" y="898" width="64" height="54" rx="8" fill="#176942" stroke="#f6d88a" stroke-width="3" />
+                  <rect x="392" y="898" width="12" height="54" fill="#d92b3a" />
+                  <rect x="366" y="918" width="64" height="11" fill="#d92b3a" />
+
+                  <rect x="572" y="892" width="78" height="60" rx="8" fill="#1e4e73" stroke="#f4d077" stroke-width="3" />
+                  <rect x="605" y="892" width="12" height="60" fill="#f4d077" />
+                  <rect x="572" y="916" width="78" height="11" fill="#f4d077" />
+
+                  <rect x="664" y="878" width="66" height="68" rx="8" fill="#9c2138" stroke="#fff0c4" stroke-width="3" />
+                  <rect x="691" y="878" width="12" height="68" fill="#fff0c4" />
+                  <rect x="664" y="906" width="66" height="11" fill="#fff0c4" />
+                </g>
+              </svg>
+
+              <!-- Interactive Hanging Ornaments Layer -->
+              <div id="ft-ornaments-layer" class="ft-ornaments-layer" role="region" aria-label="Hanging community ornaments"></div>
+
+              <!-- Engraved Brass Heirloom Plaque -->
+              <div class="ft-tree-plaque" aria-label="Holiday World Community Tree, Christmas 2026, Decorated together, near and far.">
+                <div class="ft-plaque-title">Holiday World Community Tree</div>
+                <div id="ft-plaque-year" class="ft-plaque-year">Christmas 2026</div>
+                <div class="ft-plaque-sub">Decorated together, near and far.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Warm First-Ornament Prompt when side/tree is empty -->
+          <div id="ft-empty-prompt" class="ft-empty-prompt is-hidden">
+            <p id="ft-empty-text">Be the first to hang an ornament on this side of our Community Christmas Tree!</p>
+            <button id="btn-empty-make" class="ft-cta-btn ft-cta-primary" type="button" style="min-height:40px;padding:8px 16px;font-size:14px">
+              🎄 Hang the First Ornament
+            </button>
+          </div>
+
+          <!-- Christmas Memories Slideshow Controls (only when user explicitly starts Memories Mode) -->
+          <div id="ft-memories-bar" class="ft-memories-bar is-hidden" role="region" aria-label="Christmas Memories Showcase">
+            <span id="ft-memories-status" class="ft-memories-copy">🎬 Christmas Memories Showcase</span>
+            <button id="btn-mem-prev" class="ft-mini-ctrl" type="button">← Prev</button>
+            <button id="btn-mem-next" class="ft-mini-ctrl" type="button">Next →</button>
+            <button id="btn-mem-stop" class="ft-mini-ctrl is-active" type="button">✕ Stop</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Big Screen TV Floating Corner Elements (Shown only in ?tv=1 mode) -->
+      <div class="ft-tv-corner-title" aria-hidden="true">
+        <h2 id="ft-tv-title">🎄 Community Christmas Tree</h2>
+        <div id="ft-tv-year" style="font-size:13px;font-weight:800;color:#fae3a2;margin-top:2px">Christmas 2026 • Decorated together, near and far.</div>
+        <p id="ft-tv-counts">0 ornaments • 0 Christmas voice messages</p>
+      </div>
+      <div id="ft-tv-qr-card" class="ft-tv-qr-card">
+        <img id="ft-tv-qr-img" src="" alt="Scan with your phone to hang an ornament on our Christmas tree" />
+        <div class="ft-tv-qr-copy">
+          <strong>📱 Hang Your Ornament</strong>
+          <span>Scan on your phone to decorate the tree live!</span>
+          <button id="btn-tv-hide-qr" class="ft-mini-ctrl" type="button" style="margin-top:4px;min-height:26px;font-size:11px">Hide QR</button>
+        </div>
+      </div>
+
+      <!-- =================================================================
+           ACCESSIBLE SEARCH, FILTERS & FULL ORNAMENT GALLERY
+           ================================================================= -->
+      <section id="ft-browse-section" class="ft-browse-card" aria-label="Browse all ornaments">
+        <div class="ft-browse-top">
+          <h2>📚 Ornament Gallery</h2>
+          <span id="ft-gallery-count" style="font-size:13px;color:var(--ft-muted);font-weight:700">Showing 0 ornaments</span>
+        </div>
+
+        <div class="ft-search-row">
+          <input
+            id="ft-search-input"
+            class="ft-search-input"
+            type="search"
+            placeholder="Search by name, household, or message…"
+            aria-label="Search ornaments by name, household, or message"
+          />
+          <div class="ft-filter-chips" role="group" aria-label="Filter ornaments">
+            <button type="button" class="ft-chip is-active" data-filter="all">🎄 All</button>
+            <button type="button" class="ft-chip" data-filter="audio">🎙️ Voice Messages</button>
+            <button type="button" class="ft-chip" data-filter="memorial">🕯️ In Loving Memory</button>
+            <button type="button" class="ft-chip" data-filter="new">✨ Newest</button>
+            <button type="button" class="ft-chip" data-filter="mine">⭐ Mine</button>
+          </div>
+        </div>
+
+        <div id="ft-gallery-grid" class="ft-gallery-grid"></div>
+      </section>
+
+      <!-- =================================================================
+           EARNED SCAVENGER KEEPSAKES & COLLABORATIVE TREE LIGHTING
+           ================================================================= -->
+      <section id="ft-earned-shelf" class="ft-earned-shelf" aria-label="Earned Scavenger Hunt Keepsakes">
+        <div id="ft-tree-lighting-banner" class="ft-tree-lighting-banner">
+          <div>
+            <div style="font-weight:800;font-size:15px;color:#fae3a2">✨ Collaborative Tree Lighting &amp; Village Scavenger Hunt</div>
+            <div id="ft-lighting-sub" style="font-size:13px;color:#dce9e1;margin-top:2px">
+              Explore all 13 village places together to unlock 4 Earned Location Keepsakes and light up our Community Tree!
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+            <button id="btn-open-tree-passport" class="ft-mini-ctrl" type="button" style="min-height:40px;padding:6px 14px">
+              📘 Open Village Passport (<span data-scav-count>0/26</span>)
+            </button>
+            <button id="btn-tree-lighting-celebrate" class="scav-lighting-btn" type="button" disabled>
+              🎄 Tree Lighting (10 discoveries to unlock)
+            </button>
+          </div>
+        </div>
+
+        <div class="ft-earned-shelf-head">
+          <div>
+            <h2>🏆 Earned Discovery Keepsakes (<span id="ft-earned-count">0</span> of 4)</h2>
+            <p style="margin:3px 0 0;font-size:13px;color:#cde0d6">
+              Unlocked collectively by finishing each Scavenger Hunt region — kept clearly separate from your personal ornaments &amp; voice messages above.
+            </p>
+          </div>
+          <span class="ft-earned-pill">🏆 Earned Across 13 Village Places</span>
+        </div>
+        <div id="ft-earned-grid" class="scav-earned-grid"></div>
+      </section>
+    </main>
+
+    <!-- =================================================================
+         ORNAMENT MEMORY DETAIL MODAL (Enlarged View + Voice Playback)
+         ================================================================= -->
+    <div id="ft-detail-modal" class="ft-modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="ft-detail-heading">
+      <div id="ft-detail-dialog" class="ft-dialog">
+        <div class="ft-dialog-head">
+          <h2 id="ft-detail-heading">🎄 Ornament Memory</h2>
+          <button id="ft-detail-close" class="ft-close-btn" type="button" aria-label="Close memory">✕</button>
+        </div>
+
+        <div class="ft-detail-body">
+          <div class="ft-detail-visual">
+            <canvas id="ft-detail-canvas" class="ft-detail-canvas"></canvas>
+            <span id="ft-detail-side-pill" class="ft-gal-pill" style="margin-top:6px">🎄 Village Front</span>
+            <button id="btn-detail-orig-drawing" class="ft-gal-pill is-hidden" type="button" style="margin-top:6px;cursor:pointer;border:1.5px solid #e8bd5a;background:rgba(16,38,62,0.9);color:#fae5aa;font-weight:800">
+              🎨 View Original Drawing
+            </button>
+          </div>
+
+          <div>
+            <div id="ft-detail-mem-tag" class="ft-detail-mem-tag is-hidden">🕯️ In Loving Memory</div>
+            <h3 id="ft-detail-title" class="ft-detail-title">Name</h3>
+            <div id="ft-detail-meta" class="ft-detail-meta">Christmas 2026</div>
+
+            <blockquote id="ft-detail-quote" class="ft-detail-quote is-hidden"></blockquote>
+
+            <!-- Private Voice Memory Player (ducks background music automatically!) -->
+            <div id="ft-voice-player" class="ft-voice-player is-hidden">
+              <button id="btn-voice-play" class="ft-voice-play-btn" type="button">
+                ▶ Listen to My Christmas Message
+              </button>
+              <div class="ft-voice-progress-wrap">
+                <div class="ft-voice-bar">
+                  <div id="ft-voice-bar-fill" class="ft-voice-bar-fill"></div>
+                </div>
+                <span id="ft-voice-time" class="ft-voice-time">0:00 / 0:00</span>
+              </div>
+              <audio id="ft-voice-audio" preload="metadata" playsinline></audio>
+            </div>
+
+            <!-- Tasteful optional quiet candle button ONLY on Memorial Ornaments -->
+            <div id="ft-mem-candle-wrap" class="is-hidden" style="margin-bottom:12px">
+              <button id="btn-mem-light-candle" class="ft-mini-ctrl" type="button" style="min-height:40px;padding:6px 14px;font-size:13px">
+                🕯️ Light a Quiet Remembrance Candle
+              </button>
+            </div>
+
+            <div class="ft-detail-actions">
+              <button id="btn-detail-prev" class="ft-mini-ctrl" type="button">← Previous</button>
+              <button id="btn-detail-next" class="ft-mini-ctrl" type="button">Next →</button>
+              <button id="btn-detail-locate" class="ft-mini-ctrl" type="button">📍 Locate on Tree</button>
+              <button id="btn-detail-download" class="ft-mini-ctrl" type="button">⬇️ Save Keepsake Card</button>
+            </div>
+
+            <div id="ft-detail-owner-bar" class="ft-detail-actions is-hidden" style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(232,189,90,0.2)">
+              <button id="btn-detail-edit" class="ft-mini-ctrl" type="button">✏️ Edit / Replace Message</button>
+              <button id="btn-detail-delete" class="ft-mini-ctrl" type="button" style="border-color:#e56b6f;color:#ffb4b7">🗑️ Remove Ornament</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================
+         4-STEP MOBILE-FIRST ORNAMENT STUDIO MODAL
+         ================================================================= -->
+    <div id="ft-studio-modal" class="ft-modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="ft-studio-heading">
+      <div class="ft-dialog">
+        <div class="ft-dialog-head">
+          <h2 id="ft-studio-heading">🎄 Make My Christmas Ornament</h2>
+          <button id="ft-studio-close" class="ft-close-btn" type="button" aria-label="Close Ornament Studio">✕</button>
+        </div>
+
+        <div class="ft-stepper" aria-label="Ornament Creation Steps">
+          <div class="ft-step-pill is-active" data-step-pill="1">1. Choose Style</div>
+          <div class="ft-step-pill" data-step-pill="2">2. Make It Yours</div>
+          <div class="ft-step-pill" data-step-pill="3">3. Message</div>
+          <div class="ft-step-pill" data-step-pill="4">4. Preview &amp; Hang</div>
+        </div>
+
+        <!-- STEP 1: Choose Handcrafted Ornament Template (14 Festive + 7 Memorial) -->
+        <div id="ft-step-1" class="ft-step-pane">
+          <div class="ft-cat-tabs" role="tablist">
+            <button id="ft-cat-festive" class="ft-cat-tab is-active" type="button">🎄 Festive Ornaments (14)</button>
+            <button id="ft-cat-memorial" class="ft-cat-tab" type="button">🕯️ In Loving Memory (7)</button>
+          </div>
+          <p id="ft-step1-hint" style="margin:0 0 10px;font-size:13px;color:var(--ft-muted)">
+            Pick a handcrafted ornament style — no AI generation or character required!
+          </p>
+          <div id="ft-template-grid" class="ft-template-grid"></div>
+        </div>
+
+        <!-- STEP 2: Personalize (Photo / Miniature / Name / Household / Colors / Pattern) -->
+        <div id="ft-step-2" class="ft-step-pane is-hidden">
+          <div class="ft-two-col">
+            <div class="ft-field">
+              <label for="ft-inp-title">Name on Ornament *</label>
+              <input id="ft-inp-title" class="ft-input" type="text" maxlength="64" placeholder="e.g. Barnaby, Clara, Biscuit" />
+            </div>
+            <div class="ft-field">
+              <label for="ft-inp-household">Family / Household (optional)</label>
+              <input id="ft-inp-household" class="ft-input" type="text" maxlength="48" placeholder="e.g. Gingerbread Lane, Alpine Chalet" />
+            </div>
+          </div>
+
+          <div id="ft-memorial-fields" class="ft-two-col is-hidden">
+            <div class="ft-field">
+              <label for="ft-inp-dedication">Dedication (optional)</label>
+              <input id="ft-inp-dedication" class="ft-input" type="text" maxlength="120" placeholder="e.g. Always in our hearts at Christmas" />
+            </div>
+            <div class="ft-field">
+              <label for="ft-inp-years">Years (optional)</label>
+              <input id="ft-inp-years" class="ft-input" type="text" maxlength="40" placeholder="e.g. 1934 – 2019" />
+            </div>
+          </div>
+
+          <div class="ft-field">
+            <label>Add a Photo or Village Miniature (optional)</label>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+              <label class="ft-mini-ctrl" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer">
+                📸 Upload a Photo
+                <input id="ft-inp-photo" type="file" accept="image/jpeg,image/png,image/webp" style="display:none" />
+              </label>
+              <button id="btn-clear-photo" class="ft-mini-ctrl" type="button">✨ Name &amp; Design Only</button>
+              <span id="ft-photo-status" style="font-size:12px;color:var(--ft-gold-bright);align-self:center"></span>
+            </div>
+            <div id="ft-char-picker-row" class="ft-char-picker-row" aria-label="Pick an existing village miniature"></div>
+          </div>
+
+          <div class="ft-two-col">
+            <div class="ft-field">
+              <label>Ornament Color</label>
+              <div id="ft-color-swatches" class="ft-swatch-row"></div>
+            </div>
+            <div class="ft-field">
+              <label for="ft-inp-pattern">Decorative Trim</label>
+              <select id="ft-inp-pattern" class="ft-input"></select>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3: Add a Written or Recorded Voice Christmas Message (Optional) -->
+        <div id="ft-step-3" class="ft-step-pane is-hidden">
+          <div class="ft-msg-choice-grid" role="group" aria-label="Choose how to add a Christmas message">
+            <button type="button" class="ft-msg-choice is-selected" data-msg-mode="write">
+              ✍️ Write a Christmas Message
+            </button>
+            <button type="button" class="ft-msg-choice" data-msg-mode="record">
+              🎙️ Record a Voice Message
+            </button>
+            <button type="button" class="ft-msg-choice" data-msg-mode="skip">
+              🎄 Just Hang My Ornament
+            </button>
+          </div>
+
+          <!-- Written Message Pane -->
+          <div id="ft-pane-write" class="ft-field">
+            <label for="ft-inp-message">Your Holiday Note (shown when visitors tap your ornament)</label>
+            <textarea
+              id="ft-inp-message"
+              class="ft-textarea"
+              maxlength="420"
+              placeholder="Write a warm holiday wish, favorite memory from this year, or hello to everyone…"
+            ></textarea>
+          </div>
+
+          <!-- Voice Recording Pane -->
+          <div id="ft-pane-record" class="ft-rec-box is-hidden">
+            <div id="ft-rec-heading" style="font-weight:900;font-size:16px;color:var(--ft-gold-bright)">
+              🎙️ Record a Christmas Message in Your Own Voice
+            </div>
+            <p id="ft-rec-sub" style="margin:4px 0 8px;font-size:13px;color:var(--ft-muted)">
+              Aim for 15–30 seconds (up to 60 seconds). Save a warm holiday voice keepsake right inside your ornament!
+            </p>
+
+            <div class="ft-prompt-chips" id="ft-prompt-chips">
+              <button type="button" class="ft-prompt-chip">“Merry Christmas to everyone near and far!”</button>
+              <button type="button" class="ft-prompt-chip">“My favorite holiday memory this year was…”</button>
+              <button type="button" class="ft-prompt-chip">“Sending big holiday hugs from our house!”</button>
+            </div>
+
+            <div id="ft-rec-timer" class="ft-rec-timer">0:00 / 1:00</div>
+            <div id="ft-rec-status" style="font-size:13px;color:var(--ft-cream);margin-bottom:10px">
+              Tap Start Recording whenever you’re ready.
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px">
+              <button id="btn-rec-start" class="ft-cta-btn ft-cta-primary" type="button" style="min-height:44px">
+                🎙️ Start Recording
+              </button>
+              <button id="btn-rec-stop" class="ft-cta-btn ft-cta-gold is-hidden" type="button" style="min-height:44px">
+                ⏹ Stop Recording
+              </button>
+              <button id="btn-rec-retry" class="ft-mini-ctrl is-hidden" type="button">🔄 Record Again</button>
+              <button id="btn-rec-remove" class="ft-mini-ctrl is-hidden" type="button">🗑️ Remove Recording</button>
+            </div>
+
+            <div id="ft-rec-preview-wrap" class="is-hidden" style="margin-top:12px">
+              <audio id="ft-rec-preview-audio" controls playsinline style="width:100%;max-width:380px"></audio>
+              <div style="font-size:12px;color:#8be8b6;margin-top:4px;font-weight:700">
+                ✓ Ready! Listen back above — nothing is saved until you tap Hang It on the Tree in Step 4.
+              </div>
+            </div>
+
+            <div class="ft-privacy-note">
+              🔒 <strong>Private Keepsake:</strong> Your recording stays on your self-hosted Holiday World server,
+              never uploads before you save, and never auto-plays until someone taps your ornament. You or the village
+              host can replace or delete it anytime.
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 4: Full Preview & Branch Selection -->
+        <div id="ft-step-4" class="ft-step-pane is-hidden">
+          <div class="ft-preview-stage">
+            <div class="ft-preview-canvas-wrap">
+              <canvas id="ft-preview-canvas" width="220" height="260" style="width:190px;height:224px"></canvas>
+              <span id="ft-preview-badge" class="ft-gal-pill" style="margin-top:6px">Traditional Glass Ball • 2026</span>
+            </div>
+            <div>
+              <h3 id="ft-preview-title" style="margin:0 0 6px;font-family:Georgia,serif;color:var(--ft-gold-bright);font-size:22px">
+                Your Ornament
+              </h3>
+              <p id="ft-preview-summary" style="margin:0 0 12px;font-size:14px;color:var(--ft-muted);line-height:1.45"></p>
+
+              <div class="ft-field">
+                <label>Where should we hang it?</label>
+                <div style="display:flex;flex-wrap:wrap;gap:6px">
+                  <button type="button" class="ft-chip is-active" data-place-side="auto">✨ Find a lovely spot for me</button>
+                  <button type="button" class="ft-chip" data-place-side="front">🎄 Village Front</button>
+                  <button type="button" class="ft-chip" data-place-side="fireside">🔥 Fireside Side</button>
+                  <button type="button" class="ft-chip" data-place-side="starlight">✨ Starlight Side</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="ft-submit-error" style="margin-top:10px;color:#ff9b9f;font-size:13px;font-weight:800"></div>
+        </div>
+
+        <div class="ft-wizard-footer">
+          <button id="btn-wiz-back" class="ft-mini-ctrl" type="button" style="min-height:44px;padding:8px 16px">← Back</button>
+          <div style="display:flex;gap:8px">
+            <button id="btn-wiz-next" class="ft-cta-btn ft-cta-gold" type="button" style="min-height:44px">Next →</button>
+            <button id="btn-wiz-hang" class="ft-cta-btn ft-cta-primary is-hidden" type="button" style="min-height:44px">
+              ✨ Hang It on Our Family Tree
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Real-Time Arrival / Status Toast -->
+    <div id="ft-live-toast" class="ft-live-toast is-hidden" role="status" aria-live="polite"></div>
+
+    <script src="/js/audio.js?v=8"></script>
+    <script src="/js/family-social.js?v=3"></script>
+    <script src="/js/family-help.js?v=2"></script>
+    <script src="/js/family-tour.js?v=2"></script>
+    <script src="/js/ornament-renderer.js?v=1"></script>
+    <script src="/js/scavenger-hunt.js?v=2"></script>
+    <script src="/js/family-tree.js?v=2"></script>
+  </body>
+</html>

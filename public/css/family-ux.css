@@ -1,0 +1,793 @@
+/* ============================================================================
+   Shared Family UX Styles — Accessibility, Take Me to Everyone, Invite Family,
+   Live Presence Portraits, Show Me Around Tour & Contextual Need Help Drawer
+   Designed for ages 6 to 86: >=48px primary touch targets, 16-18px readable
+   text, strong contrast, warm handcrafted Christmas aesthetic, reduced motion.
+   ============================================================================ */
+
+:root {
+  --fux-cream: #fffaf0;
+  --fux-paper: #f7ebd4;
+  --fux-ink: #1f140d;
+  --fux-ink-soft: #523b2a;
+  --fux-pine: #1a4d34;
+  --fux-pine-dark: #103322;
+  --fux-crimson: #9e1b26;
+  --fux-crimson-dark: #6f1019;
+  --fux-gold: #d9a43d;
+  --fux-gold-soft: #fae4a8;
+  --fux-navy: #14223b;
+  --fux-border: #d5b98b;
+}
+
+/* Global Modal Backdrop & Dialog */
+.fux-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  background: rgba(10, 16, 28, 0.76);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(14px, env(safe-area-inset-top, 0px)) 14px max(18px, env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+}
+
+.fux-backdrop.is-hidden {
+  display: none !important;
+}
+
+.fux-dialog {
+  width: min(560px, 100%);
+  max-height: min(88vh, 780px);
+  overflow-y: auto;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #fffdf8 0%, #f9efdc 100%);
+  border: 2.5px solid var(--fux-gold);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
+  color: var(--fux-ink);
+  padding: 18px 18px 20px;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.45;
+  box-sizing: border-box;
+}
+
+.fux-dialog-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.fux-dialog-title {
+  margin: 0;
+  font-size: clamp(20px, 4.6vw, 24px);
+  font-weight: 900;
+  color: var(--fux-crimson-dark);
+  line-height: 1.2;
+}
+
+.fux-dialog-sub {
+  margin: 4px 0 0;
+  font-size: 15.5px;
+  color: var(--fux-ink-soft);
+}
+
+/* Accessible >=44px Close Button with explicit text label (no tiny icon-only X!) */
+.fux-close-btn {
+  flex: 0 0 auto;
+  min-height: 44px;
+  min-width: 78px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 2px solid var(--fux-border);
+  background: #fffdf8;
+  color: var(--fux-ink);
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.fux-close-btn:hover,
+.fux-close-btn:focus-visible {
+  background: #f3e2c2;
+  border-color: var(--fux-crimson);
+  outline: 3px solid rgba(217, 164, 61, 0.55);
+  outline-offset: 1px;
+}
+
+/* Accessible >=48px Action Buttons */
+.fux-btn {
+  min-height: 48px;
+  padding: 11px 18px;
+  border-radius: 14px;
+  border: 2px solid transparent;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  line-height: 1.25;
+  text-align: center;
+  box-sizing: border-box;
+  transition: transform 0.12s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.fux-btn:focus-visible {
+  outline: 3px solid #f4c860;
+  outline-offset: 2px;
+}
+
+.fux-btn-primary {
+  background: linear-gradient(180deg, #b82330 0%, #86131e 100%);
+  color: #fffdf8;
+  border-color: #f4d382;
+  box-shadow: 0 5px 14px rgba(134, 19, 30, 0.28);
+}
+
+.fux-btn-pine {
+  background: linear-gradient(180deg, #246342 0%, #15402a 100%);
+  color: #fffdf8;
+  border-color: #d6b66f;
+  box-shadow: 0 5px 14px rgba(21, 64, 42, 0.25);
+}
+
+.fux-btn-gold {
+  background: linear-gradient(180deg, #f6d887 0%, #d9a137 100%);
+  color: #24130a;
+  border-color: #fff2cc;
+  box-shadow: 0 4px 12px rgba(130, 88, 12, 0.22);
+}
+
+.fux-btn-cream {
+  background: #fffdf8;
+  color: var(--fux-ink);
+  border-color: var(--fux-border);
+}
+
+.fux-btn-block {
+  width: 100%;
+}
+
+.fux-btn[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Circular Mini Portrait Stack (Live Family Presence) */
+.fux-avatar-row {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fux-avatar-stack {
+  display: inline-flex;
+  align-items: center;
+}
+
+.fux-avatar-dot {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 2px solid #fffdf8;
+  background: linear-gradient(155deg, #20395c 0%, #13223a 100%);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24);
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffe8a3;
+  font-size: 13px;
+  font-weight: 900;
+  margin-left: -8px;
+  flex-shrink: 0;
+}
+
+.fux-avatar-dot:first-child {
+  margin-left: 0;
+}
+
+.fux-avatar-dot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 15%;
+  display: block;
+}
+
+.fux-avatar-more {
+  background: var(--fux-pine);
+  color: #fffaf0;
+  font-size: 11.5px;
+}
+
+.fux-live-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: #2bd46b;
+  box-shadow: 0 0 0 3px rgba(43, 212, 107, 0.24);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* Gathering Cards inside Take Me to Everyone Modal */
+.fux-gathering-hero {
+  border-radius: 18px;
+  background: linear-gradient(160deg, #173426 0%, #10251c 100%);
+  border: 2px solid var(--fux-gold);
+  color: #fffaf0;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+.fux-gathering-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ffe291;
+  margin-bottom: 6px;
+}
+
+.fux-gathering-headline {
+  margin: 0 0 6px;
+  font-size: clamp(19px, 4.4vw, 22px);
+  font-weight: 900;
+  color: #fffdf8;
+  line-height: 1.25;
+}
+
+.fux-gathering-sub {
+  margin: 0 0 12px;
+  font-size: 15px;
+  color: rgba(255, 246, 224, 0.9);
+}
+
+.fux-gathering-people {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.fux-gathering-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fux-gathering-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: 15px;
+  background: #fffdf8;
+  border: 1.5px solid var(--fux-border);
+}
+
+.fux-gathering-row-copy {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.fux-gathering-row-copy strong {
+  display: block;
+  font-size: 16px;
+  color: var(--fux-ink);
+}
+
+.fux-gathering-row-copy small {
+  display: block;
+  font-size: 14px;
+  color: var(--fux-ink-soft);
+}
+
+.fux-solo-card {
+  border-radius: 18px;
+  background: #fffdf8;
+  border: 2px solid var(--fux-border);
+  padding: 16px;
+  text-align: center;
+}
+
+.fux-solo-card h3 {
+  margin: 0 0 6px;
+  font-size: 20px;
+  color: var(--fux-pine-dark);
+}
+
+.fux-solo-card p {
+  margin: 0 0 14px;
+  font-size: 16px;
+  color: var(--fux-ink-soft);
+}
+
+.fux-solo-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Invite Family Modal: Recipient Portrait Picker & Preset Reasons */
+.fux-section-lbl {
+  display: block;
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--fux-crimson-dark);
+  margin: 14px 0 8px;
+}
+
+.fux-recipient-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 8px;
+}
+
+.fux-recipient-btn {
+  min-height: 54px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  border: 2px solid var(--fux-border);
+  background: #fffdf8;
+  color: var(--fux-ink);
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+}
+
+.fux-recipient-btn.is-selected {
+  border-color: var(--fux-pine);
+  background: #e9f7ef;
+  box-shadow: 0 0 0 2px rgba(26, 77, 52, 0.22);
+}
+
+.fux-recipient-btn .fux-check-mark {
+  margin-left: auto;
+  font-size: 16px;
+  color: var(--fux-pine);
+  font-weight: 900;
+}
+
+.fux-reason-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 420px) {
+  .fux-reason-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.fux-reason-btn {
+  min-height: 48px;
+  padding: 9px 12px;
+  border-radius: 13px;
+  border: 2px solid var(--fux-border);
+  background: #fffdf8;
+  color: var(--fux-ink);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fux-reason-btn.is-selected {
+  border-color: var(--fux-crimson);
+  background: #fff1dc;
+  color: var(--fux-crimson-dark);
+  font-weight: 900;
+}
+
+.fux-invite-status {
+  margin-top: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  min-height: 22px;
+  color: var(--fux-pine-dark);
+}
+
+.fux-invite-status.is-error {
+  color: var(--fux-crimson);
+}
+
+/* Warm Incoming Invitation Floating Card (Phone & Desktop — suppressed on clean TV presentation) */
+.fux-invite-toast {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 12500;
+  width: min(440px, calc(100vw - 20px));
+  border-radius: 20px;
+  background: linear-gradient(180deg, #fffdf8 0%, #f8ebd2 100%);
+  border: 3px solid var(--fux-gold);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+  color: var(--fux-ink);
+  padding: 14px 16px;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+.fux-invite-toast.is-hidden {
+  display: none !important;
+}
+
+.fux-invite-toast-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.fux-invite-toast-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  border: 2.5px solid var(--fux-gold);
+  background: #162945;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffe8a3;
+  font-size: 24px;
+  font-weight: 900;
+}
+
+.fux-invite-toast-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 15%;
+}
+
+.fux-invite-toast-thumb {
+  width: 68px;
+  height: 48px;
+  border-radius: 10px;
+  border: 1.5px solid var(--fux-border);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.fux-invite-toast-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.fux-invite-toast-headline {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 900;
+  color: var(--fux-crimson-dark);
+  line-height: 1.28;
+}
+
+.fux-invite-toast-reason {
+  margin: 4px 0 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--fux-pine-dark);
+}
+
+.fux-invite-toast-note {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #fff2cc;
+  border: 1px solid #d5a94e;
+  font-size: 14px;
+  font-weight: 700;
+  color: #4f3107;
+}
+
+.fux-invite-toast-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.fux-invite-toast-actions .fux-btn {
+  flex: 1 1 130px;
+}
+
+/* ============================================================================
+   SHOW ME AROUND — 5-Step Interactive Guided Tour Spotlight
+   ============================================================================ */
+.fux-tour-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 13000;
+  background: rgba(8, 14, 24, 0.72);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px 14px max(22px, env(safe-area-inset-bottom, 0px));
+}
+
+.fux-tour-overlay.is-hidden {
+  display: none !important;
+}
+
+.fux-tour-highlight {
+  position: relative !important;
+  z-index: 13005 !important;
+  box-shadow: 0 0 0 4px #ffe08a, 0 0 0 10px rgba(255, 224, 138, 0.35), 0 12px 30px rgba(0, 0, 0, 0.55) !important;
+  border-radius: 16px;
+}
+
+.fux-tour-card {
+  position: relative;
+  z-index: 13010;
+  width: min(520px, 100%);
+  border-radius: 22px;
+  background: linear-gradient(180deg, #fffdf8 0%, #f8ebd3 100%);
+  border: 3px solid var(--fux-gold);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.62);
+  color: var(--fux-ink);
+  padding: 18px 18px 16px;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+.fux-tour-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.fux-tour-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--fux-pine-dark);
+}
+
+.fux-tour-dots {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.fux-tour-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #d8c3a0;
+}
+
+.fux-tour-dot.is-active {
+  background: var(--fux-crimson);
+  transform: scale(1.25);
+}
+
+.fux-tour-dot.is-done {
+  background: var(--fux-pine);
+}
+
+.fux-tour-title {
+  margin: 0 0 6px;
+  font-size: clamp(20px, 4.6vw, 23px);
+  font-weight: 900;
+  color: var(--fux-crimson-dark);
+  line-height: 1.25;
+}
+
+.fux-tour-body {
+  margin: 0 0 14px;
+  font-size: 16.5px;
+  line-height: 1.5;
+  color: var(--fux-ink);
+}
+
+.fux-tour-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.fux-tour-actions .fux-btn {
+  flex: 1 1 120px;
+}
+
+/* ============================================================================
+   NEED HELP? — Contextual Plain-English Help Drawer
+   ============================================================================ */
+.fux-help-group-title {
+  margin: 14px 0 8px;
+  font-size: 13.5px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--fux-pine-dark);
+}
+
+.fux-help-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fux-help-item {
+  border-radius: 14px;
+  background: #fffdf8;
+  border: 1.5px solid var(--fux-border);
+  overflow: hidden;
+}
+
+.fux-help-item summary {
+  list-style: none;
+  min-height: 48px;
+  padding: 11px 14px;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--fux-ink);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.fux-help-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.fux-help-item summary::after {
+  content: '▾';
+  font-size: 16px;
+  color: var(--fux-crimson);
+  flex-shrink: 0;
+}
+
+.fux-help-item[open] summary::after {
+  content: '▴';
+}
+
+.fux-help-answer {
+  padding: 0 14px 14px;
+  font-size: 15.5px;
+  color: var(--fux-ink-soft);
+  line-height: 1.5;
+}
+
+.fux-help-answer p {
+  margin: 0 0 10px;
+}
+
+/* Live Family Map Presence Cards & Badges (shared across Mobile Map + Desktop Postcard Map) */
+.fux-family-here-card {
+  border-radius: 18px;
+  background: linear-gradient(155deg, #173a29 0%, #10261c 100%);
+  border: 2px solid var(--fux-gold);
+  color: #fffdf8;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+
+.fux-family-here-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.fux-family-here-title {
+  font-size: 15px;
+  font-weight: 900;
+  color: #ffe291;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fux-family-here-body {
+  font-size: 16px;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.fux-family-here-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.fux-family-here-actions .fux-btn {
+  flex: 1 1 140px;
+  min-height: 46px;
+  padding: 9px 12px;
+  font-size: 15px;
+}
+
+.fux-place-presence-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 6px 0 8px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  background: #edf8f1;
+  border: 1.5px solid #9bd1ae;
+  color: #123c26;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.fux-place-presence-strip.is-quiet {
+  background: #f9f3e6;
+  border-color: #dfd0b4;
+  color: #5c4631;
+  font-weight: 700;
+}
+
+.fux-you-are-here-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #9e1b26;
+  color: #fffdf8;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.fux-expand-people-btn {
+  border: 1px solid #9bd1ae;
+  background: #fffdf8;
+  color: #123c26;
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.fux-expanded-names {
+  width: 100%;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #16442c;
+  padding-top: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fux-btn,
+  .fux-tour-dot {
+    transition: none !important;
+  }
+}
