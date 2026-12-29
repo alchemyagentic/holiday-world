@@ -1,0 +1,14 @@
+node_modules
+npm-debug.log*
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+data
+data-demo
+test
+docs
+.github
+*.log
+.DS_Store

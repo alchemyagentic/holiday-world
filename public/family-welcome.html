@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Holiday World — Welcome &amp; Village Entrance</title>
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      name="description"
+      content="A cozy, optional password-protected welcome card and village hub for your self-hosted Holiday World."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>"
+    />
+    <link rel="stylesheet" href="/css/family-welcome.css?v=7" />
+    <link rel="stylesheet" href="/css/family-ux.css?v=1" />
+  </head>
+  <body>
+    <canvas id="fam-snow-canvas" class="fam-snow-canvas" aria-hidden="true"></canvas>
+
+    <main class="fam-shell">
+      <!-- PHASE 1: LOCKED WELCOME CARD + PASSWORD ENTRY -->
+      <section id="fam-locked-view" aria-label="Holiday Welcome Card">
+        <div class="fam-card-header">
+          <div class="fam-seal-pill">
+            <span>🎄</span>
+            <span>Private Holiday World Entrance</span>
+          </div>
+        </div>
+
+        <div class="fam-locked-grid">
+          <article class="fam-letter-card">
+            <div class="fam-scenery-wrap">
+              <img
+                src="/assets/scenes/village.jpg"
+                alt="Snowy handcrafted gingerbread holiday village glowing at twilight"
+              />
+              <div class="fam-scenery-glow" aria-hidden="true"></div>
+              <div class="fam-scenery-caption">
+                <h1 id="fam-card-title">Happy Holidays, everyone!</h1>
+              </div>
+            </div>
+
+            <div class="fam-enter-cta-bar">
+              <button
+                id="btn-fam-enter-jump"
+                class="fam-btn fam-btn-primary fam-enter-jump-btn"
+                type="button"
+                aria-controls="fam-unlock-card"
+              >
+                🎄 Enter Holiday World
+              </button>
+              <span class="fam-enter-cta-hint">Enter the village password below ↓</span>
+            </div>
+
+            <div class="fam-letter-body">
+              <p>Welcome to our private Holiday World village!</p>
+              <p>
+                Turn yourself (or your pets!) into miniature holiday characters, explore snowy streets and cozy indoor
+                rooms, throw snowballs across devices, play Holiday Feud or Santa’s Sketch &amp; Guess, decorate our
+                shared Community Christmas Tree, and sign the Holiday Guestbook.
+              </p>
+              <p>Play straight from your phone, or put the village on your living-room TV and celebrate together.</p>
+              <div class="fam-letter-signoff">
+                Warmest wishes,<br />
+                <span id="fam-card-signed">Your Village Host</span>
+              </div>
+            </div>
+          </article>
+
+          <aside id="fam-unlock-card" class="fam-unlock-card" aria-label="Enter village password">
+            <div class="fam-unlock-badge">🔐 Private Entrance</div>
+            <h2>Step Inside Holiday World</h2>
+            <p class="fam-unlock-sub">
+              Enter your shared village password below — no account or sign-up needed. Works right on your phone,
+              tablet, laptop, or living-room TV.
+            </p>
+
+            <form id="fam-unlock-form" autocomplete="off">
+              <label class="fam-field-label" for="fam-password">Village Password</label>
+              <div class="fam-pw-wrap">
+                <input
+                  id="fam-password"
+                  class="fam-pw-input"
+                  type="password"
+                  placeholder="Enter village password"
+                  autocomplete="current-password"
+                  required
+                />
+                <button
+                  id="fam-pw-toggle"
+                  class="fam-pw-toggle"
+                  type="button"
+                  aria-label="Show or hide password"
+                  title="Show password"
+                >
+                  👁️
+                </button>
+              </div>
+              <p id="fam-pw-hint" class="fam-pw-hint is-hidden"></p>
+
+              <label class="fam-remember-row" for="fam-remember">
+                <input id="fam-remember" type="checkbox" checked />
+                <span>Remember me on this device</span>
+              </label>
+
+              <button id="fam-unlock-btn" class="fam-btn fam-btn-primary" type="submit">
+                🎄 Open Holiday World →
+              </button>
+
+              <div id="fam-unlock-status" class="fam-status" role="status" aria-live="polite"></div>
+            </form>
+
+            <div class="fam-unlock-reassure">
+              <strong>Need the password?</strong> Check your invite note from your village host. Characters, messages,
+              ornaments, and Picture Book keepsakes stay safely behind this door.
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- PHASE 2: UNLOCKED VILLAGE HUB -->
+      <section id="fam-hub-view" class="is-hidden" aria-label="Holiday World Hub">
+        <header class="fam-hub-topbar">
+          <div class="fam-hub-brand">
+            <h1 id="fam-hub-title">🎄 Holiday World</h1>
+            <p id="fam-hub-sub">
+              Celebrate together from one couch or across miles — play right from your phone, or put the village on your
+              living-room TV.
+            </p>
+          </div>
+          <div class="fam-hub-top-actions">
+            <a id="btn-fam-bigscreen" class="fam-btn fam-btn-pine fam-btn-sm fam-hide-phone" href="#">📺 Open Big Screen Mode</a>
+            <button id="btn-fam-tv-setup" class="fam-btn fam-btn-pine fam-btn-sm" type="button">📺 Put on TV</button>
+            <button id="btn-fam-howto" class="fam-btn fam-btn-gold fam-btn-sm" type="button">❓ Need Help?</button>
+            <a id="btn-fam-admin" class="fam-btn fam-btn-ghost fam-btn-sm is-hidden" href="/admin">👑 Host Controls</a>
+            <button id="btn-fam-lock" class="fam-btn fam-btn-ghost fam-btn-sm" type="button">🔒 Lock</button>
+          </div>
+        </header>
+
+        <div id="fam-returning-bar" class="fam-returning-bar is-hidden" role="region" aria-label="Welcome back">
+          <div class="fam-returning-info">
+            <div id="fam-returning-avatar" class="fam-returning-avatar" aria-hidden="true">🎄</div>
+            <div>
+              <strong id="fam-returning-title">Welcome back!</strong>
+              <small id="fam-returning-sub">Jump right back into the village.</small>
+            </div>
+          </div>
+          <div class="fam-returning-actions">
+            <button id="btn-returning-everyone" class="fux-btn fux-btn-gold" type="button">👨‍👩‍👧‍👦 Take Me to Everyone</button>
+            <a id="btn-returning-play" class="fux-btn fux-btn-pine" href="#">🏘️ Jump Back In →</a>
+          </div>
+        </div>
+
+        <nav id="fam-primary-5" class="fam-primary-5 fam-primary-6" aria-label="Primary Village Choices">
+          <a id="p5-find" class="fam-p5-btn is-pine" href="#">
+            <span class="fam-p5-ico" aria-hidden="true">👋</span>
+            <span class="fam-p5-text">
+              <strong>Find Myself</strong>
+              <small>Pick your character and jump straight into the village.</small>
+            </span>
+          </a>
+          <a id="p5-create" class="fam-p5-btn is-crimson" href="#">
+            <span class="fam-p5-ico" aria-hidden="true">✨</span>
+            <span class="fam-p5-text">
+              <strong>Make My Character</strong>
+              <small>Turn a photo into a holiday miniature.</small>
+            </span>
+          </a>
+          <button id="p5-everyone" class="fam-p5-btn is-gold" type="button">
+            <span class="fam-p5-ico" aria-hidden="true">👨‍👩‍👧‍👦</span>
+            <span class="fam-p5-text">
+              <strong>Take Me to Everyone</strong>
+              <small id="p5-everyone-sub">Find where everyone is gathered right now.</small>
+            </span>
+          </button>
+          <a id="p5-play" class="fam-p5-btn" href="#">
+            <span class="fam-p5-ico" aria-hidden="true">🏘️</span>
+            <span class="fam-p5-text">
+              <strong>Visit the Village</strong>
+              <small>Explore Gingerbread Lane, cozy rooms &amp; live activities.</small>
+            </span>
+          </a>
+          <a id="p5-book" class="fam-p5-btn" href="#">
+            <span class="fam-p5-ico" aria-hidden="true">📖</span>
+            <span class="fam-p5-text">
+              <strong>Open Picture Book</strong>
+              <small>Browse portraits, movies, guestbook notes &amp; keepsakes.</small>
+            </span>
+          </a>
+          <button id="p5-tour" class="fam-p5-btn" type="button">
+            <span class="fam-p5-ico" aria-hidden="true">🎄</span>
+            <span class="fam-p5-text">
+              <strong>Show Me Around</strong>
+              <small>A quick guided tour of what you can do.</small>
+            </span>
+          </button>
+        </nav>
+
+        <div class="fam-mission-hero">
+          <article id="fam-card-showcase" class="fam-card-showcase" aria-label="Featured Holiday Card">
+            <div class="fam-card-stage">
+              <video id="fam-card-video" class="fam-card-media is-hidden" muted playsinline loop preload="metadata"></video>
+              <img
+                id="fam-card-still"
+                class="fam-card-media"
+                src="/assets/scenes/village.jpg"
+                alt="Holiday World snowy Christmas village centerpiece"
+              />
+              <button
+                id="btn-card-sound-overlay"
+                class="fam-sound-chip is-hidden"
+                type="button"
+                aria-label="Turn sound on"
+              >
+                🔊 Tap for Sound
+              </button>
+            </div>
+            <div class="fam-card-toolbar">
+              <div class="fam-card-toolbar-top">
+                <strong id="fam-card-heading" class="fam-card-heading">🎄 Village Centerpiece</strong>
+                <div class="fam-card-controls">
+                  <button id="btn-card-sound" class="fam-btn fam-btn-gold fam-btn-sm is-hidden" type="button">🔊 Sound On</button>
+                  <button id="btn-card-replay" class="fam-btn fam-btn-ghost fam-btn-sm is-hidden" type="button">↺ Replay</button>
+                  <button id="btn-card-playpause" class="fam-btn fam-btn-ghost fam-btn-sm is-hidden" type="button">⏸ Pause</button>
+                  <button id="btn-card-still-toggle" class="fam-btn fam-btn-ghost fam-btn-sm is-hidden" type="button">🖼️ Still Card</button>
+                </div>
+              </div>
+              <div id="fam-card-caption" class="fam-card-caption">
+                Happy Holidays from our interactive village!
+              </div>
+            </div>
+          </article>
+
+          <aside id="fam-mission-card" class="fam-mission-card" aria-label="Holiday Village Mission">
+            <div class="fam-mission-eyebrow">
+              <span>VILLAGE CELEBRATION</span>
+              <span aria-hidden="true">🎄 ✨ ❄️</span>
+            </div>
+            <h2>Gather everyone in one holiday world!</h2>
+            <div class="fam-mission-copy">
+              <p>
+                Add your character (and pets!), decorate our shared Community Christmas Tree with ornaments and voice
+                wishes, and play live games together across phones and living-room TVs.
+              </p>
+            </div>
+            <div class="fam-mission-actions">
+              <a id="btn-mission-create" class="fam-btn fam-btn-primary" href="#">
+                ✨ Create My Character
+              </a>
+              <a id="btn-mission-tree" class="fam-btn fam-btn-gold fam-btn-block" href="#">
+                🎄 Decorate Community Tree &amp; Leave a Voice Message
+              </a>
+              <a id="btn-mission-find" class="fam-btn fam-btn-pine fam-btn-block" href="#">
+                👋 I’m Already in the Village
+              </a>
+            </div>
+            <div id="fam-three-missions" class="fam-three-missions" style="margin-top:12px;padding:10px 12px;border-radius:14px;background:rgba(12,24,42,0.55);border:1px solid rgba(232,189,90,0.32);display:grid;gap:6px;font-size:13px">
+              <div id="fam-m-cast" style="font-weight:800;color:#fae4a8">📸 Group Picture: Gathering characters in the village…</div>
+              <div id="fam-m-tree" style="font-weight:800;color:#fff7e8">🎄 Community Tree: 0 ornaments hung so far</div>
+              <div id="fam-m-voices" style="color:#d8f5e5;font-weight:700">🎙️ 0 voice messages waiting to be heard</div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Optional Soundtrack Player -->
+        <section id="fam-song-card" class="fam-song-card" aria-label="Holiday World Soundtrack">
+          <div class="fam-song-top">
+            <div class="fam-song-info">
+              <div id="fam-song-disc" class="fam-song-disc" aria-hidden="true">🎹</div>
+              <div>
+                <div class="fam-song-eyebrow">🎶 HOLIDAY WORLD SOUNDTRACK</div>
+                <h2 id="fam-song-title" class="fam-song-title">1964 Vintage Holiday (Instrumental)</h2>
+                <p id="fam-song-sub" class="fam-song-sub">Cozy Background Score • Bundled Instrumental</p>
+              </div>
+            </div>
+            <div class="fam-song-cta-wrap">
+              <button id="btn-fam-listen-song" class="fam-song-play-btn" type="button">
+                🎵 Listen to Village Soundtrack
+              </button>
+            </div>
+          </div>
+          <div id="fam-song-progress-row" class="fam-song-progress-row is-hidden">
+            <input id="fam-song-seek" class="fam-song-seek" type="range" min="0" max="100" value="0" aria-label="Song progress" />
+            <span id="fam-song-time" class="fam-song-time">0:00 / 0:00</span>
+          </div>
+          <div class="fam-song-versions" role="group" aria-label="Choose an instrumental track">
+            <button type="button" class="fam-song-ver-pill is-active" data-song-id="vintage">🎹 1964 Vintage Holiday</button>
+            <button type="button" class="fam-song-ver-pill" data-song-id="hearth">🔥 Cozy Hearth Lullaby</button>
+            <button type="button" class="fam-song-ver-pill" data-song-id="ice">⛸️ Starlight Ice Waltz</button>
+          </div>
+          <div id="fam-song-room-note" class="fam-song-room-note is-hidden"></div>
+        </section>
+
+        <!-- ABOVE-THE-FOLD DESKTOP & TV JOIN-BY-PHONE QR BAR -->
+        <section id="fam-desktop-qr-card" class="fam-desktop-qr-card" aria-label="Scan to join on your phone or open Big Screen Mode">
+          <div class="fam-desktop-qr-left">
+            <button id="btn-hero-qr-zoom" class="fam-desktop-qr-thumb" type="button" title="Click to enlarge QR code">
+              <img id="fam-hero-qr-img" src="" alt="Scan with your phone camera to join Holiday World" />
+            </button>
+            <div class="fam-desktop-qr-copy">
+              <div class="fam-desktop-qr-title">📱 Scan to join on your phone</div>
+              <p class="fam-desktop-qr-sub">Pick or create your character, control it and join the fun.</p>
+              <p class="fam-desktop-qr-note">
+                Run the village on a TV and let everyone join from their phones — snowballs, dance parties, and games sync live!
+              </p>
+            </div>
+          </div>
+          <div class="fam-desktop-qr-actions">
+            <a id="btn-hero-bigscreen" class="fam-btn fam-btn-gold" href="#">📺 Open Big Screen Mode →</a>
+            <button id="btn-hero-tv-help" class="fam-btn fam-btn-ghost fam-btn-sm" type="button">🔌 TV Setup (HDMI / AirPlay / Cast)</button>
+          </div>
+        </section>
+
+        <!-- LOOK WHO'S HERE — Living Growing Village -->
+        <section id="fam-growing-card" class="fam-live-showcase fam-growing-card" aria-label="Look who is here">
+          <div class="fam-growing-head">
+            <div>
+              <div class="fam-growing-eyebrow">🎄 LOOK WHO’S IN THE VILLAGE</div>
+              <p id="fam-growing-line" class="fam-growing-line">Gathering everyone in the village…</p>
+            </div>
+            <a id="fam-cast-see-all" class="fam-btn fam-btn-ghost fam-btn-sm" href="#">🎭 Switch / Play Character →</a>
+          </div>
+          <div id="fam-living-stage" class="fam-living-stage" role="region" aria-label="Miniatures gathered in the village">
+            <img class="fam-living-bg" src="/assets/scenes/village.jpg" alt="Snowy Christmas village gathering place" />
+            <div class="fam-living-scrim" aria-hidden="true"></div>
+            <div id="fam-living-cast" class="fam-living-cast"></div>
+          </div>
+          <div class="fam-growing-footer">
+            <div id="fam-stats-row" class="fam-stats-row"></div>
+            <div id="fam-places-strip" class="fam-places-strip"></div>
+          </div>
+        </section>
+
+        <div id="fam-walkthrough" class="fam-walkthrough is-hidden" role="region" aria-label="Quick start guide">
+          <div class="fam-walkthrough-head">
+            <h2>✨ First Time Here? 3 Easy Ways to Jump In</h2>
+            <button id="btn-dismiss-walk" class="fam-btn fam-btn-ghost fam-btn-sm" type="button">Got it ✕</button>
+          </div>
+          <div class="fam-walk-steps">
+            <div class="fam-walk-step">
+              <strong>1. Pick or Create a Character</strong>
+              Choose an existing miniature or upload a photo to sculpt a new character or pet!
+            </div>
+            <div class="fam-walk-step">
+              <strong>2. Explore &amp; Play Together</strong>
+              Explore 7 snowy districts and 6 cozy indoor rooms, toss snowballs, or launch Holiday Feud and Sketch &amp; Guess.
+            </div>
+            <div class="fam-walk-step">
+              <strong>3. Save Keepsakes</strong>
+              Hang a handmade ornament on the Community Tree, sign the Guestbook, and browse the Picture Book anytime.
+            </div>
+          </div>
+        </div>
+
+        <h2 class="fam-section-title">🎄 Explore &amp; Play Together</h2>
+        <div class="fam-actions-grid" id="fam-actions-grid">
+          <a id="act-join-village" class="fam-action-card is-hero" href="#">
+            <div>
+              <div class="fam-action-ico">🏠</div>
+              <div class="fam-action-title">Enter the Live Village</div>
+              <p class="fam-action-desc">Step right into Gingerbread Lane on your phone or laptop — watch everyone move, dance, and play live.</p>
+            </div>
+            <div class="fam-action-go">Enter the Village →</div>
+          </a>
+
+          <a id="act-family-tree" class="fam-action-card is-warm" href="#">
+            <div>
+              <div class="fam-action-ico">🎄</div>
+              <div class="fam-action-title">Community Christmas Tree</div>
+              <p class="fam-action-desc">Hang a handmade ornament, record a holiday message in your own voice, and explore memories together.</p>
+            </div>
+            <div class="fam-action-go">Decorate the Tree →</div>
+          </a>
+
+          <a id="act-create-char" class="fam-action-card is-warm" href="#">
+            <div>
+              <div class="fam-action-ico">✨</div>
+              <div class="fam-action-title">Create My Character</div>
+              <p class="fam-action-desc">Pick a photo of yourself, friends, or pets — sculpt into a handcrafted miniature (requires FAL_KEY).</p>
+            </div>
+            <div class="fam-action-go">Open Character Studio →</div>
+          </a>
+
+          <a id="act-find-char" class="fam-action-card" href="#">
+            <div>
+              <div class="fam-action-ico">🎭</div>
+              <div class="fam-action-title">Find My Character</div>
+              <p class="fam-action-desc">Pick your miniature to stroll around, wave, switch saved outfits, or toss snowballs.</p>
+            </div>
+            <div class="fam-action-go">Find My Character →</div>
+          </a>
+
+          <a id="act-visit-map" class="fam-action-card" href="#">
+            <div>
+              <div class="fam-action-ico">🗺️</div>
+              <div class="fam-action-title">Explore the Village Map</div>
+              <p class="fam-action-desc">Open the illustrated postcard map to visit Gingerbread Lane, Toy Workshop, Alpine Chalet, Starlight Pond &amp; more.</p>
+            </div>
+            <div class="fam-action-go">Open the Map →</div>
+          </a>
+
+          <a id="act-play-feud" class="fam-action-card is-warm" href="#">
+            <div>
+              <div class="fam-action-ico">🎯</div>
+              <div class="fam-action-title">Play Holiday Feud</div>
+              <p class="fam-action-desc">Jump into Holiday Feud on your phone or TV — buzzer face-offs, steals, Fast Money, and solo practice!</p>
+            </div>
+            <div class="fam-action-go">Play Holiday Feud →</div>
+          </a>
+
+          <a id="act-play-games" class="fam-action-card" href="#">
+            <div>
+              <div class="fam-action-ico">🎲</div>
+              <div class="fam-action-title">Games Room &amp; Snowballs</div>
+              <p class="fam-action-desc">Play Santa’s Sketch &amp; Guess, start a snowball fight, dance at the Opry, or tackle the Scavenger Hunt!</p>
+            </div>
+            <div class="fam-action-go">Open Games Room →</div>
+          </a>
+
+          <a id="act-family-pic" class="fam-action-card" href="#">
+            <div>
+              <div class="fam-action-ico">📸</div>
+              <div class="fam-action-title">Make a Group Holiday Card</div>
+              <p class="fam-action-desc">Gather your village cast into any scene for a framed 2K portrait or 1080p animated clip.</p>
+            </div>
+            <div class="fam-action-go">Make a Holiday Card →</div>
+          </a>
+
+          <a id="act-guestbook" class="fam-action-card" href="#">
+            <div>
+              <div class="fam-action-ico">💌</div>
+              <div class="fam-action-title">Sign the Holiday Guestbook</div>
+              <p class="fam-action-desc">Leave a cheerful wish or favorite memory for everyone in the village to read.</p>
+            </div>
+            <div class="fam-action-go">Sign the Guestbook →</div>
+          </a>
+
+          <a id="act-picture-book" class="fam-action-card" href="#">
+            <div>
+              <div class="fam-action-ico">📖</div>
+              <div class="fam-action-title">Open the Picture Book</div>
+              <p class="fam-action-desc">Flip through saved cards, cast gallery, holiday music, guestbook, and downloadable keepsakes.</p>
+            </div>
+            <div class="fam-action-go">Open Picture Book →</div>
+          </a>
+
+          <button id="act-big-screen" class="fam-action-card" type="button">
+            <div>
+              <div class="fam-action-ico">📺</div>
+              <div class="fam-action-title">Put the Village on the Big Screen</div>
+              <p class="fam-action-desc">Pop the village onto your TV or laptop and let everyone join live from their phones.</p>
+            </div>
+            <div class="fam-action-go">Show TV Setup Guide →</div>
+          </button>
+        </div>
+
+        <section class="fam-challenges-card" aria-label="Optional Holiday Challenges">
+          <div class="fam-challenges-head">
+            <div>
+              <h2 class="fam-section-title" style="margin: 0">🎯 Holiday Challenges (Just for Fun!)</h2>
+              <p>Totally optional — zero scores, zero pressure. Check off fun moments as you explore!</p>
+            </div>
+            <span id="fam-challenge-progress" class="fam-stat-pill">0 / 6 Completed</span>
+          </div>
+          <div id="fam-challenge-list" class="fam-challenge-list"></div>
+        </section>
+
+        <footer class="fam-footer">
+          Holiday World V2 • Open-Source Interactive Holiday Village (MIT License)
+        </footer>
+      </section>
+    </main>
+
+    <!-- Persistent How to Play Modal -->
+    <div id="modal-howto" class="fam-modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="How to Play">
+      <div class="fam-modal fam-modal-wide">
+        <div class="fam-modal-head">
+          <h3>❓ How to Play</h3>
+          <button id="btn-close-howto" class="fam-btn fam-btn-cream fam-btn-sm" type="button">✕ Close</button>
+        </div>
+        <div class="fam-howto-paths">
+          <div class="fam-howto-card">
+            <div class="fam-howto-kicker">📱 PLAY ON YOUR PHONE</div>
+            <p class="fam-howto-lead">Explore the village and play games from anywhere.</p>
+            <ul class="fam-howto-bullets">
+              <li>Pick or create a character, step inside cozy rooms, throw snowballs, play Holiday Feud or Sketch &amp; Guess, hang an ornament, and browse the Picture Book right from your phone.</li>
+            </ul>
+          </div>
+          <div class="fam-howto-card">
+            <div class="fam-howto-kicker">📺 PLAY ON THE BIG SCREEN</div>
+            <p class="fam-howto-lead">Open the village on your TV or laptop and scan the QR code with your phone.</p>
+            <ul class="fam-howto-bullets">
+              <li>Tap <strong>Open Big Screen Mode</strong> for a clean 16:9 living-room village with a scannable corner QR code (controls auto-hide after 4 seconds).</li>
+              <li>Move your mouse or tap anytime to reveal Fullscreen (<code>F</code>), Follow Group, Music, Map, Games, or Enlarge/Hide QR (<code>Q</code>).</li>
+            </ul>
+          </div>
+          <div class="fam-howto-card">
+            <div class="fam-howto-kicker">🌎 PLAY TOGETHER LIVE</div>
+            <p class="fam-howto-lead">Multiple TVs and phones stay synchronized over WebSockets in real time.</p>
+            <ul class="fam-howto-bullets">
+              <li>Throw snowballs, start dance parties, launch Santa’s sleigh, or play games live across rooms or miles!</li>
+            </ul>
+          </div>
+        </div>
+        <div style="margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap">
+          <a id="btn-howto-bigscreen" class="fam-btn fam-btn-pine fam-btn-sm" href="#">📺 Open Big Screen Mode</a>
+          <button id="btn-reopen-walk" class="fam-btn fam-btn-cream fam-btn-sm" type="button">✨ Show Quick-Start Banner Again</button>
+          <button id="btn-close-howto-2" class="fam-btn fam-btn-cream fam-btn-sm" type="button">Done</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Big Screen TV Setup & Live QR Modal -->
+    <div id="modal-tv" class="fam-modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="Big Screen TV Setup">
+      <div class="fam-modal fam-modal-wide">
+        <div class="fam-modal-head">
+          <h3>📺 Put the Village on Your Big Screen</h3>
+          <button id="btn-close-tv" class="fam-btn fam-btn-cream fam-btn-sm" type="button">✕ Close</button>
+        </div>
+        <p style="margin: 0 0 10px; font-size: 14px; line-height: 1.48; color: var(--fam-ink-soft)">
+          Display the village on one or more TVs — snowballs, dance parties, Santa’s sleigh, and games stay in sync across every screen!
+        </p>
+        <div class="fam-tv-qr-box">
+          <img id="fam-tv-qr-img" src="" alt="Scan on your phone to join Holiday World" />
+          <div style="font-size: 13.5px; line-height: 1.48">
+            <strong>📱 Scan to join on your phone</strong><br />
+            Pick or create your character, control it, and play live with everyone on screen.
+          </div>
+        </div>
+        <div class="fam-tv-connect-grid" style="margin-bottom: 14px">
+          <div><strong>🔌 HDMI:</strong> Connect laptop to TV → open Big Screen Mode → press <code>F</code> for Fullscreen.</div>
+          <div><strong>🍎 AirPlay:</strong> Mac / iPad / iPhone Control Center → <em>Screen Mirroring</em> → select TV.</div>
+          <div><strong>📡 Chromecast:</strong> Chrome menu (<code>⋮</code>) → <em>Cast</em> tab or desktop to your TV.</div>
+          <div><strong>🖥️ Mirror / Smart TV:</strong> Use your TV browser, Windows <code>Win + K</code>, or Android Smart View.</div>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap">
+          <a id="btn-open-tv-now" class="fam-btn fam-btn-primary" style="flex: 1; white-space: nowrap" href="#">📺 Open Big Screen Mode →</a>
+          <a id="btn-open-feud-tv" class="fam-btn fam-btn-pine" href="#">🎯 Open Holiday Feud TV</a>
+        </div>
+      </div>
+    </div>
+
+    <script src="/js/family-social.js?v=4"></script>
+    <script src="/js/family-tour.js?v=2"></script>
+    <script src="/js/family-help.js?v=2"></script>
+    <script src="/js/family-welcome.js?v=9"></script>
+  </body>
+</html>

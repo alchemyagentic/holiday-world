@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Super-Admin Console — Holiday World</title>
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👑</text></svg>" />
+    <style>
+      :root {
+        --bg: #0f1722;
+        --panel: #172334;
+        --panel-soft: rgba(255, 248, 232, 0.05);
+        --border: rgba(230, 179, 74, 0.35);
+        --gold: #e6b34a;
+        --gold-light: #fae1a3;
+        --cream: #fff7e8;
+        --muted: #b7c4d6;
+        --pine: #1f6b47;
+        --red: #b92b27;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: radial-gradient(circle at top, #1b2d45 0%, var(--bg) 65%);
+        color: var(--cream);
+        padding: 24px 16px 48px;
+      }
+      .shell { max-width: 980px; margin: 0 auto; }
+      .card {
+        background: var(--panel);
+        border: 1.5px solid var(--border);
+        border-radius: 18px;
+        padding: 22px 24px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+        margin-bottom: 18px;
+      }
+      .login-wrap { max-width: 440px; margin: 10vh auto 0; }
+      h1 { margin: 0 0 6px; font-size: 24px; color: var(--gold-light); }
+      h2 { margin: 0 0 12px; font-size: 17px; color: var(--gold-light); }
+      p { margin: 0 0 14px; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+      .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+      .between { justify-content: space-between; }
+      input[type='password'] {
+        width: 100%;
+        padding: 11px 14px;
+        border-radius: 12px;
+        border: 1.5px solid var(--border);
+        background: rgba(10, 16, 26, 0.72);
+        color: var(--cream);
+        font-size: 15px;
+        margin-bottom: 12px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 9px 14px;
+        border-radius: 11px;
+        border: 1.5px solid var(--border);
+        background: rgba(255, 247, 232, 0.08);
+        color: var(--cream);
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        transition: filter 0.14s ease, transform 0.12s ease;
+      }
+      .btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
+      .btn-gold { background: linear-gradient(180deg, var(--gold-light), var(--gold)); color: #2b1a0c; border-color: #fff3cc; }
+      .btn-pine { background: var(--pine); border-color: rgba(139, 227, 180, 0.45); }
+      .btn-red { background: var(--red); border-color: rgba(255, 165, 160, 0.45); }
+      .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 9px; }
+      .status { min-height: 20px; font-size: 13px; font-weight: 700; color: #ff9c97; margin-top: 8px; }
+      .status.ok { color: #8ef0b5; }
+      .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 16px; }
+      .stat-tile {
+        background: var(--panel-soft);
+        border: 1px solid var(--border);
+        border-radius: 13px;
+        padding: 12px 14px;
+      }
+      .stat-tile small { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+      .stat-tile strong { display: block; font-size: 22px; color: var(--gold-light); margin-top: 3px; }
+      .world-list { display: flex; flex-direction: column; gap: 10px; }
+      .world-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 14px;
+        border-radius: 13px;
+        background: var(--panel-soft);
+        border: 1px solid rgba(230, 179, 74, 0.24);
+      }
+      .world-meta strong { font-size: 15px; color: var(--cream); }
+      .world-meta div { font-size: 12px; color: var(--muted); margin-top: 2px; }
+      .pill {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 800;
+        background: rgba(230, 179, 74, 0.18);
+        color: var(--gold-light);
+        margin-left: 6px;
+      }
+      .is-hidden { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <section id="login-card" class="card login-wrap">
+        <h1>👑 Super-Admin Sign-In</h1>
+        <p>
+          Unlocks host controls, <strong>Manifest JSON</strong>, original source downloads, and moderation on this browser via a private <code>HttpOnly</code> cookie.
+          Sharing any world link from your address bar will <strong>never</strong> leak your admin session.
+        </p>
+        <form id="login-form">
+          <input id="admin-code" type="password" autocomplete="current-password" placeholder="Enter Super-Admin Passcode" required />
+          <div class="row">
+            <button type="submit" class="btn btn-gold" style="width: 100%; justify-content: center">🔓 Unlock Super-Admin Mode</button>
+          </div>
+          <div id="login-status" class="status"></div>
+        </form>
+      </section>
+
+      <section id="console-wrap" class="is-hidden">
+        <div class="card">
+          <div class="row between">
+            <div>
+              <h1>👑 Holiday World — Super-Admin Console</h1>
+              <p style="margin-bottom: 0">
+                Signed in via private <code>HttpOnly</code> cookie — safe to copy &amp; share any world URL directly from your address bar.
+              </p>
+            </div>
+            <div class="row">
+              <button id="btn-toggle-preview" type="button" class="btn btn-pine">👁️ Preview as Guest</button>
+              <button id="btn-logout" type="button" class="btn btn-red">🔒 Sign Out</button>
+            </div>
+          </div>
+          <div id="console-status" class="status ok" style="margin-top: 10px"></div>
+        </div>
+
+        <div class="stats-grid" id="stats-grid"></div>
+
+        <div id="family-claims-section" class="card is-hidden">
+          <div class="row between" style="margin-bottom:10px">
+            <div>
+              <h2 style="margin-bottom:2px">🙋 Family Character Claims, Heights &amp; Memorial Halos</h2>
+              <p style="margin-bottom:0">
+                Approve relatives’ “That’s me!” requests asynchronously across time zones, text reconnect codes if someone changes phones, calibrate character heights, or add a gentle golden halo for loved ones we’re remembering — all at <strong>$0 AI cost</strong>.
+              </p>
+            </div>
+            <div class="row">
+              <a id="btn-export-portrait-manifest" class="btn btn-sm btn-gold is-hidden" href="#" download>📐 Portrait Scale Manifest</a>
+              <button id="btn-refresh-claims" type="button" class="btn btn-sm">🔄 Refresh</button>
+            </div>
+          </div>
+          <div id="family-claims-body"></div>
+        </div>
+
+        <div id="family-budget-section" class="card is-hidden">
+          <div class="row between" style="margin-bottom:10px">
+            <div>
+              <h2 style="margin-bottom:2px">🎄 Family World Budget, Character Reserve &amp; Capacity</h2>
+              <p style="margin-bottom:0">Isolated family-world budget ceiling — hard server-side pre-dispatch lock.</p>
+            </div>
+            <button id="btn-refresh-admin" type="button" class="btn btn-sm">🔄 Refresh</button>
+          </div>
+          <div id="family-budget-body"></div>
+        </div>
+
+        <div class="card">
+          <h2>🌍 All Holiday Worlds</h2>
+          <div id="worlds-list" class="world-list"></div>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      (function () {
+        const loginCard = document.getElementById('login-card');
+        const consoleWrap = document.getElementById('console-wrap');
+        const loginForm = document.getElementById('login-form');
+        const loginStatus = document.getElementById('login-status');
+        const consoleStatus = document.getElementById('console-status');
+        const btnPreview = document.getElementById('btn-toggle-preview');
+        const btnLogout = document.getElementById('btn-logout');
+        const btnRefresh = document.getElementById('btn-refresh-admin');
+        const statsGrid = document.getElementById('stats-grid');
+        const familyBudgetSection = document.getElementById('family-budget-section');
+        const familyBudgetBody = document.getElementById('family-budget-body');
+        const worldsList = document.getElementById('worlds-list');
+        let guestPreview = false;
+
+        function esc(s) {
+          return String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        function fmtUsd(n) {
+          return `$${Number(n || 0).toFixed(2)}`;
+        }
+
+        function updatePreviewBtn() {
+          btnPreview.textContent = guestPreview ? '👑 Exit Guest Preview' : '👁️ Preview as Guest';
+          btnPreview.className = guestPreview ? 'btn btn-gold' : 'btn btn-pine';
+          consoleStatus.textContent = guestPreview
+            ? '👁️ Guest Preview is ON — opening any world now shows the exact non-admin Guest experience.'
+            : '👑 Super-Admin is ACTIVE on all worlds in this browser.';
+        }
+
+        function renderFamilyBudgetCards(villages) {
+          const famWorlds = villages.filter((v) => v.familyGateEnabled && v.familyBudget);
+          if (!famWorlds.length) {
+            familyBudgetSection.classList.add('is-hidden');
+            return;
+          }
+          familyBudgetSection.classList.remove('is-hidden');
+          const creativeActionNames = [
+            ['characters', 'Characters & Pets'],
+            ['posters', 'Group Portraits'],
+            ['groupMovies', 'Group Movies'],
+            ['videos', 'Talking / Reels'],
+            ['remixes', 'Wardrobe Remixes'],
+            ['models3d', '3D Figurines'],
+            ['districts', 'Custom Places'],
+          ];
+          const aiVoiceActionNames = [
+            ['feudTts', 'Feud Host Voice'],
+            ['feudAiJudge', 'Feud AI Judge'],
+            ['feudAiTopic', 'Feud AI Boards'],
+            ['santaLive', 'Live Santa'],
+            ['ttsAnnounce', 'Village TTS'],
+            ['santaAskAi', 'Ask Santa AI'],
+            ['santaVoiceAsk', 'Santa Voice Ask'],
+          ];
+          familyBudgetBody.innerHTML = famWorlds
+            .map((v) => {
+              const fb = v.familyBudget;
+              const cc = fb.characterCapacity || {};
+              const limits = fb.perActionLimits || {};
+              const usage = fb.usage || {};
+              const inFlight = fb.inFlightByAction || {};
+              const byActionUsd = fb.byActionSpentUsd || {};
+              const enforceLimits = Boolean(fb.enforcePerActionLimits);
+              const activeRes = Array.isArray(fb.activeReservations) ? fb.activeReservations : [];
+
+              const creativePills = creativeActionNames
+                .map(([key, label]) => {
+                  const used = key === 'characters' ? Number(cc.usedTotal || 0) : Number(usage[key] || 0) + Number(inFlight[key] || 0);
+                  const spent = Number(byActionUsd[key] || 0);
+                  if (enforceLimits) {
+                    const lim = Number(limits[key] || 0);
+                    const badgeStyle = lim <= 0 ? 'background:rgba(185,43,39,0.22);color:#ffc4c1' : 'background:rgba(31,107,71,0.28);color:#a7f3c8';
+                    const statusTxt = lim <= 0 ? 'OFF (0)' : `${used} / ${lim} (${fmtUsd(spent)})`;
+                    return `<span class="pill" style="margin:3px 6px 3px 0;${badgeStyle}">${esc(label)}: ${esc(statusTxt)}</span>`;
+                  }
+                  const badgeStyle = 'background:rgba(31,107,71,0.28);color:#a7f3c8';
+                  return `<span class="pill" style="margin:3px 6px 3px 0;${badgeStyle}">${esc(label)}: ${used} (${fmtUsd(spent)})</span>`;
+                })
+                .join('');
+
+              const aiPills = aiVoiceActionNames
+                .map(([key, label]) => {
+                  const spent = Number(byActionUsd[key] || 0);
+                  const badgeStyle = spent > 0 ? 'background:rgba(230,179,74,0.22);color:#ffe4a3' : 'background:rgba(255,255,255,0.08);color:var(--muted)';
+                  return `<span class="pill" style="margin:3px 6px 3px 0;${badgeStyle}">${esc(label)}: ${fmtUsd(spent)}</span>`;
+                })
+                .join('');
+
+              const resRows = activeRes.length
+                ? `<div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(230,179,74,0.2)">
+                    <div style="font-size:12px;font-weight:700;color:var(--gold-light);margin-bottom:6px">⏳ In-Flight &amp; Held Reservations (${activeRes.length})</div>
+                    ${activeRes
+                      .map(
+                        (r) => `<div class="row between" style="font-size:12px;padding:4px 0;gap:8px">
+                          <span><code>${esc(r.id)}</code> • <strong>${esc(r.action)}</strong> • ${fmtUsd(r.estCostUsd)} • <em>${esc(r.status)}</em>${r.note ? ` (${esc(r.note)})` : ''}</span>
+                          <span class="row" style="gap:6px">
+                            <button type="button" class="btn btn-sm btn-pine" data-res-reconcile="${esc(r.id)}" data-outcome="commit">✓ Mark Billed</button>
+                            <button type="button" class="btn btn-sm btn-red" data-res-reconcile="${esc(r.id)}" data-outcome="release">↺ Release ($0)</button>
+                          </span>
+                        </div>`
+                      )
+                      .join('')}
+                  </div>`
+                : '';
+
+              const dailyLabel = fb.dailyCapUsd > 0
+                ? `Daily Cap: ${fmtUsd(fb.dailyCapUsd)} • Left: <strong>${fmtUsd(fb.todayRemainingUsd)}</strong>`
+                : 'No daily sub-cap (all draws from overall budget)';
+              const reserveTile = fb.characterReserveUsd > 0
+                ? `<div class="stat-tile">
+                    <small>Protected Character Reserve</small>
+                    <strong>${fmtUsd(fb.protectedCharReserveUsd)} <span style="font-size:13px;color:var(--muted)">/ ${fmtUsd(fb.characterReserveUsd)}</span></strong>
+                    <div style="font-size:11.5px;color:var(--muted);margin-top:3px">Non-char left: ${fmtUsd(fb.nonCharTotalRemainingUsd)} total</div>
+                  </div>`
+                : `<div class="stat-tile">
+                    <small>Feature &amp; AI Mode</small>
+                    <strong style="color:#a7f3c8">✨ Full Premium Open</strong>
+                    <div style="font-size:11.5px;color:var(--muted);margin-top:3px">No per-feature caps • Caching &amp; dedupe active</div>
+                  </div>`;
+              const charLimitLabel = enforceLimits && cc.limit !== null && cc.limit !== undefined
+                ? `<strong>${Number(cc.usedTotal || 0)} / ${Number(cc.limit)}</strong><div style="font-size:11.5px;color:var(--muted);margin-top:3px">${Number(cc.remainingSlots || 0)} spots open (${Number(cc.existingCharacters || 0)} in village)</div>`
+                : `<strong>${Number(cc.existingCharacters || 0)} in village</strong><div style="font-size:11.5px;color:var(--muted);margin-top:3px">${Number(cc.inFlightCount || 0)} sculpting • Open capacity</div>`;
+
+              const santaLivePill = fb.santaLiveState?.active
+                ? `<span class="pill" style="background:rgba(183,36,44,0.35);color:#ffd2d5">🎅 Live Santa${fb.santaLiveState.speakerName ? ` w/ ${esc(fb.santaLiveState.speakerName)}` : ''} (${Math.max(0, Number(fb.santaLiveState.elapsedSeconds || 0))}s)</span>`
+                : '';
+
+              return `
+                <div style="padding:14px;border-radius:14px;background:var(--panel-soft);border:1px solid rgba(230,179,74,0.28);margin-bottom:12px">
+                  <div class="row between" style="margin-bottom:10px">
+                    <div>
+                      <strong style="font-size:15px">${esc(v.partyTitle || v.slug)}</strong>
+                      <span class="pill" style="background:rgba(31,107,71,0.35);color:#9bf5c0">🔐 Password v${Number(v.familyGate?.sessionVersion || 1)}</span>
+                      ${santaLivePill}
+                    </div>
+                    <div class="row">
+                      <button type="button" class="btn btn-sm" data-fam-pw="${esc(v.slug)}">🔑 Change Password</button>
+                      <button type="button" class="btn btn-sm btn-red" data-fam-revoke="${esc(v.slug)}">🚫 Sign Out Devices</button>
+                      <button type="button" class="btn btn-sm" data-fam-budget="${esc(v.slug)}">💵 Edit Budget</button>
+                      <button type="button" class="btn btn-sm" data-sync-santa="1" title="Sync Holiday World Live Santa prompt &amp; village room tools to ElevenLabs">🎅 Sync Santa</button>
+                    </div>
+                  </div>
+                  <div class="stats-grid" style="margin-bottom:10px">
+                    <div class="stat-tile">
+                      <small>Overall Spend / Reserved</small>
+                      <strong>${fmtUsd(fb.totalSpentUsd)} <span style="font-size:13px;color:var(--muted)">(+${fmtUsd(fb.totalReservedUsd)} held)</span></strong>
+                      <div style="font-size:11.5px;color:var(--muted);margin-top:3px">Overall Budget: ${fmtUsd(fb.totalCapUsd)} • Left: <strong>${fmtUsd(fb.totalRemainingUsd)}</strong></div>
+                    </div>
+                    <div class="stat-tile">
+                      <small>Today Spend / Reserved</small>
+                      <strong>${fmtUsd(fb.todaySpentUsd)} <span style="font-size:13px;color:var(--muted)">(+${fmtUsd(fb.todayReservedUsd)} held)</span></strong>
+                      <div style="font-size:11.5px;color:var(--muted);margin-top:3px">${dailyLabel}</div>
+                    </div>
+                    ${reserveTile}
+                    <div class="stat-tile">
+                      <small>Family Characters</small>
+                      ${charLimitLabel}
+                    </div>
+                  </div>
+                  <div style="font-size:11.5px;color:var(--muted);margin-bottom:4px;font-weight:600">Creative Studio Usage &amp; Spend</div>
+                  <div style="line-height:1.9;margin-bottom:6px">${creativePills}</div>
+                  <div style="font-size:11.5px;color:var(--muted);margin-bottom:4px;font-weight:600">AI &amp; Voice Spend (Cached + Deduplicated)</div>
+                  <div style="line-height:1.9">${aiPills}</div>
+                  ${resRows}
+                </div>
+              `;
+            })
+            .join('');
+        }
+
+        function wireFamilyAdminActions(rootEl) {
+          rootEl.querySelectorAll('[data-fam-pw]').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              const slug = btn.getAttribute('data-fam-pw');
+              const pw = window.prompt(`Enter a new shared family password for "${slug}" (min 4 chars). Changing it immediately signs out all previously remembered family devices:`);
+              if (!pw || pw.trim().length < 4) return;
+              const hint = window.prompt('Optional friendly hint (never put the password itself here — leave blank for none):', '');
+              const r = await fetch(`/api/admin/villages/${encodeURIComponent(slug)}/family-gate`, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ enabled: true, newPassword: pw.trim(), passwordHint: hint === null ? undefined : hint.trim() }),
+              });
+              const j = await r.json().catch(() => ({}));
+              consoleStatus.textContent = r.ok
+                ? `🔐 Family password updated for ${slug} (session v${j.familyGate?.sessionVersion}). Previous family devices have been signed out.`
+                : j.error || 'Could not update password.';
+              await loadConsoleData();
+            });
+          });
+
+          rootEl.querySelectorAll('[data-fam-revoke]').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              const slug = btn.getAttribute('data-fam-revoke');
+              if (!window.confirm(`Sign out every remembered family device for "${slug}" right now? Everyone will be prompted to enter the family password again.`)) return;
+              const r = await fetch(`/api/admin/villages/${encodeURIComponent(slug)}/family-gate`, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ revokeAllSessions: true }),
+              });
+              const j = await r.json().catch(() => ({}));
+              consoleStatus.textContent = r.ok
+                ? `🚫 Revoked all family device sessions for ${slug} (now session v${j.familyGate?.sessionVersion}).`
+                : j.error || 'Could not revoke sessions.';
+              await loadConsoleData();
+            });
+          });
+
+          rootEl.querySelectorAll('[data-fam-budget]').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              const slug = btn.getAttribute('data-fam-budget');
+              const curRes = await fetch(`/api/admin/villages/${encodeURIComponent(slug)}/family-gate`, { credentials: 'same-origin' });
+              const cur = await curRes.json().catch(() => ({}));
+              const b = cur.familyBudget || { dailyCapUsd: 0, totalCapUsd: 100, characterReserveUsd: 0, todaySpentUsd: 0, totalSpentUsd: 0 };
+              const nextTotal = window.prompt(
+                `Village "${slug}"\nOverall spend so far: $${Number(b.totalSpentUsd || 0).toFixed(2)} (+$${Number(b.totalReservedUsd || 0).toFixed(2)} held) / $${Number(b.totalCapUsd || 100).toFixed(2)}\nToday spend: $${Number(b.todaySpentUsd || 0).toFixed(2)}\n\nSet new OVERALL budget ceiling (USD):`,
+                String(b.totalCapUsd ?? 100)
+              );
+              if (nextTotal === null) return;
+              const nextDaily = window.prompt('Optional DAILY sub-cap (USD, 0 = none):', String(b.dailyCapUsd ?? 0));
+              if (nextDaily === null) return;
+              const nextReserve = window.prompt('Optional Character Reserve (USD, 0 = none):', String(b.characterReserveUsd ?? 0));
+              if (nextReserve === null) return;
+              const r = await fetch(`/api/admin/villages/${encodeURIComponent(slug)}/family-gate`, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  budget: {
+                    enabled: true,
+                    totalCapUsd: Math.max(0, Number(nextTotal) || 0),
+                    dailyCapUsd: Math.max(0, Number(nextDaily) || 0),
+                    characterReserveUsd: Math.max(0, Number(nextReserve) || 0),
+                    enforcePerActionLimits: false,
+                  },
+                }),
+              });
+              consoleStatus.textContent = r.ok
+                ? `💵 Updated budget for ${slug}: $${Number(nextTotal).toFixed(0)} overall${Number(nextDaily) > 0 ? `, $${Number(nextDaily).toFixed(0)}/day` : ', no daily cap'}${Number(nextReserve) > 0 ? `, $${Number(nextReserve).toFixed(0)} char reserve` : ''}.`
+                : 'Could not update budget.';
+              await loadConsoleData();
+            });
+          });
+
+          rootEl.querySelectorAll('[data-sync-santa]').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              btn.disabled = true;
+              consoleStatus.textContent = '🎅 Syncing Live Santa prompt & village room tools to ElevenLabs...';
+              try {
+                const r = await fetch('/api/admin/santa/sync-agent', {
+                  method: 'POST',
+                  credentials: 'same-origin',
+                  headers: { 'Content-Type': 'application/json' },
+                });
+                const j = await r.json().catch(() => ({}));
+                consoleStatus.textContent = r.ok
+                  ? `🎅 Synced "${j.name || 'Live Santa v4'}" (${j.ttsModel || 'eleven_v4_turbo'}, ${Number(j.toolCount || 0)} tools) cleanly!`
+                  : `⚠️ ${j.error || 'Could not sync Santa agent.'}`;
+              } finally {
+                btn.disabled = false;
+              }
+            });
+          });
+
+          rootEl.querySelectorAll('[data-res-reconcile]').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              const id = btn.getAttribute('data-res-reconcile');
+              const outcome = btn.getAttribute('data-outcome') === 'release' ? 'release' : 'commit';
+              const label = outcome === 'release' ? 'release ($0 billed)' : 'mark as billed';
+              if (!window.confirm(`Reconcile held reservation ${id} as "${label}"?`)) return;
+              const r = await fetch(`/api/admin/reservations/${encodeURIComponent(id)}/reconcile`, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ outcome, note: `admin reconciled (${outcome})` }),
+              });
+              consoleStatus.textContent = r.ok
+                ? `✅ Reconciled reservation ${id} (${outcome}).`
+                : 'Could not reconcile reservation.';
+              await loadConsoleData();
+            });
+          });
+        }
+
+        const btnRefreshClaims = document.getElementById('btn-refresh-claims');
+        const familyClaimsSection = document.getElementById('family-claims-section');
+        const familyClaimsBody = document.getElementById('family-claims-body');
+        const btnExportPortraitManifest = document.getElementById('btn-export-portrait-manifest');
+
+        function fmtHeightMeta(h, subjectType) {
+          if (!h) return subjectType === 'pet' ? 'Medium pet' : 'Typical adult';
+          if (subjectType === 'pet' || h.mode === 'pet') {
+            const sz = String(h.petSize || 'medium');
+            const nice = sz === 'xlarge' ? 'Extra Large' : sz.charAt(0).toUpperCase() + sz.slice(1);
+            return h.shoulderInches ? `${nice} pet (${h.shoulderInches}" shoulder)` : `${nice} pet`;
+          }
+          if (h.mode === 'metric' && h.cm) return `${h.cm} cm`;
+          if (h.mode === 'imperial' && h.feet !== undefined) return `${h.feet}'${h.inches || 0}"`;
+          if (h.preset) return String(h.preset).replace(/_/g, ' ');
+          if (h.heightInches) {
+            const ft = Math.floor(h.heightInches / 12);
+            const inc = Math.round(h.heightInches % 12);
+            return `~${ft}'${inc}"`;
+          }
+          return 'Typical adult';
+        }
+
+        async function loadFamilyClaimsPanel(villages) {
+          const famWorlds = (villages || []).filter((v) => v.familyGateEnabled);
+          if (!famWorlds.length) {
+            familyClaimsSection.classList.add('is-hidden');
+            return;
+          }
+          familyClaimsSection.classList.remove('is-hidden');
+          const primarySlug = famWorlds[0].slug;
+          if (btnExportPortraitManifest) {
+            btnExportPortraitManifest.href = `/api/admin/villages/${encodeURIComponent(primarySlug)}/portrait-export-manifest`;
+            btnExportPortraitManifest.download = `${primarySlug}-portrait-scale-manifest.json`;
+            btnExportPortraitManifest.classList.remove('is-hidden');
+          }
+
+          const blocks = [];
+          for (const v of famWorlds) {
+            const r = await fetch(`/api/admin/villages/${encodeURIComponent(v.slug)}/claims`, { credentials: 'same-origin' });
+            if (!r.ok) continue;
+            const d = await r.json();
+            const pending = Array.isArray(d.pending) ? d.pending : [];
+            const roster = Array.isArray(d.roster) ? d.roster : [];
+            const codes = Array.isArray(d.recoveryCodes) ? d.recoveryCodes : [];
+
+            const pendingHtml = pending.length
+              ? `<div style="margin-bottom:14px;padding:12px;border-radius:13px;background:rgba(230,179,74,0.12);border:1.5px solid rgba(230,179,74,0.55)">
+                  <div style="font-weight:800;color:var(--gold-light);margin-bottom:8px">🔔 Pending Character Requests (${pending.length})</div>
+                  ${pending
+                    .map((req) => {
+                      const relTxt =
+                        req.relation === 'child'
+                          ? 'Managing child'
+                          : req.relation === 'pet'
+                            ? 'Managing pet'
+                            : req.relation === 'device-recovery'
+                              ? 'New phone / reconnect'
+                              : 'Self';
+                      const warn = req.alreadyClaimedByOther
+                        ? '<span class="pill" style="background:rgba(185,43,39,0.28);color:#ffccc8">⚠️ Already linked to another device</span>'
+                        : '';
+                      return `<div class="world-row" style="margin-bottom:8px">
+                        <div class="row" style="gap:10px">
+                          ${req.heroUrl ? `<img src="${esc(req.heroUrl)}" alt="" style="width:42px;height:48px;object-fit:contain;border-radius:8px;background:rgba(0,0,0,0.25)" />` : ''}
+                          <div class="world-meta">
+                            <strong>${esc(req.charName)}</strong>
+                            <span class="pill">${esc(relTxt)}</span>
+                            <span class="pill">Device ${esc(req.deviceTag)}</span>
+                            ${warn}
+                            <div>${req.requesterLabel ? `Note: “${esc(req.requesterLabel)}” • ` : ''}Requested ${new Date(req.createdAt).toLocaleString()}</div>
+                          </div>
+                        </div>
+                        <div class="row">
+                          <button type="button" class="btn btn-sm btn-pine" data-claim-resolve="${esc(req.id)}" data-slug="${esc(v.slug)}" data-action="approve">✅ Approve (Add Device)</button>
+                          ${req.alreadyClaimedByOther ? `<button type="button" class="btn btn-sm btn-gold" data-claim-resolve="${esc(req.id)}" data-slug="${esc(v.slug)}" data-action="transfer">🔄 Transfer Here</button>` : ''}
+                          <button type="button" class="btn btn-sm btn-red" data-claim-resolve="${esc(req.id)}" data-slug="${esc(v.slug)}" data-action="decline">✕ Decline</button>
+                        </div>
+                      </div>`;
+                    })
+                    .join('')}
+                </div>`
+              : `<div style="margin-bottom:12px;padding:10px 12px;border-radius:12px;background:rgba(31,107,71,0.16);border:1px solid rgba(139,227,180,0.35);font-size:13px;color:#c9f7dc">
+                  ✅ No pending character requests right now. (${Number(d.unclaimedCount || 0)} character${Number(d.unclaimedCount || 0) === 1 ? '' : 's'} still unclaimed.)
+                </div>`;
+
+            const codesHtml = codes.length
+              ? `<div style="margin-bottom:12px;padding:10px 12px;border-radius:12px;background:var(--panel-soft);border:1px solid rgba(230,179,74,0.28);font-size:12.5px">
+                  <strong style="color:var(--gold-light)">🔑 Active Reconnect / Assignment Codes (text to family if they switch phones):</strong>
+                  <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:8px">
+                    ${codes
+                      .map(
+                        (rc) =>
+                          `<span class="pill" style="padding:5px 10px;font-size:12px"><code>${esc(rc.code)}</code> → ${esc((rc.charNames || []).join(', '))}</span>`
+                      )
+                      .join('')}
+                  </div>
+                </div>`
+              : '';
+
+            const rosterHtml = `<div style="display:flex;flex-direction:column;gap:8px">
+              ${roster
+                .map((c) => {
+                  const statusPill = c.isClaimed
+                    ? `<span class="pill" style="background:rgba(31,107,71,0.34);color:#9bf5c0">✅ Claimed (${c.ownerDeviceCount} ${c.ownerDeviceCount === 1 ? 'device' : 'devices'}${c.claimedByLabel ? ` • ${esc(c.claimedByLabel)}` : ''})</span>`
+                    : `<span class="pill" style="background:rgba(230,179,74,0.2);color:var(--gold-light)">Unclaimed</span>`;
+                  const haloPill = c.inMemoryHalo
+                    ? `<span class="pill" style="background:rgba(247,211,106,0.26);color:#fff2bd">😇 Golden Halo ON</span>`
+                    : '';
+                  return `<div class="world-row">
+                    <div class="row" style="gap:10px">
+                      ${c.heroUrl ? `<img src="${esc(c.heroUrl)}" alt="" style="width:40px;height:46px;object-fit:contain;border-radius:8px;background:rgba(0,0,0,0.22)" />` : ''}
+                      <div class="world-meta">
+                        <strong>${c.subjectType === 'pet' ? '🐾 ' : ''}${esc(c.name)}</strong>${statusPill}${haloPill}
+                        <div>Size: <strong>${esc(fmtHeightMeta(c.heightMeta, c.subjectType))}</strong> (scale ×${Number(c.relativeHeightFactor || 1).toFixed(2)})</div>
+                      </div>
+                    </div>
+                    <div class="row">
+                      <button type="button" class="btn btn-sm" data-char-height="${esc(c.id)}" data-slug="${esc(v.slug)}" data-type="${esc(c.subjectType)}" data-name="${esc(c.name)}" data-cur="${esc(fmtHeightMeta(c.heightMeta, c.subjectType))}">📏 Set Height</button>
+                      <button type="button" class="btn btn-sm ${c.inMemoryHalo ? 'btn-gold' : ''}" data-char-halo="${esc(c.id)}" data-slug="${esc(v.slug)}" data-next="${c.inMemoryHalo ? '0' : '1'}">${c.inMemoryHalo ? '😇 Halo ON' : '✨ Add Halo'}</button>
+                      <button type="button" class="btn btn-sm btn-pine" data-char-code="${esc(c.id)}" data-slug="${esc(v.slug)}" data-name="${esc(c.name)}">🔑 Assign / Reconnect Code</button>
+                      ${c.isClaimed ? `<button type="button" class="btn btn-sm btn-red" data-char-revoke="${esc(c.id)}" data-slug="${esc(v.slug)}" data-name="${esc(c.name)}">🔓 Revoke</button>` : ''}
+                    </div>
+                  </div>`;
+                })
+                .join('')}
+            </div>`;
+
+            blocks.push(
+              `<div style="margin-bottom:14px">
+                <div style="font-size:14px;font-weight:800;margin-bottom:8px;color:var(--cream)">${esc(v.partyTitle || v.slug)} — ${roster.length} Characters</div>
+                ${pendingHtml}${codesHtml}${rosterHtml}
+              </div>`
+            );
+          }
+          familyClaimsBody.innerHTML = blocks.join('');
+
+          familyClaimsBody.querySelectorAll('[data-claim-resolve]').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              const id = btn.getAttribute('data-claim-resolve');
+              const slug = btn.getAttribute('data-slug');
+              const action = btn.getAttribute('data-action');
+              const r = await fetch(`/api/admin/villages/${encodeURIComponent(slug)}/claims/${encodeURIComponent(id)}/resolve`, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action }),
+              });
+              const j = await r.json().catch(() => ({}));
+              consoleStatus.textContent = r.ok
+                ? `✅ Claim ${action === 'decline' ? 'declined' : action === 'transfer' ? 'transferred' : 'approved'}! Saved persistently across deployments.`
+                : j.error || 'Could not resolve claim.';
+              await loadConsoleData();
+            });
+          });
+
+          familyClaimsBody.querySelectorAll('[data-char-revoke]').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              const id = btn.getAttribute('data-char-revoke');
+              const slug = btn.getAttribute('data-slug');
+              const name = btn.getAttribute('data-name');
+              if (!window.confirm(`Revoke device ownership for "${name}" so it returns to Unclaimed?`)) return;
+              const r = await fetch(`/api/admin/villages/${encodeURIComponent(slug)}/characters/${encodeURIComponent(id)}/ownership`, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'revoke' }),
+              });
+              consoleStatus.textContent = r.ok ? `🔓 Ownership revoked for ${name}.` : 'Could not revoke ownership.';
+              await loadConsoleData();
+            });
+          });
+
+          familyClaimsBody.querySelectorAll('[data-char-code]').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              const id = btn.getAttribute('data-char-code');
+              const slug = btn.getAttribute('data-slug');
+              const name = btn.getAttribute('data-name');
+              const r = await fetch(`/api/admin/villages/${encodeURIComponent(slug)}/characters/${encodeURIComponent(id)}/ownership`, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'assign-code', charIds: [id], label: name }),
+              });
+              const j = await r.json().catch(() => ({}));
+              if (r.ok && j.recovery?.code) {
+                consoleStatus.textContent = `🔑 Reconnect code for ${name}: ${j.recovery.code} (valid 72h — text it to them to paste in "Find My Character → Reconnect Code")`;
+              } else {
+                consoleStatus.textContent = j.error || 'Could not generate code.';
+              }
+              await loadConsoleData();
+            });
+          });
+
+          familyClaimsBody.querySelectorAll('[data-char-halo]').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              const id = btn.getAttribute('data-char-halo');
+              const slug = btn.getAttribute('data-slug');
+              const nextHalo = btn.getAttribute('data-next') === '1';
+              const r = await fetch(`/api/admin/villages/${encodeURIComponent(slug)}/characters/${encodeURIComponent(id)}/ownership`, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'update-meta', inMemoryHalo: nextHalo }),
+              });
+              consoleStatus.textContent = r.ok
+                ? nextHalo
+                  ? '😇 Added subtle golden Memorial Halo (updated live at $0 cost).'
+                  : '✨ Removed Memorial Halo.'
+                : 'Could not update halo.';
+              await loadConsoleData();
+            });
+          });
+
+          familyClaimsBody.querySelectorAll('[data-char-height]').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              const id = btn.getAttribute('data-char-height');
+              const slug = btn.getAttribute('data-slug');
+              const type = btn.getAttribute('data-type');
+              const name = btn.getAttribute('data-name');
+              const cur = btn.getAttribute('data-cur');
+              let heightMeta = null;
+              if (type === 'pet') {
+                const ans = window.prompt(
+                  `Set pet size for ${name} (currently ${cur}).\nEnter: tiny, small, medium, large, xlarge — or shoulder inches like "24in":`,
+                  'medium'
+                );
+                if (ans === null || !ans.trim()) return;
+                const clean = ans.trim().toLowerCase();
+                const inM = clean.match(/^(\d+(?:\.\d+)?)\s*(?:in|"|inches)?$/);
+                if (inM) {
+                  heightMeta = { mode: 'pet', petSize: 'medium', shoulderInches: Number(inM[1]) };
+                } else {
+                  heightMeta = { mode: 'pet', petSize: clean };
+                }
+              } else {
+                const ans = window.prompt(
+                  `Set approximate height for ${name} (currently ${cur}).\nExamples: 6'1  |  5'4  |  175cm  |  child  |  toddler`,
+                  cur.replace(/^~/, '')
+                );
+                if (ans === null || !ans.trim()) return;
+                const clean = ans.trim().toLowerCase();
+                const ftM = clean.match(/^(\d)\s*['ft]\s*(\d{1,2})?/);
+                const cmM = clean.match(/^(\d{2,3})\s*cm$/);
+                if (ftM) {
+                  heightMeta = { mode: 'imperial', feet: Number(ftM[1]), inches: Number(ftM[2] || 0) };
+                } else if (cmM) {
+                  heightMeta = { mode: 'metric', cm: Number(cmM[1]) };
+                } else {
+                  heightMeta = { mode: 'preset', preset: clean.replace(/\s+/g, '_') };
+                }
+              }
+              const r = await fetch(`/api/admin/villages/${encodeURIComponent(slug)}/characters/${encodeURIComponent(id)}/ownership`, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'update-meta', heightMeta }),
+              });
+              consoleStatus.textContent = r.ok
+                ? `📏 Updated height for ${name} (re-scaled deterministically at $0 cost — no artwork regenerated).`
+                : 'Could not update height.';
+              await loadConsoleData();
+            });
+          });
+        }
+
+        if (btnRefreshClaims) {
+          btnRefreshClaims.addEventListener('click', () => loadConsoleData());
+        }
+
+        async function loadConsoleData() {
+          const res = await fetch('/api/admin/gifts', { credentials: 'same-origin' });
+          if (!res.ok) return;
+          const data = await res.json();
+          const b = data.budget || {};
+          statsGrid.innerHTML = `
+            <div class="stat-tile"><small>Total Worlds</small><strong>${Number(data.totalVillages || 0)}</strong></div>
+            <div class="stat-tile"><small>Gift Today Spend</small><strong>$${Number(data.todaySpendUsd || 0).toFixed(2)}</strong></div>
+            <div class="stat-tile"><small>Gift Tier Spend</small><strong>$${Number(b.tierSpendUsd?.social?.total || 0).toFixed(2)}</strong></div>
+            <div class="stat-tile"><small>Retention Cleanup</small><strong>${data.retentionCleanupEnabled ? 'ON' : 'OFF (Safe)'}</strong></div>
+          `;
+          const villages = Array.isArray(data.villages) ? data.villages : [];
+          await loadFamilyClaimsPanel(villages);
+          renderFamilyBudgetCards(villages);
+          worldsList.innerHTML = villages
+            .map((v) => {
+              const slug = encodeURIComponent(v.slug);
+              const badge = v.protected ? '<span class="pill">🛡️ Protected</span>' : `<span class="pill">${esc(v.tier || 'world')}</span>`;
+              const gateBadge = v.familyGateEnabled
+                ? `<span class="pill" style="background:rgba(31,107,71,0.35);color:#9bf5c0">🔐 Family Password ON (v${Number(v.familyGate?.sessionVersion || 1)})</span>`
+                : '';
+              const famBudgetLine = v.familyGateEnabled && v.familyBudget
+                ? ` • Spent ${fmtUsd(v.familyBudget.totalSpentUsd)} / ${fmtUsd(v.familyBudget.totalCapUsd)} (${fmtUsd(v.familyBudget.protectedCharReserveUsd)} char reserve)`
+                : '';
+              return `
+                <div class="world-row">
+                  <div class="world-meta">
+                    <strong>${esc(v.partyTitle || v.slug)}</strong>${badge}${gateBadge}
+                    <div><code>/v/${esc(v.slug)}</code> • ${Number(v.guestCount || 0)} characters • ${Number(v.districtCount || 0)} places${famBudgetLine}</div>
+                  </div>
+                  <div class="row">
+                    <a class="btn btn-sm btn-pine" href="/v/${slug}/welcome">💌 Welcome Hub</a>
+                    <a class="btn btn-sm btn-gold" href="/v/${slug}">📺 Big Screen</a>
+                    <a class="btn btn-sm" href="/v/${slug}/join">📱 Studio</a>
+                    <a class="btn btn-sm" href="/v/${slug}/book">📖 Picture Book</a>
+                    <a class="btn btn-sm" href="/api/village/export?village=${slug}&download=1" download>📄 Manifest JSON</a>
+                    <button type="button" class="btn btn-sm" data-fam-pw="${esc(v.slug)}">🔑 Set/Change Family Password</button>
+                    ${v.familyGateEnabled ? `<button type="button" class="btn btn-sm btn-red" data-fam-revoke="${esc(v.slug)}">🚫 Sign Out All Devices</button>` : ''}
+                    ${v.familyGateEnabled ? `<button type="button" class="btn btn-sm" data-fam-budget="${esc(v.slug)}">💵 Family Spend Cap</button>` : ''}
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
+
+          wireFamilyAdminActions(familyBudgetBody);
+          wireFamilyAdminActions(worldsList);
+        }
+
+        if (btnRefresh) {
+          btnRefresh.addEventListener('click', () => loadConsoleData());
+        }
+
+        async function checkSession() {
+          const res = await fetch('/api/admin/session', { credentials: 'same-origin' });
+          const data = await res.json();
+          if (data.isRealAdmin) {
+            guestPreview = Boolean(data.adminGuestPreview);
+            loginCard.classList.add('is-hidden');
+            consoleWrap.classList.remove('is-hidden');
+            updatePreviewBtn();
+            await loadConsoleData();
+          } else {
+            loginCard.classList.remove('is-hidden');
+            consoleWrap.classList.add('is-hidden');
+          }
+        }
+
+        loginForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          loginStatus.textContent = '';
+          const code = document.getElementById('admin-code').value.trim();
+          const res = await fetch('/api/admin/session', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            loginStatus.textContent = data.error || 'Could not sign in.';
+            return;
+          }
+          document.getElementById('admin-code').value = '';
+          const next = new URLSearchParams(location.search).get('next');
+          if (next && next.startsWith('/') && !next.startsWith('//')) {
+            location.href = next;
+            return;
+          }
+          await checkSession();
+        });
+
+        btnPreview.addEventListener('click', async () => {
+          const res = await fetch('/api/admin/preview', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ guestPreview: !guestPreview }),
+          });
+          if (res.ok) {
+            const d = await res.json();
+            guestPreview = Boolean(d.adminGuestPreview);
+            updatePreviewBtn();
+          }
+        });
+
+        btnLogout.addEventListener('click', async () => {
+          await fetch('/api/admin/logout', { method: 'POST', credentials: 'same-origin' });
+          guestPreview = false;
+          await checkSession();
+        });
+
+        checkSession();
+      })();
+    </script>
+  </body>
+</html>

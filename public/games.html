@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>🎲 Holiday World Games Room</title>
+    <link rel="stylesheet" href="/css/family-ux.css?v=1" />
+    <link rel="stylesheet" href="/css/games-room.css?v=2" />
+  </head>
+  <body class="games-page">
+    <header class="games-page-nav" role="navigation" aria-label="Games Room Navigation">
+      <div class="games-page-nav-group">
+        <a id="nav-back-village" class="game-univ-btn is-gold" href="/">🎄 ← Village</a>
+        <a id="nav-back-home" class="game-univ-btn" href="/">🏠 Home</a>
+        <a id="nav-phone-play" class="game-univ-btn" href="/join?tab=play">🎮 Phone Play</a>
+      </div>
+      <div class="games-page-nav-group">
+        <a id="nav-family-tree" class="game-univ-btn" href="/tree">🎄 Community Tree</a>
+        <a id="nav-picture-book" class="game-univ-btn" href="/book">📖 Picture Book</a>
+        <button id="btn-games-everyone" class="game-univ-btn" type="button">👨‍👩‍👧‍👦 Everyone</button>
+        <button id="btn-games-invite" class="game-univ-btn" type="button">📣 Invite</button>
+      </div>
+    </header>
+
+    <main class="games-page-shell">
+      <section class="games-hero-banner">
+        <span class="gr-kicker">🎄 Play Together Across Rooms &amp; Miles</span>
+        <h1>🎲 Holiday World Games Room</h1>
+        <p>
+          Jump into a holiday game together across different households, start a live Snowball Fight or Opry Dance
+          Party, or play solo right from your phone — no TV required!
+        </p>
+        <div class="games-hero-bar">
+          <span id="games-live-presence-pill" class="gr-summary-pill is-live">🎄 Connecting live…</span>
+          <a id="btn-games-open-tv" class="game-univ-btn" href="/tv">📺 Open Big Screen TV</a>
+        </div>
+        <div id="games-status-toast" class="games-status-toast is-hidden" role="status" aria-live="polite"></div>
+      </section>
+
+      <div id="games-room-page-mount"></div>
+    </main>
+
+    <script src="/js/family-social.js?v=3"></script>
+    <script src="/js/games-room.js?v=3"></script>
+    <script>
+      (function () {
+        function detectSlug() {
+          const m = location.pathname.match(/^\/v\/([^/]+)\/games\/?$/i);
+          if (m) return decodeURIComponent(m[1]);
+          const qp = new URLSearchParams(location.search).get('village');
+          return (qp && qp.trim()) || 'holiday-village';
+        }
+        const slug = detectSlug();
+        const slugEnc = encodeURIComponent(slug);
+        const myCharId = (() => {
+          try {
+            return localStorage.getItem('gl_active_char_' + slug) || localStorage.getItem('hw_my_char_' + slug) || '';
+          } catch (_) {
+            return '';
+          }
+        })();
+
+        document.getElementById('nav-back-village').href = `/v/${slugEnc}`;
+        document.getElementById('nav-back-home').href = '/';
+        document.getElementById('nav-phone-play').href = `/v/${slugEnc}/join?tab=play`;
+        document.getElementById('nav-family-tree').href = `/v/${slugEnc}/tree`;
+        document.getElementById('nav-picture-book').href = `/v/${slugEnc}/book`;
+        document.getElementById('btn-games-open-tv').href = `/v/${slugEnc}/tv`;
+
+        const toastEl = document.getElementById('games-status-toast');
+        let toastTimer = null;
+        function showToast(msg) {
+          toastEl.textContent = msg;
+          toastEl.classList.remove('is-hidden');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => toastEl.classList.add('is-hidden'), 4800);
+        }
+
+        if (window.FamilySocial) {
+          window.FamilySocial.init({
+            slug,
+            getActiveChar: () => (myCharId ? { id: myCharId } : null),
+            getCurrentPlace: () => ({
+              districtId: 'gingerbread',
+              districtName: 'Family Games Room',
+              interiorId: '',
+              activity: 'games',
+            }),
+            onToastMessage: (msg) => showToast(msg),
+          });
+        }
+
+        document.getElementById('btn-games-everyone')?.addEventListener('click', () => {
+          window.FamilySocial?.openTakeMeToEveryone?.();
+        });
+        document.getElementById('btn-games-invite')?.addEventListener('click', () => {
+          window.FamilySocial?.openInviteModal?.({ defaultReason: 'games' });
+        });
+
+        const launchToyboxParam = new URLSearchParams(location.search).get('launchToybox');
+        let spotlightDone = false;
+
+        const controller = window.FamilyGamesRoom.createController({
+          container: '#games-room-page-mount',
+          slug,
+          layout: 'wide',
+          onStatus: showToast,
+          onSummaryUpdate: (data) => {
+            const pill = document.getElementById('games-live-presence-pill');
+            if (pill) {
+              pill.textContent =
+                data.totalOnline > 0
+                  ? `🟢 ${data.totalOnline} family ${data.totalOnline === 1 ? 'member' : 'members'} online • ${data.liveCount} games playable now`
+                  : `🎄 ${data.liveCount} games ready to play solo or together`;
+            }
+            if (launchToyboxParam && !spotlightDone) {
+              const card = document.querySelector('.gr-card[data-game-id="toybox"]');
+              if (card) {
+                spotlightDone = true;
+                card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                showToast('🚗 You’ve been invited to the Magical Toy Garage — tap Join Family or Watch Game below!');
+              }
+            }
+          },
+        });
+
+        // Connect live WebSocket so other relatives see you in the Games Room & live game badges update immediately!
+        function connectWs() {
+          const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+          const cType = window.innerWidth < 760 ? 'phone' : 'viewer';
+          const q = new URLSearchParams({
+            village: slug,
+            client: cType,
+            activity: 'games',
+          });
+          if (myCharId) q.set('charId', myCharId);
+          const ws = new WebSocket(`${proto}//${location.host}/ws?${q.toString()}`);
+          ws.addEventListener('open', () => {
+            try {
+              ws.send(
+                JSON.stringify({
+                  type: 'presence:location',
+                  districtId: 'gingerbread',
+                  interiorId: '',
+                  activity: 'games',
+                  charId: myCharId || undefined,
+                })
+              );
+            } catch (_) {}
+          });
+          ws.addEventListener('message', (ev) => {
+            try {
+              const msg = JSON.parse(ev.data);
+              if (msg.type === 'presence:update' || msg.type === 'state:sync') {
+                if (msg.presence) window.FamilySocial?.updatePresence?.(msg.presence);
+                controller?.refresh();
+              } else if (
+                msg.type === 'feud:state' ||
+                msg.type === 'sketch:state' ||
+                msg.type === 'scavenger:progress' ||
+                msg.type === 'character:action' ||
+                msg.type === 'stage:event'
+              ) {
+                controller?.refresh();
+              } else if (msg.type === 'family:invite' && msg.invite) {
+                window.FamilySocial?.handleIncomingInvite?.(msg.invite);
+              }
+            } catch (_) {}
+          });
+          ws.addEventListener('close', () => setTimeout(connectWs, 4000));
+        }
+        connectWs();
+      })();
+    </script>
+  </body>
+</html>

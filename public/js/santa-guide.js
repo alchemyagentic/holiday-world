@@ -1,4 +1,4 @@
-// Floating "Ask Santa" Interactive Party Concierge & Tour Guide (v2 — Alchemy 1:12 Santa Avatar + Tap-to-Talk Mic!)
+// Floating "Ask Santa" Interactive Party Concierge & Tour Guide (v2 — Miniature Santa Avatar + Tap-to-Talk Mic!)
 // Works across Mobile Studio (/join), Party Picture Book (/book & /keepsake), and Big Screen TV (/)
 // Features sculpted Alchemy Santa portrait medallion, 1-tap Voice Question (Web Speech + MediaRecorder Gemini fallback),
 // automatic ElevenLabs Santa spoken replies, and 1-tap "Take Me There" navigation actions!
@@ -14,8 +14,8 @@
   const m = location.pathname.match(/^\/v\/([^/]+)/);
   const slug = m
     ? decodeURIComponent(m[1])
-    : new URLSearchParams(location.search).get('village') || 'holiday-world';
-  const isDef = slug === 'holiday-world';
+    : new URLSearchParams(location.search).get('village') || 'holiday-village';
+  const isDef = slug === 'holiday-village';
 
   const pageType = document.body.classList.contains('join-page')
     ? 'join'
@@ -42,12 +42,12 @@
   let recorderTimer = null;
 
   const QUICK_PROMPTS = [
-    { label: '🧭 Studio vs World vs Character vs Feud', q: 'What is the difference between Studio, World, Character, and Feud?' },
+    { label: '🧭 Create vs Play vs Cards vs Map vs Feud', q: 'What is the difference between Create, Play, Cards, Map, and Feud?' },
+    { label: '🎭 Claim or find my existing character', q: 'How do I claim my existing character in the family village?' },
     { label: '🐾 Add myself or my dog', q: 'How do I add myself and my dog to the Christmas world?' },
     { label: '🎨 Change my outfit or style', q: 'How do I change my character outfit or art style?' },
-    { label: '🎬 Talking video or TikTok Reel', q: 'How do I make a talking lip-sync video or 9:16 TikTok Reel?' },
-    { label: '👨‍👩‍👧‍👦 Group photo or 1080p movie', q: 'How do I make a family or group photo and turn it into a 1080p movie?' },
-    { label: '📖 Upload pics & download all', q: 'How do I upload party photos and videos or download everything in the Party Picture Book?' },
+    { label: '📸 Make a Christmas card or video', q: 'How do I make a family Christmas card or holiday video?' },
+    { label: '📖 Upload pics & download keepsakes', q: 'How do I upload family photos and download keepsakes from the Picture Book?' },
   ];
 
   // Inject crisp festive styles cleanly without touching page CSS files
@@ -56,8 +56,8 @@
     .santa-fab {
       position: fixed;
       right: ${pageType === 'book' ? '18px' : '14px'};
-      bottom: ${pageType === 'book' ? '20px' : '82px'};
-      z-index: 2350;
+      bottom: ${pageType === 'book' ? '20px' : pageType === 'tv' ? '12px' : '82px'};
+      z-index: ${pageType === 'tv' ? '58' : '2350'};
       display: inline-flex;
       align-items: center;
       gap: 9px;
@@ -76,6 +76,13 @@
     .santa-fab:hover {
       transform: translateY(-2px) scale(1.03);
       box-shadow: 0 16px 36px rgba(0, 0, 0, 0.58), 0 0 26px rgba(244, 207, 106, 0.58);
+    }
+    body.presentation-mode .santa-fab {
+      display: none !important;
+    }
+    body.presentation-mode .santa-guide-panel.is-open {
+      bottom: 78px;
+      z-index: 10040;
     }
     .santa-fab-avatar {
       width: 38px;
@@ -103,10 +110,38 @@
       letter-spacing: 0.02em;
     }
 
+    @media (max-width: 1120px) {
+      .santa-fab {
+        bottom: ${pageType === 'book' ? '18px' : 'calc(76px + env(safe-area-inset-bottom, 0px))'};
+      }
+    }
+
+    @media (max-width: 680px) {
+      .santa-fab {
+        right: 10px;
+        bottom: ${pageType === 'book' ? '14px' : 'calc(76px + env(safe-area-inset-bottom, 0px))'};
+        padding: 2px;
+        gap: 0;
+        width: 44px;
+        height: 44px;
+        justify-content: center;
+        border-width: 2px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+      }
+      .santa-fab-avatar {
+        width: 36px;
+        height: 36px;
+        border-width: 1.5px;
+      }
+      .santa-fab-text {
+        display: none;
+      }
+    }
+
     .santa-guide-panel {
       position: fixed;
       right: 14px;
-      bottom: ${pageType === 'book' ? '78px' : '140px'};
+      bottom: ${pageType === 'book' ? '78px' : '132px'};
       z-index: 2450;
       width: min(404px, calc(100vw - 28px));
       max-height: min(600px, calc(100vh - 156px));
@@ -421,6 +456,7 @@
         </div>
       </div>
       <div class="sg-head-btns">
+        <button type="button" id="sg-live-call-btn" class="sg-mini-btn is-on" style="display:none" title="Talk live with Santa Claus">📞 Live</button>
         <button type="button" id="sg-voice-toggle" class="sg-mini-btn" title="Auto-read Santa's replies out loud">🔇 Voice</button>
         <button type="button" id="sg-close-btn" class="sg-close" aria-label="Close">×</button>
       </div>
@@ -452,6 +488,7 @@
   const micBtn = panel.querySelector('#sg-mic');
   const inputEl = panel.querySelector('#sg-input');
   const sendBtn = panel.querySelector('#sg-send');
+  const liveCallBtn = panel.querySelector('#sg-live-call-btn');
   const voiceToggleBtn = panel.querySelector('#sg-voice-toggle');
   const closeBtn = panel.querySelector('#sg-close-btn');
 
@@ -471,6 +508,9 @@
   }
 
   function stopSantaVoice() {
+    if (window.HolidayAudio && typeof window.HolidayAudio.stopGuideVoice === 'function') {
+      window.HolidayAudio.stopGuideVoice();
+    }
     if (currentAudio) {
       try {
         currentAudio.pause();
@@ -483,8 +523,28 @@
   async function speakAsSanta(text, triggerBtn = null) {
     stopSantaVoice();
     if (!text) return;
+    if (window.HolidayAudio && typeof window.HolidayAudio.playGuideVoice === 'function') {
+      if (slug) window.HolidayAudio.setVillageSlug?.(slug);
+      setAvatarAlive(true, '🎅 Santa is speaking...');
+      if (triggerBtn) {
+        triggerBtn.disabled = true;
+        triggerBtn.textContent = '🎅 Speaking...';
+      }
+      await window.HolidayAudio.playGuideVoice(text.slice(0, 260), {
+        voiceKey: 'santa',
+        onEnd: () => {
+          setAvatarAlive(false);
+          if (triggerBtn) {
+            triggerBtn.disabled = false;
+            triggerBtn.textContent = '🔊 Hear Santa';
+          }
+        },
+      });
+      return;
+    }
+
     if (window.HolidayAudio && window.HolidayAudio.musicPlaying) {
-      window.HolidayAudio.duckMusic(true);
+      window.HolidayAudio.duckMusic(true, 'santa-guide');
     }
     setAvatarAlive(true, '🎅 Santa is speaking...');
     if (triggerBtn) {
@@ -492,10 +552,11 @@
       triggerBtn.textContent = '🎅 Speaking...';
     }
     try {
-      const res = await fetch('/api/tts/announce', {
+      const qs = slug ? `?village=${encodeURIComponent(slug)}` : '';
+      const res = await fetch(`/api/tts/announce${qs}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: text.slice(0, 320), voiceKey: 'santa' }),
+        body: JSON.stringify({ text: text.slice(0, 260), voiceKey: 'santa', village: slug || undefined }),
       });
       if (!res.ok) throw new Error('Voice unavailable');
       const blob = await res.blob();
@@ -505,9 +566,7 @@
       const done = () => {
         URL.revokeObjectURL(url);
         if (currentAudio === a) currentAudio = null;
-        if (window.HolidayAudio && window.HolidayAudio.musicPlaying) {
-          window.HolidayAudio.duckMusic(false);
-        }
+        if (window.HolidayAudio) window.HolidayAudio.duckMusic(false, 'santa-guide');
         setAvatarAlive(false);
         if (triggerBtn) {
           triggerBtn.disabled = false;
@@ -518,9 +577,7 @@
       a.onerror = done;
       await a.play();
     } catch (_) {
-      if (window.HolidayAudio && window.HolidayAudio.musicPlaying) {
-        window.HolidayAudio.duckMusic(false);
-      }
+      if (window.HolidayAudio) window.HolidayAudio.duckMusic(false, 'santa-guide');
       setAvatarAlive(false);
       if (triggerBtn) {
         triggerBtn.disabled = false;
@@ -534,7 +591,11 @@
     const hooks = window._santaGuideHooks || null;
 
     if (target === 'live-santa') {
-      const liveBtn = document.getElementById('btn-santa-voice');
+      if (window.SantaLiveVoice && typeof window.SantaLiveVoice.start === 'function') {
+        window.SantaLiveVoice.start();
+        return;
+      }
+      const liveBtn = document.getElementById('btn-santa-voice') || document.getElementById('btn-join-santa-live');
       if (liveBtn) {
         liveBtn.click();
         return;
@@ -845,6 +906,37 @@
     }
   }
 
+  let guidePolicy = { allowElevenLabsTts: false, allowSantaVoiceAskStt: false, allowLiveSanta: false };
+  function applyGuidePolicy(nextPolicy) {
+    if (!nextPolicy || typeof nextPolicy !== 'object') return;
+    guidePolicy = { ...guidePolicy, ...nextPolicy };
+    const hasBrowserSpeech = Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
+    if (micBtn) {
+      micBtn.style.display = !guidePolicy.allowSantaVoiceAskStt && !hasBrowserSpeech ? 'none' : '';
+    }
+    if (voiceToggleBtn) {
+      if (!guidePolicy.allowElevenLabsTts) {
+        voiceAuto = false;
+        voiceToggleBtn.classList.remove('is-on');
+        voiceToggleBtn.textContent = '🔇 Voice';
+        voiceToggleBtn.style.display = 'none';
+      } else {
+        voiceToggleBtn.style.display = '';
+      }
+    }
+    if (liveCallBtn) {
+      const canLive = Boolean(guidePolicy.allowLiveSanta && window.SantaLiveVoice && typeof window.SantaLiveVoice.start === 'function');
+      liveCallBtn.style.display = canLive ? '' : 'none';
+    }
+  }
+
+  fetch(`/api/state?village=${encodeURIComponent(slug)}`, { cache: 'no-store' })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => {
+      if (d && d.policy) applyGuidePolicy(d.policy);
+    })
+    .catch(() => {});
+
   function toggleVoiceAsk() {
     if (isBusy) return;
     if (isListening) {
@@ -886,8 +978,13 @@
               [],
               { allowVoice: false }
             );
-          } else if (ev.error !== 'aborted' && ev.error !== 'no-speech') {
-            // Fall back to MediaRecorder + Gemini audio transcription!
+          } else if (ev.error === 'no-speech') {
+            appendSantaMessage(
+              'Ho Ho Ho! I didn’t quite catch that over the sleigh bells — tap 🎤 Talk again or type your question below!',
+              [],
+              { allowVoice: false }
+            );
+          } else if (ev.error !== 'aborted' && guidePolicy.allowSantaVoiceAskStt) {
             startMediaRecorderVoice();
           }
         };
@@ -907,38 +1004,58 @@
       }
     }
 
-    // Universal fallback via MediaRecorder -> Gemini 2.5 Flash audio transcription
-    startMediaRecorderVoice();
+    if (guidePolicy.allowSantaVoiceAskStt) {
+      startMediaRecorderVoice();
+    } else {
+      appendSantaMessage(
+        'Voice transcription is turned off for this world — type your question below or tap any quick button!',
+        [],
+        { allowVoice: false }
+      );
+    }
   }
 
+  let sgPushedHistory = false;
   function openPanel() {
+    const wasOpen = panel.classList.contains('is-open');
     panel.classList.add('is-open');
+    if (!wasOpen) {
+      try {
+        history.pushState({ hwSantaGuide: true, ts: Date.now() }, '', location.href);
+        sgPushedHistory = true;
+      } catch (_) {}
+    }
+    applyGuidePolicy(guidePolicy);
     if (!messagesEl.children.length) {
       const introActions =
         pageType === 'tv'
           ? [
-              { label: '🎤 Talk to Santa Live', target: 'live-santa' },
               { label: '👨‍👩‍👧‍👦 Family Photo Studio', target: 'world-group' },
               { label: '📖 Party Picture Book', target: 'book' },
             ]
           : pageType === 'book'
             ? [
+                { label: '🎄 Live Village', target: 'tv' },
                 { label: '📸 Upload Pics & Videos', target: 'book-upload' },
                 { label: '✨ Add Character / Dog', target: 'studio' },
               ]
             : [
+                { label: '🎄 Live Village', target: 'tv' },
                 { label: '🐾 Add a Dog / Pet', target: 'studio-pet' },
-                { label: '👨‍👩‍👧‍👦 Group Movies', target: 'world-group' },
-                { label: '📖 Party Picture Book', target: 'book' },
+                { label: '📸 Make a Card', target: 'world-group' },
+                { label: '📖 Picture Book', target: 'book' },
               ];
+      if (guidePolicy.allowLiveSanta && window.SantaLiveVoice && typeof window.SantaLiveVoice.start === 'function') {
+        introActions.unshift({ label: '📞 Call Santa Live', target: 'live-santa' });
+      }
       const dynamicTitle =
         document.getElementById('booth-party-title')?.textContent?.replace(/^[^\w]+/, '').trim() ||
         document.getElementById('ks-title')?.textContent?.replace(/^[^\w]+/, '').split('—')[0].trim() ||
-        (isDef ? 'Holiday World' : 'your Christmas World');
+        'your Holiday World';
       appendSantaMessage(
-        `Ho Ho Ho! Welcome to ${dynamicTitle}! Tap 🎤 Talk to ask me out loud — or tap any question below — and I’ll guide you right to the exact button!`,
+        `Ho Ho Ho! Welcome to ${dynamicTitle}! Tap any quick question below or type what you want to do — I’ll point you right to the exact button!`,
         introActions,
-        { allowVoice: true }
+        { allowVoice: Boolean(guidePolicy.allowElevenLabsTts) }
       );
     }
   }
@@ -946,8 +1063,15 @@
   function closePanel() {
     stopVoiceCapture(false);
     panel.classList.remove('is-open');
+    sgPushedHistory = false;
     stopSantaVoice();
   }
+
+  window.addEventListener('popstate', () => {
+    if (panel.classList.contains('is-open')) {
+      closePanel();
+    }
+  });
 
   // Render quick question chips
   for (const item of QUICK_PROMPTS) {
@@ -964,6 +1088,9 @@
     else openPanel();
   });
   closeBtn.addEventListener('click', closePanel);
+  if (liveCallBtn) {
+    liveCallBtn.addEventListener('click', () => runAction('live-santa'));
+  }
   micBtn.addEventListener('click', toggleVoiceAsk);
   stopMicBtn.addEventListener('click', () => stopVoiceCapture(true));
   voiceToggleBtn.addEventListener('click', () => {
@@ -981,5 +1108,12 @@
     askSanta(val);
   });
 
-  window.SantaGuide = { open: openPanel, close: closePanel, ask: askSanta, talk: toggleVoiceAsk, runAction };
+  window.SantaGuide = {
+    open: openPanel,
+    close: closePanel,
+    ask: askSanta,
+    talk: toggleVoiceAsk,
+    runAction,
+    refreshPolicy: applyGuidePolicy,
+  };
 })();
